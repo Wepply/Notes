@@ -1,0 +1,11 @@
+/work/
+**/Dati/
+**/immagini/
+**/Nota.settings.json
+**/errore-avvio.txt
+*.exe
+*.pdb
+*.log
+*.bak
+outputs/Nota/Assets/*.ico
+outputs/Nota/Assets/Brand.xaml

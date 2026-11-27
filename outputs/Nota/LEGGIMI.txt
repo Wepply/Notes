@@ -1,0 +1,93 @@
+NOTA
+
+Avvia Nota.exe. Al primo avvio i dati sono in Dati accanto all'eseguibile.
+
+CARTELLE E DATI
+Tasto destro sull'icona vicino all'orologio → Cartelle e dati.
+La stessa schermata è disponibile in fondo ad Aspetto.
+Scegli separatamente la cartella dell'app e quella di dati e immagini,
+poi premi Applica e riavvia. Puoi anche scrivere un percorso nuovo.
+Nota copia e verifica l'archivio, conserva gli originali e riapre la copia
+nella nuova posizione. La cartella dati di destinazione deve essere vuota.
+La posizione scelta è salvata in Nota.settings.json accanto all'eseguibile:
+conserva questo file insieme a Nota.exe e Nota.exe.config.
+Dopo lo spostamento avvia Nota dalla nuova posizione; la vecchia copia resta
+disponibile. Per il backup copia l'intera cartella dati scelta.
+
+SCRITTURA
+Invio: salva un messaggio a destra.
+Doppio Invio rapido: salva e sposta lo stesso messaggio a sinistra.
+Maiusc+Invio: vai a capo.
+Ctrl+V: incolla testo o immagini. Puoi anche trascinare immagini o usare +.
+La barra di scrittura parte da una riga e cresce con il testo; + è a sinistra.
+Ogni messaggio ha una bubble. Gli orari sono fuori e non vengono ripetuti
+per messaggi sullo stesso lato inviati entro cinque minuti l'uno dall'altro.
+Passa sul messaggio per mostrare le azioni: citazione, condivisione,
+modifica, fatto/da fare e menu. La checkbox compare solo in selezione.
+Il menu ... permette di fissare, eliminare, selezionare, copiare e cambiare lato.
+Il blossom OpenAI nella barra hover invia subito quel messaggio a Codex.
+Il blossom nella selezione multipla invia subito tutti i messaggi selezionati.
+I messaggi fissati sono raggiungibili dalla barra sopra la conversazione.
+La citazione conserva il testo originale anche se il messaggio viene eliminato.
+Seleziona più messaggi per eliminarli, marcarli fatti/da fare o condividerli.
+Annulla eliminazione ripristina anche un gruppo senza perdere note successive.
+
+CONDIVISIONE
+Clic sulla freccia: scegli l'app per condividere quel messaggio.
+Passando sulla freccia compare sopra il pulsante con due frecce: premilo
+per selezionare più messaggi, poi usa Condividi nella barra di selezione.
+Il selettore di Nota offre Codex (icona OpenAI), Teams e Altre app.
+Il blossom vettoriale ufficiale è bianco nel tema scuro e nero nel tema chiaro.
+Codex invia direttamente. Teams prepara una bozza nella chat aperta:
+apri prima la chat desiderata, condividi da Nota, controlla e premi Invio in Teams.
+La bozza contiene testo e citazione, anche quando barrati, e le immagini della
+nota e della citazione. I messaggi completati iniziano con FATTO |.
+Nota conserva le bozze già presenti in Teams: completale o svuotale prima.
+Se non riesce a verificare testo o allegati, avvisa e lascia la bozza da controllare.
+Per Teams usa il pulsante dedicato di Nota: evita che il pannello Windows
+gestisca solo le immagini del messaggio.
+Altre app apre Condividi di Windows per Outlook e le destinazioni installate;
+i formati accettati, inclusi gli allegati, dipendono dall'app di destinazione.
+Nota aggiunge Codex con l'icona OpenAI: usa la chat visibile, oppure ne apre una
+nuova se non c'è una chat. Prova l'invio immediato solo dopo aver verificato il
+contenuto del campo e l'eventuale caricamento delle immagini. Una bozza già
+presente viene conservata: completala o svuotala prima di condividere da Nota.
+Se Codex cambia interfaccia o non espone il pulsante di invio, Nota avvisa e
+lascia la bozza da verificare; non tenta un secondo invio automatico.
+Il selettore di Nota segue il tema dell'app. Solo Altre app apre il pannello di sistema.
+
+ASPETTO E FINESTRA
+Il pulsante con il cerchio diviso nella barra superiore apre Aspetto.
+Scegli Sistema, Chiaro o Scuro, oppure un preset: Grafite, Blu notte, Carta.
+I colori chiari e scuri sono personalizzabili separatamente tramite codice
+esadecimale o selettore. L'anteprima è immediata; Salva conserva le modifiche,
+Annulla ripristina il tema precedente.
+Logo: originale, colore accento o personalizzato; trasparente o con sfondo.
+In Personalizzato scegli Colore 1 e Colore 2 separatamente. Entrambi si
+applicano al logo nell'app e nell'area di notifica, mantenendo lo sfondo.
+L'icona del file .exe usa il logo originale con sfondo.
+Trascina la parte libera della barra superiore per spostare la finestra.
+Doppio clic sulla barra: ingrandisci/ripristina. I bordi ridimensionano.
+Riduci a icona mantiene Nota aperta nella barra delle applicazioni.
+Doppio Ctrl destro ripristina anche la finestra minimizzata.
+Trascina il bordo destro della sidebar per allargarla fino a 320 px.
+Il titolo lungo e i messaggi che scorrono in alto sfumano sul bordo.
+Il lucchetto attiva la vista compatta: sidebar nascosta, pochi comandi e
+finestra sempre in primo piano. Puoi trascinarla e ridimensionarla.
+Finché è bloccata, Esc, chiusura, riduzione e scorciatoia non la nascondono.
+Sblocca per ripristinare dimensioni, sidebar e comportamento normale.
+La modalità bloccata dura fino allo sblocco o all'uscita dall'app.
+
+SCORCIATOIE
+Doppio Ctrl destro: apri/nascondi Nota; se bloccata, la porta in primo piano.
+Accetta due tocchi entro 550 ms e mantiene la finestra massimizzata.
+Ctrl+Alt+Spazio: scorciatoia alternativa.
+Ctrl+B: apri/chiudi la sidebar.
+Ctrl+N: nuova chat. Ctrl+F: cerca nella chat.
+Esc o X: nascondi nell'area vicino all'orologio (quando non è bloccata).
+Per uscire completamente: tasto destro sull'icona di Nota, poi Esci.
+
+Note e immagini restano sul PC finché scegli di condividerle con un'altra app.
+L'uso locale non richiede account o connessione internet.
+Richiede Windows con .NET Framework 4.8. Non richiede installazione.
+Avvio discreto nell'area di notifica: Nota.exe --background.
