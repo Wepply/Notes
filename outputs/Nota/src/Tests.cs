@@ -18,6 +18,7 @@ namespace Nota {
     MessageLayout.Prepare(sequence);
     Check(!sequence[0].ShowTime && sequence[1].ShowTime && !sequence[2].ShowTime && sequence[3].ShowTime, "Orario esterno separato quando cambia il lato");
     Check(sequence[0].ShowDay && !sequence[1].ShowDay, "Data unica per il giorno");
+    Check(sequence[0].StartsGroup && !sequence[1].StartsGroup && sequence[2].StartsGroup && !sequence[3].StartsGroup, "Spaziatura compatta solo per messaggi consecutivi dello stesso gruppo");
     var s = new Store(root); var c = s.AddChat("Lavoro");
     var quoted=new Entry {Text="Messaggio originale",Images=new System.Collections.Generic.List<string>{"quoted.png"}};c.DraftQuote=Quote.From(quoted);s.Save();
     Check(new Store(root).Data.Chats.Last().DraftQuote.Text=="Messaggio originale","Citazione nella bozza persiste");

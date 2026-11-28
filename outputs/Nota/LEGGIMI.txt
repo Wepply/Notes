@@ -58,7 +58,10 @@ Il selettore di Nota segue il tema dell'app. Solo Altre app apre il pannello di 
 
 ASPETTO E FINESTRA
 Il pulsante con il cerchio diviso nella barra superiore apre Aspetto.
-Scegli Sistema, Chiaro o Scuro, oppure un preset: Grafite, Blu notte, Carta.
+Scegli Sistema, Chiaro o Scuro, oppure un preset: Messaggi, Grafite, Blu notte, Carta.
+Messaggi usa bubble blu/grigie nello stile di Messaggi Apple. Per applicarlo:
+Aspetto → Scegli preset → Messaggi → Salva. I colori già personalizzati restano
+in uso finché non scegli un preset. La sidebar mostra un'anteprima dell'ultima nota.
 I colori chiari e scuri sono personalizzabili separatamente tramite codice
 esadecimale o selettore. L'anteprima è immediata; Salva conserva le modifiche,
 Annulla ripristina il tema precedente.

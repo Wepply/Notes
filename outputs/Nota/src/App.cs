@@ -216,7 +216,7 @@ namespace Nota {
    editing = null; loading = true; composer.Text = chat.Draft ?? ""; pending = new List<string>(chat.DraftImages); loading = false;
    UpdateEditMode(); RenderPending(); composer.Focus();
   }
-  void UpdateEditMode() { RenderReply(); Find<Grid>("EditBanner").Visibility = editing == null ? Visibility.Collapsed : Visibility.Visible; send.Content = editing == null ? "↑" : "✓"; }
+  void UpdateEditMode() { RenderReply(); Find<Grid>("EditBanner").Visibility = editing == null ? Visibility.Collapsed : Visibility.Visible; Find<System.Windows.Shapes.Path>("SendIcon").Data=Geometry.Parse(editing==null?"M12,21 V3 M5,10 L12,3 L19,10":"M3,12 L9,18 L21,5"); }
   void EntryAction(object sender, RoutedEventArgs ev) {
    var b = ev.OriginalSource as ButtonBase; if (b == null || b.Tag == null) return;
    string action = b.Tag as string;

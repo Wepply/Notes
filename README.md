@@ -17,6 +17,16 @@ La compilazione rigenera logo e icone, esegue i test del modello e produce
 `outputs/Nota/Nota.exe`. Tenere `Nota.exe.config` accanto all'eseguibile.
 La guida d'uso è in [LEGGIMI.txt](outputs/Nota/LEGGIMI.txt).
 
+I controlli UI creano dati sintetici e renderizzano le finestre fuori schermo:
+
+```powershell
+.\tests\Verifica-UI.ps1
+```
+
+Verificano selezione, citazioni, condivisione simulata, layout stretto, modalità
+compatta, temi e pulsanti hover. Immagini e archivi di test finiscono in `work/`,
+ignorata da Git. Non aprono Teams o Codex e non inviano messaggi reali.
+
 ## Utilizzo
 
 - Doppio Ctrl destro: mostra/nasconde Nota; Ctrl+Alt+Spazio è l'alternativa.
@@ -24,6 +34,8 @@ La guida d'uso è in [LEGGIMI.txt](outputs/Nota/LEGGIMI.txt).
 - Maiusc+Invio: nuova riga. Ctrl+V o trascinamento: aggiungi immagini.
 - Più chat rinominabili, citazioni, modifica, fissaggio e azioni multiple.
 - Lucchetto: vista compatta e sempre in primo piano.
+- Layout ispirato a Messaggi: bubble aderenti al testo, anteprime delle chat,
+  input a pillola e preset blu/grigio **Messaggi**. I colori personalizzati restano.
 - Condivisione verso Codex, bozza nella chat Teams aperta e pannello Windows.
 
 Appunti, allegati, impostazioni personali, backup e file di lavoro restano fuori

@@ -29,8 +29,9 @@ namespace Nota {
   void ApplyAppearance() {
    store.Data.Appearance=store.Data.Appearance??new Appearance(); store.Data.Appearance.Normalize();
    var p=ActivePalette(); var bg=ParseColor(p.Background); var fg=ParseColor(p.Foreground); var accent=ParseColor(p.Accent);
-   PutBrush("AppBg",bg); PutBrush("Text",fg); PutBrush("Muted",Blend(bg,fg,0.62)); PutBrush("Line",Blend(bg,fg,0.22));
-   PutBrush("SidebarBg",Blend(bg,Colors.Black,IsLightMode()?0.035:0.23)); PutBrush("Surface",Blend(bg,fg,0.065));
+   PutBrush("AppBg",bg); PutBrush("Text",fg); PutBrush("Muted",Blend(bg,fg,0.62)); PutBrush("Line",Blend(bg,fg,0.16));
+   PutBrush("SidebarBg",Blend(bg,IsLightMode()?Colors.Black:fg,IsLightMode()?0.025:0.035)); PutBrush("Surface",Blend(bg,fg,0.065));
+   PutBrush("ChromeBg",Blend(bg,fg,0.02));PutBrush("AvatarBg",Blend(bg,accent,0.22));PutBrush("AvatarText",Readable(Blend(bg,accent,0.22)));
    var surface=Blend(bg,fg,0.065);
    root.Resources["OpenAIBlossom"]=root.Resources[surface.R*0.299+surface.G*0.587+surface.B*0.114>155?"OpenAIBlossomBlack":"OpenAIBlossomWhite"];
    PutBrush("Hover",Blend(bg,fg,0.15)); PutBrush("Selection",Blend(bg,accent,0.2));
@@ -106,9 +107,9 @@ namespace Nota {
     var presets=new Button {Content="Scegli preset  ⌄",HorizontalAlignment=HorizontalAlignment.Left,Margin=new Thickness(0,0,0,14),Padding=new Thickness(0,7,12,7)};
     presets.Click+=delegate {
      var menu=CreateMenu();
-     foreach(string label in new[]{"Grafite","Blu notte","Carta"}) {
+     foreach(string label in new[]{"Messaggi","Grafite","Blu notte","Carta"}) {
       string name=label; var item=new MenuItem {Header=name};
-      item.Click+=delegate {if(name=="Carta") {store.Data.Appearance.Mode="Light";store.Data.Appearance.Light=Palette.Light();} else {store.Data.Appearance.Mode="Dark";store.Data.Appearance.Dark=name=="Grafite"?Palette.Dark():Palette.Midnight();} ApplyAppearance();rebuild();}; menu.Items.Add(item);
+      item.Click+=delegate {if(name=="Messaggi"){store.Data.Appearance.Dark=Palette.Dark();store.Data.Appearance.Light=Palette.Light();}else if(name=="Carta") {store.Data.Appearance.Mode="Light";store.Data.Appearance.Light=Palette.Light();} else {store.Data.Appearance.Mode="Dark";store.Data.Appearance.Dark=name=="Grafite"?Palette.Graphite():Palette.Midnight();} ApplyAppearance();rebuild();}; menu.Items.Add(item);
      }
      menu.PlacementTarget=presets;menu.IsOpen=true;
     }; body.Children.Add(presets);

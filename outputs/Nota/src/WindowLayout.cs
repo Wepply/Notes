@@ -36,8 +36,8 @@ namespace Nota {
   void ApplyLockVisuals() {
    foreach(string name in new[]{"ToggleSidebar","AppearanceButton","ChatMenu","WindowButtons"})Find<FrameworkElement>(name).Visibility=chatLocked?Visibility.Collapsed:Visibility.Visible;
    Find<Image>("BrandLogo").Margin=chatLocked?new Thickness(12,0,9,0):new Thickness(0,0,10,0);
-   Find<Grid>("ChatBody").Margin=chatLocked?new Thickness(12,4,12,10):new Thickness(20,8,20,18);
-   root.RowDefinitions[0].Height=new GridLength(chatLocked?38:46);WindowChrome.GetWindowChrome(this).CaptionHeight=chatLocked?38:46;
+   Find<Grid>("ChatBody").Margin=chatLocked?new Thickness(12,0,12,12):new Thickness(20,4,20,16);
+   root.RowDefinitions[0].Height=new GridLength(chatLocked?44:54);WindowChrome.GetWindowChrome(this).CaptionHeight=chatLocked?44:54;
    Find<System.Windows.Shapes.Path>("LockIcon").Data=Geometry.Parse(chatLocked?"M7,11 V7 A5,5 0 0 1 17,7 V11 M5,11 H19 V22 H5 Z M12,15 V18":"M9,11 V7 A5,5 0 0 1 19,7 M5,11 H19 V22 H5 Z M12,15 V18");
    var button=Find<Button>("LockChat");button.ToolTip=chatLocked?"Sblocca · torna alla finestra normale":"Blocca · compatta e sempre in primo piano";
    System.Windows.Automation.AutomationProperties.SetName(button,chatLocked?"Sblocca chat":"Blocca chat in primo piano");SetButtonActive(button,chatLocked);

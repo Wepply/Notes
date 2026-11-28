@@ -33,6 +33,7 @@ namespace Nota {
         public List<string> Images { get; set; }
         [ScriptIgnore] public bool ShowDay { get; set; }
         [ScriptIgnore] public bool ShowTime { get; set; }
+        [ScriptIgnore] public bool StartsGroup { get; set; }
         [ScriptIgnore] public string TimeLabel { get { return Created.ToLocalTime().ToString("HH:mm"); } }
         [ScriptIgnore] public string DayLabel {
             get {
@@ -52,6 +53,8 @@ namespace Nota {
         public List<string> DraftImages { get; set; }
         public Quote DraftQuote {get;set;}
         public string CountLabel { get { return Entries.Count(e => !e.Done) + " da fare"; } }
+        [ScriptIgnore] public string Initial {get{return string.IsNullOrWhiteSpace(Name)?"N":System.Globalization.StringInfo.GetNextTextElement(Name.Trim()).ToUpperInvariant();}}
+        [ScriptIgnore] public string Preview {get{var entry=Entries.LastOrDefault();if(entry==null)return "Nessuna nota";return (entry.Done?"✓  ":"")+(string.IsNullOrWhiteSpace(entry.Text)?"Immagine":entry.Text.Replace("\r", " ").Replace("\n", " "));}}
         public Chat() { Id = Guid.NewGuid().ToString("N"); Name = "Appunti"; Entries = new List<Entry>(); Draft = ""; DraftImages = new List<string>(); }
     }
     public class Document {
@@ -61,7 +64,7 @@ namespace Nota {
         public int Version { get; set; }
         public List<Chat> Chats { get; set; }
         public string Selected { get; set; }
-        public Document() { Version = 1; Chats = new List<Chat>(); Appearance = new Appearance(); SidebarWidth=172; }
+        public Document() { Version = 1; Chats = new List<Chat>(); Appearance = new Appearance(); SidebarWidth=224; }
     }
     public class Store {
         public readonly string Root;
@@ -133,8 +136,9 @@ namespace Nota {
         public string Accent { get; set; }
         public string Right { get; set; }
         public string Left { get; set; }
-        public static Palette Dark() { return new Palette { Background="#181818", Foreground="#E4E4E4", Accent="#A8BBA4", Right="#292B2E", Left="#263C42" }; }
-        public static Palette Light() { return new Palette { Background="#F7F7F8", Foreground="#242429", Accent="#4C68BF", Right="#E0E6F7", Left="#DCEDE6" }; }
+        public static Palette Dark() { return new Palette { Background="#1C1C1E", Foreground="#F2F2F7", Accent="#0A84FF", Right="#0A84FF", Left="#333336" }; }
+        public static Palette Light() { return new Palette { Background="#F7F7F8", Foreground="#242429", Accent="#007AFF", Right="#007AFF", Left="#E6E6EB" }; }
+        public static Palette Graphite() { return new Palette { Background="#181818", Foreground="#E4E4E4", Accent="#A8BBA4", Right="#292B2E", Left="#263C42" }; }
         public static Palette Midnight() { return new Palette { Background="#171A24", Foreground="#E8EAF5", Accent="#8F9AFF", Right="#303654", Left="#23424B" }; }
         public static bool Valid(string value) { return value != null && System.Text.RegularExpressions.Regex.IsMatch(value,"^#[0-9A-Fa-f]{6}$"); }
         public void Normalize(Palette fallback) {
@@ -176,6 +180,7 @@ namespace Nota {
             for (int i=0;i<entries.Count;i++) {
                 var n=entries[i]; var day=n.Created.ToLocalTime().Date;
                 n.ShowDay=i==0 || day!=entries[i-1].Created.ToLocalTime().Date;
+                n.StartsGroup=i==0 || n.ShowDay || entries[i-1].ShowTime;
                 n.ShowTime=i==entries.Count-1 || n.IsLeft!=entries[i+1].IsLeft || day!=entries[i+1].Created.ToLocalTime().Date || entries[i+1].Created-n.Created>TimeSpan.FromMinutes(5) || entries[i+1].Created<n.Created;
             }
         }
