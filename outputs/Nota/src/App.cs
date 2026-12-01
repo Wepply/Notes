@@ -94,7 +94,7 @@ namespace Nota {
    search.TextChanged += delegate { if (chat != null) RenderEntries(false); };
    draftTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(650) };
    draftTimer.Tick += delegate { draftTimer.Stop(); if (editing == null) SafeSaveDraft(); };
-   composer.TextChanged += delegate { if (!loading) { quickSend.Clear(); draftTimer.Stop(); draftTimer.Start(); } };
+   composer.TextChanged += delegate { UpdateSendState();if (!loading) { quickSend.Clear(); draftTimer.Stop(); draftTimer.Start(); } };
    composer.LostKeyboardFocus += delegate { quickSend.Clear(); };
    composer.PreviewKeyDown += ComposerKey;
    root.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(EntryAction));
@@ -108,6 +108,7 @@ namespace Nota {
    Loaded += delegate { composer.Focus(); if (s.Warning != null) Notice("Recupero archivio", s.Warning); };
    ReloadChats(store.Data.Selected); ApplySidebar();
    InitializeMessageActions();
+   InitializeChatOrganization();
    InitializeLayout();
    Microsoft.Win32.SystemEvents.UserPreferenceChanged += SystemThemeChanged;
   }
@@ -119,7 +120,7 @@ namespace Nota {
   void ReloadChats(string selected) {
    EndSelection();
    loading = true; chats.ItemsSource = null; chats.ItemsSource = store.Data.Chats;
-   chat = store.Data.Chats.FirstOrDefault(c => c.Id == selected) ?? store.Data.Chats[0]; chats.SelectedItem = chat;
+   chat = store.Data.Chats.FirstOrDefault(c => c.Id == selected) ?? store.Data.Chats[0]; RefreshChatList();
    editing = null; composer.Text = chat.Draft ?? ""; pending = new List<string>(chat.DraftImages);
    loading = false; UpdateEditMode(); Refresh(false); RenderPending();
   }
@@ -171,7 +172,7 @@ namespace Nota {
    else {button.ClearValue(Button.BackgroundProperty);button.ClearValue(Button.ForegroundProperty);}
   }
   void ShowChatMenu() {
-   var m = CreateMenu(); var rename = new MenuItem { Header = "Rinomina chat", Icon=MenuIcon("edit") }; rename.Click += delegate {
+   var m = CreateMenu();var pin=new MenuItem{Header=chat.Pinned?"Rimuovi dalle fissate":"Fissa chat",Icon=MenuIcon(chat.Pinned?"unpin":"pin")};pin.Click+=delegate{SetChatPinned(chat,!chat.Pinned);};m.Items.Add(pin);var tags=new MenuItem{Header="Tag colorati…",Icon=MenuIcon("tag")};tags.Click+=delegate{OpenDialog(BuildChatTags(chat));};m.Items.Add(tags);m.Items.Add(new Separator()); var rename = new MenuItem { Header = "Rinomina chat", Icon=MenuIcon("edit") }; rename.Click += delegate {
     var name = Ask("Rinomina chat", "Un nome per i tuoi appunti", chat.Name); if (name != null) { chat.Name = name; Save(); Refresh(false); }
    };
    var del = new MenuItem { Header = "Elimina chat…", Icon=MenuIcon("delete") }; del.Click += delegate {
@@ -311,6 +312,7 @@ namespace Nota {
    RenderPending(); SafeSaveDraft(); composer.Focus();
   }
   void RenderPending() {
+   UpdateSendState();
    pendingPanel.Children.Clear();
    foreach (string item in pending.ToList()) {
     var panel = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0,0,8,4) };
@@ -319,6 +321,7 @@ namespace Nota {
     string name = item; remove.Click += delegate { pending.Remove(name); RenderPending(); SafeSaveDraft(); }; panel.Children.Add(remove); pendingPanel.Children.Add(panel);
    }
   }
+  void UpdateSendState(){if(send==null||composer==null)return;send.IsEnabled=!string.IsNullOrWhiteSpace(composer.Text)||pending.Count>0;send.Opacity=send.IsEnabled?1:0.35;}
   void ViewImage(string name) {
    try {
     var w=CreateDialog("Immagine",800,610,true);

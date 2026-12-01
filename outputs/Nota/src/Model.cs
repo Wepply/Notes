@@ -46,6 +46,10 @@ namespace Nota {
         public Entry() { Id = Guid.NewGuid().ToString("N"); Text = ""; Images = new List<string>(); Created = DateTime.UtcNow; }
     }
     public class Chat {
+        public bool Pinned {get;set;}
+        public List<string> TagIds {get;set;}
+        [ScriptIgnore] public List<ChatTag> Tags {get;set;}
+        [ScriptIgnore] public string Section {get{return Pinned?"Fissate":"Chat";}}
         public string Id { get; set; }
         public string Name { get; set; }
         public List<Entry> Entries { get; set; }
@@ -55,16 +59,19 @@ namespace Nota {
         public string CountLabel { get { return Entries.Count(e => !e.Done) + " da fare"; } }
         [ScriptIgnore] public string Initial {get{return string.IsNullOrWhiteSpace(Name)?"N":System.Globalization.StringInfo.GetNextTextElement(Name.Trim()).ToUpperInvariant();}}
         [ScriptIgnore] public string Preview {get{var entry=Entries.LastOrDefault();if(entry==null)return "Nessuna nota";return (entry.Done?"✓  ":"")+(string.IsNullOrWhiteSpace(entry.Text)?"Immagine":entry.Text.Replace("\r", " ").Replace("\n", " "));}}
-        public Chat() { Id = Guid.NewGuid().ToString("N"); Name = "Appunti"; Entries = new List<Entry>(); Draft = ""; DraftImages = new List<string>(); }
+        [ScriptIgnore] public string ActivityLabel {get{var last=Entries.LastOrDefault();if(last==null)return "";var time=last.Created.ToLocalTime();return time.Date==DateTime.Today?time.ToString("HH:mm"):time.Date==DateTime.Today.AddDays(-1)?"Ieri":time.ToString("dd/MM");}}
+        public Chat() { Id = Guid.NewGuid().ToString("N"); Name = "Appunti"; Entries = new List<Entry>(); Draft = ""; DraftImages = new List<string>();TagIds=new List<string>();Tags=new List<ChatTag>(); }
     }
+    public class ChatTag {public string Id {get;set;}public string Name {get;set;}public string Color {get;set;}public ChatTag(){Id=Guid.NewGuid().ToString("N");}}
     public class Document {
         public Appearance Appearance { get; set; }
         public bool SidebarCollapsed { get; set; }
         public double SidebarWidth {get;set;}
         public int Version { get; set; }
         public List<Chat> Chats { get; set; }
+        public List<ChatTag> Tags {get;set;}
         public string Selected { get; set; }
-        public Document() { Version = 1; Chats = new List<Chat>(); Appearance = new Appearance(); SidebarWidth=224; }
+        public Document() { Version = 1; Chats = new List<Chat>(); Appearance = new Appearance(); SidebarWidth=224;Tags=new List<ChatTag>(); }
     }
     public class Store {
         public readonly string Root;
@@ -90,10 +97,12 @@ namespace Nota {
             var d = json.Deserialize<Document>(File.ReadAllText(path));
             if (d == null || d.Version != 1 || d.Chats == null || d.Chats.Count == 0) throw new IOException("Formato archivio non valido.");
             d.Appearance = d.Appearance ?? new Appearance(); d.Appearance.Normalize();
+            d.Tags=d.Tags??new List<ChatTag>();foreach(var tag in d.Tags){if(tag==null||string.IsNullOrWhiteSpace(tag.Id)||string.IsNullOrWhiteSpace(tag.Name)||!Palette.Valid(tag.Color))throw new IOException("Tag non valido.");}
             if(double.IsNaN(d.SidebarWidth)||double.IsInfinity(d.SidebarWidth)||d.SidebarWidth<172)d.SidebarWidth=172;d.SidebarWidth=Math.Min(320,d.SidebarWidth);
             foreach (var c in d.Chats) {
                 if (c == null || c.Entries == null || string.IsNullOrWhiteSpace(c.Id) || string.IsNullOrWhiteSpace(c.Name)) throw new IOException("Chat non valida.");
                 c.Draft = c.Draft ?? ""; c.DraftImages = c.DraftImages ?? new List<string>();
+                c.TagIds=c.TagIds??new List<string>();
                 foreach (var n in c.Entries) {
                     if (n == null || n.Images == null) throw new IOException("Nota non valida.");
                     n.Text = n.Text ?? "";
@@ -136,6 +145,15 @@ namespace Nota {
         public string Accent { get; set; }
         public string Right { get; set; }
         public string Left { get; set; }
+        public string Sidebar {get;set;}
+        public string Surface {get;set;}
+        public string Muted {get;set;}public string Border {get;set;}public string Header {get;set;}public string HeaderText {get;set;}
+        public string Hover {get;set;}public string Selection {get;set;}public string SidebarText {get;set;}public string SidebarPreview {get;set;}
+        public string RightText {get;set;}public string LeftText {get;set;}
+        public string Composer {get;set;}public string ComposerBorder {get;set;}public string ComposerText {get;set;}public string Placeholder {get;set;}
+        public string Send {get;set;}public string SendText {get;set;}public string Avatar {get;set;}public string AvatarText {get;set;}
+        public string Quote {get;set;}public string ScrollThumb {get;set;}
+        public string SidebarSelection {get;set;}public string SidebarHover {get;set;}public string ComposerFocus {get;set;}
         public static Palette Dark() { return new Palette { Background="#1C1C1E", Foreground="#F2F2F7", Accent="#0A84FF", Right="#0A84FF", Left="#333336" }; }
         public static Palette Light() { return new Palette { Background="#F7F7F8", Foreground="#242429", Accent="#007AFF", Right="#007AFF", Left="#E6E6EB" }; }
         public static Palette Graphite() { return new Palette { Background="#181818", Foreground="#E4E4E4", Accent="#A8BBA4", Right="#292B2E", Left="#263C42" }; }
@@ -147,9 +165,13 @@ namespace Nota {
             if (!Valid(Accent)) Accent=fallback.Accent;
             if (!Valid(Right)) Right=fallback.Right;
             if (!Valid(Left)) Left=fallback.Left;
+            if(Sidebar!=null&&!Valid(Sidebar))Sidebar=null;
+            if(Surface!=null&&!Valid(Surface))Surface=null;
+            foreach(string name in new[]{"Muted","Border","Header","HeaderText","Hover","Selection","SidebarText","SidebarPreview","RightText","LeftText","Composer","ComposerBorder","ComposerText","Placeholder","Send","SendText","Avatar","AvatarText","Quote","ScrollThumb","SidebarSelection","SidebarHover","ComposerFocus"}){var property=typeof(Palette).GetProperty(name);string value=(string)property.GetValue(this,null);if(value!=null&&!Valid(value))property.SetValue(this,null,null);}
         }
     }
     public class Appearance {
+        public string ThemeId {get;set;}
         public string Mode { get; set; }
         public string Font { get; set; }
         public Palette Dark { get; set; }
@@ -166,7 +188,18 @@ namespace Nota {
             if(!Palette.Valid(LogoColor))LogoColor="#A8BBA4";
             if(!Palette.Valid(LogoSecondaryColor))LogoSecondaryColor="#B3B3B3";
             Dark=Dark??Palette.Dark(); Light=Light??Palette.Light(); Dark.Normalize(Palette.Dark()); Light.Normalize(Palette.Light());
+            if(!ThemePreset.All().Any(t=>t.Id==ThemeId))ThemeId="custom";
         }
+    }
+    public class ThemePreset {
+        public string Id,Name;public Palette Dark,Light;
+        public ThemePreset(string id,string name,Palette dark,Palette light){Id=id;Name=name;Dark=dark;Light=light;}
+        static Palette P(string bg,string fg,string accent,string right,string left,string sidebar,string surface){return new Palette{Background=bg,Foreground=fg,Accent=accent,Right=right,Left=left,Sidebar=sidebar,Surface=surface};}
+        public static ThemePreset[] All(){return new[]{
+            new ThemePreset("blue","iMessage Blu",P("#1C1C1E","#F2F2F7","#006DDB","#006DDB","#303034","#242426","#29292D"),P("#FFFFFF","#1D1D1F","#0069D9","#0069D9","#E8E8ED","#F3F3F6","#F8F8FA")),
+            new ThemePreset("green","Verde",P("#1B1E1C","#F1F6F2","#197D42","#197D42","#303632","#242925","#2A302B"),P("#FEFFFE","#1D2520","#16753B","#16753B","#E8EEE9","#F2F6F2","#F7FAF7")),
+            new ThemePreset("graphite","Grafite",P("#1B1B1E","#F0F0F4","#68686F","#45454D","#2E2E34","#232327","#29292E"),P("#FBFBFD","#232329","#60616A","#DADAE2","#EDEDF2","#F0F0F5","#F5F5F9")),
+            new ThemePreset("rose","Rosa",P("#211B20","#F8EFF4","#A23A6B","#A23A6B","#3A3037","#2B2329","#332A31"),P("#FFFBFD","#30232B","#A93668","#A93668","#F0E5EC","#F7EFF4","#FBF5F8"))};}
     }
     public class QuickSend {
         string chatId, entryId;

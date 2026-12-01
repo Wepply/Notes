@@ -32,10 +32,14 @@ ignorata da Git. Non aprono Teams o Codex e non inviano messaggi reali.
 - Doppio Ctrl destro: mostra/nasconde Nota; Ctrl+Alt+Spazio è l'alternativa.
 - Invio: salva una nota. Doppio Invio rapido: sposta la nota a sinistra.
 - Maiusc+Invio: nuova riga. Ctrl+V o trascinamento: aggiungi immagini.
-- Più chat rinominabili, citazioni, modifica, fissaggio e azioni multiple.
+- Chat rinominabili, riordinabili con trascinamento, fissabili in cima e con tag
+  colorati riutilizzabili. Citazioni, modifica e azioni multiple sui messaggi.
 - Lucchetto: vista compatta e sempre in primo piano.
-- Layout ispirato a Messaggi: bubble aderenti al testo, anteprime delle chat,
-  input a pillola e preset blu/grigio **Messaggi**. I colori personalizzati restano.
+- Layout ispirato a Messaggi: bubble raggruppate con coda sull'ultima del gruppo,
+  anteprime e orari nella sidebar, input a pillola e stato di focus discreto.
+- Quattro temi con anteprima: **iMessage Blu, Verde, Grafite e Rosa**. Una sezione
+  avanzata permette di regolare 30 colori per area, separatamente in chiaro e scuro,
+  oltre a carattere e logo. Le personalizzazioni esistenti restano disponibili.
 - Condivisione verso Codex, bozza nella chat Teams aperta e pannello Windows.
 
 Appunti, allegati, impostazioni personali, backup e file di lavoro restano fuori

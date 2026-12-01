@@ -14,6 +14,14 @@ conserva questo file insieme a Nota.exe e Nota.exe.config.
 Dopo lo spostamento avvia Nota dalla nuova posizione; la vecchia copia resta
 disponibile. Per il backup copia l'intera cartella dati scelta.
 
+CHAT E TAG
+Trascina una chat sopra o sotto un'altra per riordinarla.
+Durante il trascinamento compare la zona Fissa qui: rilascia per fissare in cima.
+Tasto destro sulla chat oppure menu ...: fissa/rimuovi dalle fissate e Tag colorati.
+Nel dialogo tag scrivi un nome, scegli un colore e premi + per creare e assegnare.
+La spunta assegna/rimuove un tag dalla chat. Lo stesso tag è riutilizzabile.
+Ordine, fissaggio e tag vengono salvati in locale.
+
 SCRITTURA
 Invio: salva un messaggio a destra.
 Doppio Invio rapido: salva e sposta lo stesso messaggio a sinistra.
@@ -58,10 +66,12 @@ Il selettore di Nota segue il tema dell'app. Solo Altre app apre il pannello di 
 
 ASPETTO E FINESTRA
 Il pulsante con il cerchio diviso nella barra superiore apre Aspetto.
-Scegli Sistema, Chiaro o Scuro, oppure un preset: Messaggi, Grafite, Blu notte, Carta.
-Messaggi usa bubble blu/grigie nello stile di Messaggi Apple. Per applicarlo:
-Aspetto → Scegli preset → Messaggi → Salva. I colori già personalizzati restano
-in uso finché non scegli un preset. La sidebar mostra un'anteprima dell'ultima nota.
+Scegli Sistema, Chiaro o Scuro. I temi pronti con anteprima sono iMessage Blu,
+Verde, Grafite e Rosa. Scegli una scheda e premi Salva.
+Personalizzazione avanzata contiene 30 colori separati per chat, messaggi,
+sidebar, barra superiore, input e controlli. Ogni modalità chiara/scura ha
+la propria configurazione. Il logo e il carattere sono nella stessa sezione.
+I colori esistenti restano in uso finché non scegli un tema pronto.
 I colori chiari e scuri sono personalizzabili separatamente tramite codice
 esadecimale o selettore. L'anteprima è immediata; Salva conserva le modifiche,
 Annulla ripristina il tema precedente.

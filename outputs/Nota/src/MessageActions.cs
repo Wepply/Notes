@@ -67,6 +67,7 @@ namespace Nota {
     case "copy":data="M8,8 H21 V21 H8 Z M16,8 V3 H3 V16 H8";break;
     case "left":data="M20,12 H4 M10,6 L4,12 L10,18";break;
     case "right":data="M4,12 H20 M14,6 L20,12 L14,18";break;
+    case "tag":data="M3,3 H12 L22,13 L13,22 L3,12 Z M7,7 H7.1";break;
     default:data="M4,15 L15,4 L20,9 L9,20 L3,21 Z M13,6 L18,11";break;
    }
    var icon=new System.Windows.Shapes.Path {Data=Geometry.Parse(data),Width=16,Height=16,Stretch=Stretch.Uniform,StrokeThickness=1.5,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,StrokeLineJoin=PenLineJoin.Round};
