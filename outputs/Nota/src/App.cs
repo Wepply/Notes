@@ -162,7 +162,6 @@ namespace Nota {
    var menu = new ContextMenu();
    menu.Resources.MergedDictionaries.Add(root.Resources);
    menu.Style = (Style)root.Resources[typeof(ContextMenu)];
-   menu.ItemContainerStyle = (Style)root.Resources[typeof(MenuItem)];
    menu.Opened += delegate { var button=menu.PlacementTarget as Button;if(button!=null){activeMenus[button]=menu;SetButtonActive(button,true);} };
    menu.Closed += delegate { var button=menu.PlacementTarget as Button;ContextMenu current;if(button!=null&&activeMenus.TryGetValue(button,out current)&&current==menu){activeMenus.Remove(button);SetButtonActive(button,false);} };
    return menu;
@@ -171,7 +170,8 @@ namespace Nota {
    if(active) {button.SetResourceReference(Button.BackgroundProperty,"Selection");button.SetResourceReference(Button.ForegroundProperty,"Text");}
    else {button.ClearValue(Button.BackgroundProperty);button.ClearValue(Button.ForegroundProperty);}
   }
-  void ShowChatMenu() {
+  void ShowChatMenu() {var menu=BuildChatMenu();menu.PlacementTarget=Find<Button>("ChatMenu");menu.IsOpen=true;}
+  ContextMenu BuildChatMenu() {
    var m = CreateMenu();var pin=new MenuItem{Header=chat.Pinned?"Rimuovi dalle fissate":"Fissa chat",Icon=MenuIcon(chat.Pinned?"unpin":"pin")};pin.Click+=delegate{SetChatPinned(chat,!chat.Pinned);};m.Items.Add(pin);var tags=new MenuItem{Header="Tag colorati…",Icon=MenuIcon("tag")};tags.Click+=delegate{OpenDialog(BuildChatTags(chat));};m.Items.Add(tags);m.Items.Add(new Separator()); var rename = new MenuItem { Header = "Rinomina chat", Icon=MenuIcon("edit") }; rename.Click += delegate {
     var name = Ask("Rinomina chat", "Un nome per i tuoi appunti", chat.Name); if (name != null) { chat.Name = name; Save(); Refresh(false); }
    };
@@ -181,7 +181,7 @@ namespace Nota {
     if (store.Data.Chats.Count == 0) store.Data.Chats.Add(new Chat()); store.Data.Selected = store.Data.Chats[0].Id;
     Save(); ReloadChats(store.Data.Selected);
    };
-   m.Items.Add(rename); m.Items.Add(del); m.PlacementTarget = Find<Button>("ChatMenu"); m.IsOpen = true;
+   m.Items.Add(rename); m.Items.Add(del); return m;
   }
   string Ask(string heading, string caption, string initial) {
    var w=CreateDialog(heading,390,235);
