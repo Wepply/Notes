@@ -33,13 +33,14 @@ namespace Nota {
     }indicators();
     var toggle=new Button{Content=advanced?"⌄  Personalizzazione avanzata":"›  Personalizzazione avanzata",Tag="appearance-advanced",HorizontalAlignment=HorizontalAlignment.Left,Padding=new Thickness(0,9,12,9),FontSize=12};toggle.Click+=delegate{advanced=!advanced;rebuild();};body.Children.Add(toggle);
     if(advanced){
+     var reduce=new CheckBox{Content="Riduci animazioni",IsChecked=store.Data.Appearance.ReduceMotion,Margin=new Thickness(0,8,0,12)};System.Windows.Automation.AutomationProperties.SetName(reduce,"Riduci animazioni");reduce.Checked+=delegate{store.Data.Appearance.ReduceMotion=true;ApplyAppearance();};reduce.Unchecked+=delegate{store.Data.Appearance.ReduceMotion=false;ApplyAppearance();};body.Children.Add(reduce);
      var custom=new StackPanel{Tag="advanced-colors",Margin=new Thickness(0,4,0,0)};body.Children.Add(custom);var palette=ActivePalette();
      custom.Children.Add(new TextBlock{Text=IsLightMode()?"Colori del tema chiaro":"Colori del tema scuro",FontSize=11,Margin=new Thickness(0,0,0,3)});
      Action markCustom=delegate{store.Data.Appearance.ThemeId="custom";indicators();};
      foreach(var group in new[]{
       new[]{"Chat","Background|Sfondo|AppBg","Foreground|Testo principale|Text","Muted|Testo secondario|Muted","Border|Linee e separazioni|Line"},
       new[]{"Messaggi","Right|Bubble a destra|RightBubble","RightText|Testo a destra|RightText","Left|Bubble a sinistra|LeftBubble","LeftText|Testo a sinistra|LeftText","Quote|Sfondo citazioni|QuoteTint"},
-      new[]{"Barra laterale","Sidebar|Sfondo|SidebarBg","SidebarText|Nomi delle chat|SidebarText","SidebarPreview|Anteprime e tag|SidebarPreview","SidebarSelection|Chat selezionata|SidebarSelection","SidebarHover|Passaggio sulle chat|SidebarHover","Avatar|Cerchi delle iniziali|AvatarBg","AvatarText|Iniziali|AvatarText"},
+      new[]{"Barra laterale","Sidebar|Sfondo|SidebarBg","SidebarText|Nomi delle chat|SidebarText","SidebarPreview|Anteprime|SidebarPreview","SidebarSelection|Chat selezionata|SidebarSelection","SidebarHover|Passaggio sulle chat|SidebarHover","Avatar|Cerchi delle iniziali|AvatarBg","AvatarText|Iniziali|AvatarText"},
       new[]{"Barra superiore","Header|Sfondo|ChromeBg","HeaderText|Nome della chat|HeaderText"},
       new[]{"Scrittura","Composer|Sfondo input|ComposerBg","ComposerText|Testo input|ComposerText","Placeholder|Segnaposto|Placeholder","ComposerBorder|Bordo input|ComposerLine","ComposerFocus|Bordo input attivo|ComposerFocus","Send|Pulsante Invio|SendBg","SendText|Freccia Invio|SendText"},
       new[]{"Controlli","Accent|Accento|Accent","Hover|Passaggio sui controlli|Hover","Selection|Selezione del testo|Selection","Surface|Pannelli e menu|Surface","ScrollThumb|Scrollbar|ScrollGrip"}}){

@@ -171,6 +171,7 @@ namespace Nota {
         }
     }
     public class Appearance {
+        public bool ReduceMotion {get;set;}
         public string ThemeId {get;set;}
         public string Mode { get; set; }
         public string Font { get; set; }

@@ -24,8 +24,8 @@ class BuildBrand {
    xaml+="</ResourceDictionary>";
    File.WriteAllText(Path.Combine(folder,"Brand.xaml"),xaml,Encoding.UTF8);
    var resources=(ResourceDictionary)XamlReader.Parse(xaml);
-   IconFile((DrawingImage)resources["BrandBgDark"],Path.Combine(folder,"Nota.ico"));
-   IconFile((DrawingImage)resources["BrandBgLight"],Path.Combine(folder,"Nota-light.ico"));
+   IconFile((DrawingImage)resources["BrandOnDark"],Path.Combine(folder,"Nota.ico"));
+   IconFile((DrawingImage)resources["BrandOnLight"],Path.Combine(folder,"Nota-light.ico"));
    Console.WriteLine("Logo vettoriale e icone multirisoluzione preparati."); return 0;
   } catch(Exception e) {Console.Error.WriteLine(e);return 1;}
  }

@@ -18,6 +18,7 @@ namespace Nota {
   public object Result {get;set;}
   public UIElement Body {get{return body.Content as UIElement;}set{body.Content=value;}}
   public NotaDialog(string title,ResourceDictionary resources,FontFamily font,ImageSource icon) {
+   UiMotion.Register();
    Title=title; FontFamily=font; FontSize=13; Icon=icon; ShowInTaskbar=false;
    WindowStyle=WindowStyle.None; ResizeMode=ResizeMode.NoResize; WindowStartupLocation=WindowStartupLocation.CenterOwner;
    Resources.MergedDictionaries.Add(resources);
@@ -25,14 +26,17 @@ namespace Nota {
    WindowChrome.SetWindowChrome(this,new WindowChrome {CaptionHeight=44,ResizeBorderThickness=new Thickness(5),GlassFrameThickness=new Thickness(0),CornerRadius=new CornerRadius(10),UseAeroCaptionButtons=false});
    WindowSupport.Attach(this);
    var outer=new Grid(); outer.SetResourceReference(Panel.BackgroundProperty,"AppBg");Content=outer;
-   var outline=new Border {BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(10)};outline.SetResourceReference(Border.BorderBrushProperty,"Line");outline.SetResourceReference(Border.BackgroundProperty,"AppBg");outer.Children.Add(outline);
+   var outline=new Border {BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(14)};outline.SetResourceReference(Border.BorderBrushProperty,"Line");outline.SetResourceReference(Border.BackgroundProperty,"AppBg");outer.Children.Add(outline);
    var layout=new Grid {Margin=new Thickness(1)};layout.RowDefinitions.Add(new RowDefinition {Height=new GridLength(43)});layout.RowDefinitions.Add(new RowDefinition());outer.Children.Add(layout);
    var header=new Grid {Margin=new Thickness(16,0,4,0)};header.ColumnDefinitions.Add(new ColumnDefinition {Width=GridLength.Auto});header.ColumnDefinitions.Add(new ColumnDefinition());header.ColumnDefinitions.Add(new ColumnDefinition {Width=new GridLength(38)});layout.Children.Add(header);
    var logo=new Image {Width=18,Height=18,Margin=new Thickness(0,0,9,0)};logo.SetResourceReference(Image.SourceProperty,"BrandLogo");header.Children.Add(logo);
-   var caption=new TextBlock {Text=title,FontSize=12,VerticalAlignment=VerticalAlignment.Center,TextTrimming=TextTrimming.CharacterEllipsis};Grid.SetColumn(caption,1);header.Children.Add(caption);
+   var caption=new TextBlock {Text=title,FontSize=13,FontWeight=FontWeights.SemiBold,VerticalAlignment=VerticalAlignment.Center,TextTrimming=TextTrimming.CharacterEllipsis};Grid.SetColumn(caption,1);header.Children.Add(caption);
    var close=new Button {Content="\uE8BB",FontFamily=new FontFamily("Segoe MDL2 Assets"),FontSize=10,Padding=new Thickness(0),ToolTip="Chiudi"};System.Windows.Automation.AutomationProperties.SetName(close,"Chiudi finestra");Grid.SetColumn(close,2);WindowChrome.SetIsHitTestVisibleInChrome(close,true);header.Children.Add(close);close.Click+=delegate{Close();};
    body=new ContentControl {HorizontalContentAlignment=HorizontalAlignment.Stretch,VerticalContentAlignment=VerticalAlignment.Stretch};Grid.SetRow(body,1);layout.Children.Add(body);
    PreviewKeyDown+=delegate(object sender,KeyEventArgs e){if(e.Key==Key.Escape){e.Handled=true;Close();}};
+   Loaded+=delegate{if(UiMotion.Allowed(outer))UiMotion.Enter(outer,0,7,.985,160);};
+   bool exiting=false,closeReady=false;
+   Closing+=delegate(object sender,System.ComponentModel.CancelEventArgs e){if(closeReady||!IsVisible||!UiMotion.Allowed(outer)||Dispatcher.HasShutdownStarted)return;e.Cancel=true;if(exiting)return;exiting=true;IsHitTestVisible=false;UiMotion.Exit(outer,delegate{closeReady=true;Close();});};
   }
   public void Accept(object result) {Result=result;Accepted=true;Close();}
  }
@@ -43,16 +47,18 @@ namespace Nota {
   Window DialogOwner() {return OwnedWindows.Cast<Window>().FirstOrDefault(w=>w.IsVisible)??this;}
   bool OpenDialog(NotaDialog dialog,Window owner=null) {quickSend.Clear();dialog.Owner=owner??DialogOwner();dialog.ShowDialog();return dialog.Accepted;}
   static Button DialogButton(string label,bool primary=false) {
-   var b=new Button {Content=label,Padding=new Thickness(18,9,18,9),MinWidth=78,Margin=new Thickness(8,0,0,0)};
+   var b=new Button {Content=label,Padding=new Thickness(18,8,18,8),MinWidth=86,FontSize=13,Margin=new Thickness(8,0,0,0)};
+   b.SetResourceReference(Button.BackgroundProperty,"Surface");b.SetResourceReference(Button.ForegroundProperty,"Text");
    if(primary){b.SetResourceReference(Button.BackgroundProperty,"Accent");b.SetResourceReference(Button.ForegroundProperty,"AccentText");}
    return b;
   }
   public NotaDialog BuildNotice(string title,string message,string confirm=null) {
-   var w=CreateDialog(title,450,240,true);w.MinHeight=220;w.MaxHeight=Math.Max(240,SystemParameters.WorkArea.Height-80);
-   var layout=new Grid {Margin=new Thickness(23,12,23,22)};layout.RowDefinitions.Add(new RowDefinition());layout.RowDefinitions.Add(new RowDefinition {Height=GridLength.Auto});w.Body=layout;
+   var w=CreateDialog("Nota",450,260,true);w.MinHeight=240;w.MaxHeight=Math.Max(260,SystemParameters.WorkArea.Height-80);
+   var layout=new Grid {Margin=new Thickness(26,12,26,24)};layout.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});layout.RowDefinitions.Add(new RowDefinition());layout.RowDefinitions.Add(new RowDefinition {Height=GridLength.Auto});w.Body=layout;
+   layout.Children.Add(new TextBlock{Text=title,FontSize=18,FontWeight=FontWeights.SemiBold,TextAlignment=TextAlignment.Center,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,12)});
    var scroll=new ScrollViewer {VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,Margin=new Thickness(0,0,0,22)};
-   scroll.Content=new TextBlock {Text=message,TextWrapping=TextWrapping.Wrap,FontSize=14,LineHeight=23};layout.Children.Add(scroll);
-   var actions=new StackPanel {Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};Grid.SetRow(actions,1);layout.Children.Add(actions);
+   scroll.Content=new TextBlock {Text=message,TextWrapping=TextWrapping.Wrap,TextAlignment=TextAlignment.Center,FontSize=13,LineHeight=21};Grid.SetRow(scroll,1);layout.Children.Add(scroll);
+   var actions=new StackPanel {Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Center};Grid.SetRow(actions,2);layout.Children.Add(actions);
    if(confirm!=null) {var cancel=DialogButton("Annulla");cancel.IsDefault=true;cancel.IsCancel=true;cancel.Click+=delegate{w.Close();};actions.Children.Add(cancel);w.Loaded+=delegate{cancel.Focus();};}
    var ok=DialogButton(confirm??"Ho capito",true);ok.IsDefault=confirm==null;ok.Click+=delegate{w.Accept(true);};actions.Children.Add(ok);
    return w;

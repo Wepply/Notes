@@ -11,6 +11,7 @@ namespace Nota {
   [StructLayout(LayoutKind.Sequential)] struct MinMax {public PointI Reserved,MaxSize,MaxPosition,MinTrackSize,MaxTrackSize;}
   public static void Attach(Window window) {
    window.SourceInitialized+=delegate {
+    int rounded=2;try{DwmSetWindowAttribute(new WindowInteropHelper(window).Handle,33,ref rounded,4);}catch{}
     HwndSource.FromHwnd(new WindowInteropHelper(window).Handle).AddHook(delegate(IntPtr h,int msg,IntPtr w,IntPtr l,ref bool handled) {
      if(msg==0x24) {
       var monitor=MonitorFromWindow(h,2);var info=new MonitorInfo {Size=Marshal.SizeOf(typeof(MonitorInfo))};
@@ -38,5 +39,6 @@ namespace Nota {
   [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr h,uint flags);
   [DllImport("user32.dll",CharSet=CharSet.Auto)] static extern bool GetMonitorInfo(IntPtr h,ref MonitorInfo info);
   [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h,int attribute,ref int value,int size);
  }
 }

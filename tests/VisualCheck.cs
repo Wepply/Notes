@@ -84,7 +84,7 @@ class VisualCheck {
    s.Data.Appearance.LogoMode="Custom";s.Data.Appearance.LogoColor="#5482FF";s.Data.Appearance.LogoSecondaryColor="#F2C879";s.Data.Appearance.LogoBackground=true;
    typeof(MainWindow).GetMethod("ApplyAppearance",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(w,null);
    var logo=(DrawingImage)root.Resources["BrandLogo"];var drawings=((DrawingGroup)logo.Drawing).Children.Cast<GeometryDrawing>().ToList();
-   Check(drawings.Count==5&&((SolidColorBrush)drawings[2].Brush).Color.ToString()=="#FF5482FF"&&((SolidColorBrush)drawings[4].Brush).Color.ToString()=="#FF5482FF"&&((SolidColorBrush)drawings[1].Brush).Color.ToString()=="#FFF2C879"&&((SolidColorBrush)drawings[3].Brush).Color.ToString()=="#FFF2C879"&&((SolidColorBrush)drawings[0].Brush).Color.ToString()=="#FF1A1A1A","Logo con due colori indipendenti: tutti i livelli corretti, sfondo invariato");
+   Check(drawings.Count==4&&((SolidColorBrush)drawings[1].Brush).Color.ToString()=="#FF5482FF"&&((SolidColorBrush)drawings[2].Brush).Color.ToString()=="#FFF2C879"&&((SolidColorBrush)drawings[3].Brush).Color.ToString()=="#FFA3A5BC"&&((SolidColorBrush)drawings[0].Brush).Color.ToString()=="#FF1A1A1A","Nuovo logo con due colori indipendenti, sovrapposizione miscelata e sfondo invariato");
    Render(root,800,640,"logo-custom");
    var logoSettings=(Window)typeof(MainWindow).GetMethod("BuildAppearanceWindow",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(w,null);
    Render((Grid)logoSettings.Content,480,640,"logo-settings");

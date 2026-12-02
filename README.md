@@ -32,11 +32,16 @@ ignorata da Git. Non aprono Teams o Codex e non inviano messaggi reali.
 - Doppio Ctrl destro: mostra/nasconde Nota; Ctrl+Alt+Spazio è l'alternativa.
 - Invio: salva una nota. Doppio Invio rapido: sposta la nota a sinistra.
 - Maiusc+Invio: nuova riga. Ctrl+V o trascinamento: aggiungi immagini.
-- Chat rinominabili, riordinabili con trascinamento, fissabili in cima e con tag
-  colorati riutilizzabili. Citazioni, modifica e azioni multiple sui messaggi.
+- Chat rinominabili, riordinabili con trascinamento e fissabili in cima.
+  Citazioni, modifica e azioni multiple sui messaggi.
 - Lucchetto: vista compatta e sempre in primo piano.
 - Layout ispirato a Messaggi: bubble raggruppate con coda sull'ultima del gruppo,
-  anteprime e orari nella sidebar, input a pillola e stato di focus discreto.
+  sidebar compatta, input a pillola e stato di focus discreto.
+- Transizioni di sidebar, invio, spostamento e completamento dei messaggi,
+  riordino delle chat e dialoghi. Animazioni native WPF brevi, con rispetto della
+  preferenza Windows e un'opzione Riduci animazioni nelle impostazioni avanzate.
+- Nuovi loghi vettoriali: trasparenti come predefiniti per app, icone Windows e
+  area di notifica, con variante su sfondo opzionale e due colori personalizzabili.
 - Quattro temi con anteprima: **iMessage Blu, Verde, Grafite e Rosa**. Una sezione
   avanzata permette di regolare 30 colori per area, separatamente in chiaro e scuro,
   oltre a carattere e logo. Le personalizzazioni esistenti restano disponibili.

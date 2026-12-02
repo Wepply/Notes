@@ -14,13 +14,12 @@ conserva questo file insieme a Nota.exe e Nota.exe.config.
 Dopo lo spostamento avvia Nota dalla nuova posizione; la vecchia copia resta
 disponibile. Per il backup copia l'intera cartella dati scelta.
 
-CHAT E TAG
+CHAT
 Trascina una chat sopra o sotto un'altra per riordinarla.
-Durante il trascinamento compare la zona Fissa qui: rilascia per fissare in cima.
-Tasto destro sulla chat oppure menu ...: fissa/rimuovi dalle fissate e Tag colorati.
-Nel dialogo tag scrivi un nome, scegli un colore e premi + per creare e assegnare.
-La spunta assegna/rimuove un tag dalla chat. Lo stesso tag è riutilizzabile.
-Ordine, fissaggio e tag vengono salvati in locale.
+Durante il trascinamento compare la zona per fissare: rilascia per fissare in cima.
+Tasto destro sulla chat oppure menu ...: fissa/rimuovi dalle fissate e rinomina.
+Le righe della sidebar sono compatte, con anteprima su una riga.
+Ordine e fissaggio vengono salvati in locale.
 
 SCRITTURA
 Invio: salva un messaggio a destra.
@@ -75,10 +74,13 @@ I colori esistenti restano in uso finché non scegli un tema pronto.
 I colori chiari e scuri sono personalizzabili separatamente tramite codice
 esadecimale o selettore. L'anteprima è immediata; Salva conserva le modifiche,
 Annulla ripristina il tema precedente.
+Le animazioni sono brevi e seguono le preferenze di Windows. In Aspetto →
+Personalizzazione avanzata, Riduci animazioni le disattiva per Nota.
 Logo: originale, colore accento o personalizzato; trasparente o con sfondo.
 In Personalizzato scegli Colore 1 e Colore 2 separatamente. Entrambi si
 applicano al logo nell'app e nell'area di notifica, mantenendo lo sfondo.
-L'icona del file .exe usa il logo originale con sfondo.
+Il logo predefinito è trasparente anche nelle icone Windows. La versione con
+sfondo resta selezionabile in Aspetto.
 Trascina la parte libera della barra superiore per spostare la finestra.
 Doppio clic sulla barra: ingrandisci/ripristina. I bordi ridimensionano.
 Riduci a icona mantiene Nota aperta nella barra delle applicazioni.

@@ -110,6 +110,7 @@ namespace Nota {
    InitializeMessageActions();
    InitializeChatOrganization();
    InitializeLayout();
+   InitializeMotion();
    Microsoft.Win32.SystemEvents.UserPreferenceChanged += SystemThemeChanged;
   }
   T Find<T>(string name) where T : FrameworkElement { return (T)root.FindName(name); }
@@ -162,7 +163,7 @@ namespace Nota {
    var menu = new ContextMenu();
    menu.Resources.MergedDictionaries.Add(root.Resources);
    menu.Style = (Style)root.Resources[typeof(ContextMenu)];
-   menu.Opened += delegate { var button=menu.PlacementTarget as Button;if(button!=null){activeMenus[button]=menu;SetButtonActive(button,true);} };
+   menu.Opened += delegate {if(UiMotion.Allowed(menu))UiMotion.Enter(menu,0,-3,.97,120); var button=menu.PlacementTarget as Button;if(button!=null){activeMenus[button]=menu;SetButtonActive(button,true);} };
    menu.Closed += delegate { var button=menu.PlacementTarget as Button;ContextMenu current;if(button!=null&&activeMenus.TryGetValue(button,out current)&&current==menu){activeMenus.Remove(button);SetButtonActive(button,false);} };
    return menu;
   }
@@ -172,7 +173,7 @@ namespace Nota {
   }
   void ShowChatMenu() {var menu=BuildChatMenu();menu.PlacementTarget=Find<Button>("ChatMenu");menu.IsOpen=true;}
   ContextMenu BuildChatMenu() {
-   var m = CreateMenu();var pin=new MenuItem{Header=chat.Pinned?"Rimuovi dalle fissate":"Fissa chat",Icon=MenuIcon(chat.Pinned?"unpin":"pin")};pin.Click+=delegate{SetChatPinned(chat,!chat.Pinned);};m.Items.Add(pin);var tags=new MenuItem{Header="Tag colorati…",Icon=MenuIcon("tag")};tags.Click+=delegate{OpenDialog(BuildChatTags(chat));};m.Items.Add(tags);m.Items.Add(new Separator()); var rename = new MenuItem { Header = "Rinomina chat", Icon=MenuIcon("edit") }; rename.Click += delegate {
+   var m = CreateMenu();var pin=new MenuItem{Header=chat.Pinned?"Rimuovi dalle fissate":"Fissa chat",Icon=MenuIcon(chat.Pinned?"unpin":"pin")};pin.Click+=delegate{SetChatPinned(chat,!chat.Pinned);};m.Items.Add(pin);m.Items.Add(new Separator()); var rename = new MenuItem { Header = "Rinomina chat", Icon=MenuIcon("edit") }; rename.Click += delegate {
     var name = Ask("Rinomina chat", "Un nome per i tuoi appunti", chat.Name); if (name != null) { chat.Name = name; Save(); Refresh(false); }
    };
    var del = new MenuItem { Header = "Elimina chat…", Icon=MenuIcon("delete") }; del.Click += delegate {
@@ -205,6 +206,7 @@ namespace Nota {
     loading = true; composer.Clear(); pending.Clear(); loading = false; RenderPending();
    }
    search.Clear(); Save(); Refresh(true); composer.Focus();
+   if(created!=null)AnimateMessage(created,null,true);
    return created;
   }
   bool CommitEdit() {
@@ -233,15 +235,15 @@ namespace Nota {
    if(action=="share"){ShareEntries(new List<Entry>{n});return;}
    if(action=="share-many"){StartSelection(n);return;}
    if(action=="goquote"){if(n.Quote!=null)GoToEntry(n.Quote.EntryId);return;}
-   if(action=="pin"){n.Pinned=!n.Pinned;Save();Refresh(false);return;}
+   if(action=="pin"){n.Pinned=!n.Pinned;Save();Refresh(false);AnimateMessage(n,null,false,true);return;}
    if(action=="select-start"){StartSelection(n);return;}
    if(action=="select"){n.IsSelected=!n.IsSelected;UpdateSelection();return;}
    if (action == "edit") {
     if (editing != null && !CommitEdit()) return;
     if (!SafeSaveDraft()) return; editing = n; loading = true; composer.Text = n.Text; pending = new List<string>(n.Images); loading = false;
     UpdateEditMode(); RenderPending(); composer.Focus(); composer.CaretIndex = composer.Text.Length;
-   } else if (action == "toggle") { n.Done = !n.Done; Save(); Refresh(false); }
-   else if (action == "side") { n.IsLeft = !n.IsLeft; Save(); Refresh(false); }
+   } else if (action == "toggle") { n.Done = !n.Done; Save(); Refresh(false);AnimateMessage(n,null,false,true); }
+   else if (action == "side") {var before=MessagePosition(n); n.IsLeft = !n.IsLeft; Save(); Refresh(false);AnimateMessage(n,before); }
    else if (action == "delete") { DeleteEntries(new List<Entry>{n}); }
    else if (action == "copy") { try { if (n.Text.Length > 0) Clipboard.SetText(n.Text); else if (n.Images.Count > 0) Clipboard.SetImage(Thumbnail.Load(store.ImagePath(n.Images[0]),1600)); } catch(Exception e) { Error(e); } }
   }
@@ -267,7 +269,7 @@ namespace Nota {
     if (editing==null && composer.Text.Length==0 && pending.Count==0) {
      string id=quickSend.Take(chat.Id,inputClock.ElapsedMilliseconds);
      var previous=chat.Entries.LastOrDefault();
-     if (id!=null && previous!=null && previous.Id==id) { previous.IsLeft=true; Save(); Refresh(true); }
+     if (id!=null && previous!=null && previous.Id==id) {var before=MessagePosition(previous); previous.IsLeft=true; Save(); Refresh(true);AnimateMessage(previous,before); }
     } else {
      quickSend.Clear(); var n=Submit(); if (n!=null) quickSend.Arm(chat.Id,n.Id,inputClock.ElapsedMilliseconds);
     }
@@ -291,7 +293,7 @@ namespace Nota {
     if (e.Key == Key.B) { ToggleSidebar(); e.Handled = true; }
    }
   }
-  void ToggleSidebar() { if(chatLocked)return;store.Data.SidebarCollapsed = !store.Data.SidebarCollapsed; ApplySidebar(); Save(); }
+  void ToggleSidebar() { if(chatLocked)return;AnimateSidebarToggle(); }
   void SetSearchVisible(bool visible) {search.Visibility=visible?Visibility.Visible:Visibility.Collapsed;SetButtonActive(Find<Button>("ToggleSearch"),visible);if(visible)search.Focus();else{search.Clear();composer.Focus();}}
   void ToggleSearch() {SetSearchVisible(search.Visibility!=Visibility.Visible);}
   void Attach() {

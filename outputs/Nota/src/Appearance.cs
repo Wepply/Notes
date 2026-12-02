@@ -29,6 +29,7 @@ namespace Nota {
   void PutBrush(string key,Color c) { var b=new SolidColorBrush(c); b.Freeze(); root.Resources[key]=b; }
   void PaletteBrush(string key,string color,Color fallback){PutBrush(key,Palette.Valid(color)?ParseColor(color):fallback);}
   void ApplyAppearance() {
+   root.Resources["ReduceMotion"]=store.Data.Appearance!=null&&store.Data.Appearance.ReduceMotion;
    store.Data.Appearance=store.Data.Appearance??new Appearance(); store.Data.Appearance.Normalize();
    var p=ActivePalette(); var bg=ParseColor(p.Background); var fg=ParseColor(p.Foreground); var accent=ParseColor(p.Accent);
    PutBrush("AppBg",bg); PutBrush("Text",fg); PaletteBrush("Muted",p.Muted,Blend(bg,fg,0.62)); PaletteBrush("Line",p.Border,Blend(bg,fg,0.16));
@@ -63,7 +64,7 @@ namespace Nota {
     Color backdrop=light?Colors.White:Color.FromRgb(24,24,24);
     Color secondary=a.LogoMode=="Accent"?Blend(color,backdrop,0.28):ParseColor(a.LogoSecondaryColor);
     // Preserve the original layered mark; the first background path stays untouched.
-    for(int i=start;i<group.Children.Count;i++)((GeometryDrawing)group.Children[i]).Brush=new SolidColorBrush((i-start==0||i-start==2)?secondary:color);
+    for(int i=start;i<group.Children.Count;i++)((GeometryDrawing)group.Children[i]).Brush=new SolidColorBrush(i-start==0?color:i-start==1?secondary:Blend(color,secondary,.5));
    }
    logo.Freeze();root.Resources["BrandLogo"]=logo;
    var shellLogo=a.LogoMode=="Original"&&!a.LogoBackground?(DrawingImage)root.Resources[IsShellLight()?"BrandOnLight":"BrandOnDark"]:logo;Icon=shellLogo;
