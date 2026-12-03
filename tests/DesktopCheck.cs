@@ -23,7 +23,7 @@ class DesktopCheck {
   for(int i=0;i<18;i++)c.Entries.Add(new Entry{Text=i==17?"Un pensiero al volo, sempre a portata di mano.":"Appunto "+(i+1)+": una piccola idea da ricordare.",Created=DateTime.UtcNow.AddMinutes(i-18),IsLeft=i%4==0});
   using(var bitmap=new System.Drawing.Bitmap(120,60)){using(var g=System.Drawing.Graphics.FromImage(bitmap))g.Clear(System.Drawing.Color.SlateBlue);bitmap.Save(s.ImagePath("fixture.png"),System.Drawing.Imaging.ImageFormat.Png);}
   var last=c.Entries.Last();last.Images.Add("fixture.png");last.Quote=Quote.From(c.Entries[2]);last.Done=true;var second=s.AddChat("Lavoro");second.Entries.Add(new Entry{Text="La mia seconda chat."});s.Data.Selected=c.Id;s.Save();
-  w=new ProbeWindow(s);var root=(Grid)w.Content;Layout(root,900,680);Call(w,"ApplyPreset","blue");
+  s.Data.Preferences.Integrations["codex"].Enabled=true;s.Data.Preferences.Integrations["teams"].Enabled=true;w=new ProbeWindow(s);var root=(Grid)w.Content;Layout(root,900,680);Call(w,"ApplyPreset","blue");
   var composer=(TextBox)root.FindName("Composer");composer.Text="La mia bozza";composer.CaretIndex=4;bool sidebar=s.Data.SidebarCollapsed;double width=w.Width,height=w.Height;
   var source=((ListBox)root.FindName("Entries")).ItemsSource;Call(w,"EnterDesktopMode",false);Call(w,"FocusDesktop",false);Layout(root);
   var host=Field<Window>(w,"desktopWindow");var area=(Border)root.FindName("ComposerArea");var timeline=(Grid)root.FindName("TimelineViewport");var restore=(Button)root.FindName("RestoreDesktop");

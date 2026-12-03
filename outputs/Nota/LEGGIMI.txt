@@ -1,6 +1,12 @@
-NOTA
+﻿NOTA
 
-Avvia Nota.exe. Al primo avvio i dati sono in Dati accanto all'eseguibile.
+Avvia Nota-Setup.exe per installare, oppure Nota.exe per scegliere al primo avvio.
+Le cartelle predefinite, modificabili, sono:
+  App:  %LOCALAPPDATA%\Programs\Nota
+  Dati: %LOCALAPPDATA%\Nota\Dati
+Il setup aggiunge Nota al menu Start e alle app disinstallabili di Windows.
+La disinstallazione conserva note e immagini. Con Nota.exe puoi scegliere
+anche la versione portatile, con Dati accanto all'eseguibile.
 
 CARTELLE E DATI
 Tasto destro sull'icona vicino all'orologio → Cartelle e dati.
@@ -39,7 +45,7 @@ per messaggi sullo stesso lato inviati entro cinque minuti l'uno dall'altro.
 Passa sul messaggio per mostrare le azioni: citazione, condivisione,
 modifica, fatto/da fare e menu. La checkbox compare solo in selezione.
 Il menu ... permette di fissare, eliminare, selezionare, copiare e cambiare lato.
-Il blossom OpenAI nella barra hover invia subito quel messaggio a Codex.
+Dopo aver collegato Codex in Impostazioni → Integrazioni, il blossom OpenAI nella barra hover invia subito quel messaggio a Codex.
 Il blossom nella selezione multipla invia subito tutti i messaggi selezionati.
 I messaggi fissati sono raggiungibili dalla barra sopra la conversazione.
 La citazione conserva il testo originale anche se il messaggio viene eliminato.
@@ -50,7 +56,13 @@ CONDIVISIONE
 Clic sulla freccia: scegli l'app per condividere quel messaggio.
 Passando sulla freccia compare sopra il pulsante con due frecce: premilo
 per selezionare più messaggi, poi usa Condividi nella barra di selezione.
-Il selettore di Nota offre Codex (icona OpenAI), Teams e Altre app.
+Prima collega le app desiderate in Impostazioni → Integrazioni.
+Nota cerca automaticamente Codex, Claude e Teams sul PC; se il rilevamento
+non riesce puoi indicare il percorso completo dell'eseguibile.
+Le integrazioni partono disattivate. Il selettore mostra solo quelle collegate,
+oltre ad Altre app (pannello Windows). Codex e Claude inviano subito alla chat aperta.
+In Personalizza → Azioni puoi mostrare/nascondere e riordinare i pulsanti hover.
+I tre puntini restano sempre disponibili, con le azioni nascoste dalla toolbar.
 Il blossom vettoriale ufficiale è bianco nel tema scuro e nero nel tema chiaro.
 Codex invia direttamente. Teams prepara una bozza nella chat aperta:
 apri prima la chat desiderata, condividi da Nota, controlla e premi Invio in Teams.
@@ -66,8 +78,10 @@ Nota aggiunge Codex con l'icona OpenAI: usa la chat visibile, oppure ne apre una
 nuova se non c'è una chat. Prova l'invio immediato solo dopo aver verificato il
 contenuto del campo e l'eventuale caricamento delle immagini. Una bozza già
 presente viene conservata: completala o svuotala prima di condividere da Nota.
-Se Codex cambia interfaccia o non espone il pulsante di invio, Nota avvisa e
-lascia la bozza da verificare; non tenta un secondo invio automatico.
+Se Codex o Claude non espongono il pulsante di invio, Nota lascia la bozza da
+verificare. Dopo aver premuto Invio, un editor che scompare non genera un falso
+errore: compare un avviso discreto di invio richiesto, senza riprovare l'invio.
+L'avviso non è una conferma di consegna da parte dell'app esterna.
 Il selettore di Nota segue il tema dell'app. Solo Altre app apre il pannello di sistema.
 
 ASPETTO E FINESTRA
@@ -132,5 +146,21 @@ Per uscire completamente: tasto destro sull'icona di Nota, poi Esci.
 
 Note e immagini restano sul PC finché scegli di condividerle con un'altra app.
 L'uso locale non richiede account o connessione internet.
-Richiede Windows con .NET Framework 4.8. Non richiede installazione.
+Richiede Windows con .NET Framework 4.8. Supporta installazione o uso portatile.
 Avvio discreto nell'area di notifica: Nota.exe --background.
+
+ARCHIVIO SEPARATO
+archivio.json contiene l'indice delle chat; impostazioni.json contiene preferenze
+ed aspetto. Ogni chat ha un file in chat/ e una bozza separata in bozze/.
+immagini/ conserva gli allegati. Vengono riscritti solo i file cambiati.
+Il vecchio note.json viene migrato automaticamente e conservato come copia.
+Per il backup copia tutta la cartella dati dopo aver chiuso Nota dall'area di notifica.
+
+DISPOSITIVI VICINI
+In Impostazioni → Integrazioni puoi attivare il rilevamento nella rete locale.
+È spento inizialmente. Gli altri PC devono avere Nota aperta con questa funzione
+attiva e trovarsi nella stessa sottorete privata. Cerca adesso aggiorna l'elenco.
+Salva le impostazioni per avviare o fermare il rilevamento.
+Vengono scambiati solo nome e identificativo del dispositivo: nessuna nota o immagine.
+Questa prima versione rileva i dispositivi; il trasferimento di note non è incluso.
+Firewall o isolamento della rete possono impedire che altri dispositivi compaiano.

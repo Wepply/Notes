@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -70,42 +70,48 @@ namespace Nota {
     public class ChatTag {public string Id {get;set;}public string Name {get;set;}public string Color {get;set;}public ChatTag(){Id=Guid.NewGuid().ToString("N");}}
     public class Document {
         public Appearance Appearance { get; set; }
+        public AppPreferences Preferences {get;set;}
         public bool SidebarCollapsed { get; set; }
         public double SidebarWidth {get;set;}
         public int Version { get; set; }
         public List<Chat> Chats { get; set; }
         public List<ChatTag> Tags {get;set;}
         public string Selected { get; set; }
-        public Document() { Version = 1; Chats = new List<Chat>(); Appearance = new Appearance(); SidebarWidth=224;Tags=new List<ChatTag>(); }
+        public Document() { Preferences=new AppPreferences(); Version = 1; Chats = new List<Chat>(); Appearance = new Appearance(); SidebarWidth=224;Tags=new List<ChatTag>(); }
     }
     public class Store {
         public readonly string Root;
         public string Warning;
         public Document Data;
-        public string FilePath { get { return Path.Combine(Root, "note.json"); } }
+        public string FilePath { get { return Path.Combine(Root, "archivio.json"); } }
         readonly JavaScriptSerializer json = new JavaScriptSerializer { MaxJsonLength = 64000000 };
+        readonly FileArchive archive;
         public Store(string root) {
-            Root = Path.GetFullPath(root);
-            Directory.CreateDirectory(Root);
-            Directory.CreateDirectory(Path.Combine(Root, "immagini"));
-            if (File.Exists(FilePath)) {
-                try { Data = Read(FilePath); }
-                catch (Exception) {
-                    if (!File.Exists(FilePath + ".bak")) throw new IOException("Archivio non leggibile. I file sono stati conservati in " + Root);
-                    Data = Read(FilePath + ".bak");
-                    File.Copy(FilePath, FilePath + ".corrotto-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
-                    Warning = "Recuperata la copia di sicurezza. Il file originale è stato conservato.";
-                }
-            } else { Data = new Document(); Data.Chats.Add(new Chat()); Data.Selected = Data.Chats[0].Id; Save(); }
+            Root=Path.GetFullPath(root);Directory.CreateDirectory(Root);Directory.CreateDirectory(Path.Combine(Root,"immagini"));archive=new FileArchive(Root);
+            if(archive.Exists){
+                var index=archive.Read<StoredIndex>("archivio.json",i=>i.Version==2&&i.Chats!=null&&i.Chats.Count>0&&i.Chats.All(c=>c!=null&&!string.IsNullOrWhiteSpace(c.Name))&&i.Chats.Select(c=>c.Id).Distinct().Count()==i.Chats.Count);if(index.Version!=2||index.Chats==null||index.Chats.Count==0)throw new IOException("Indice archivio non valido.");
+                var settings=archive.Read<StoredSettings>("impostazioni.json");Data=new Document{Selected=index.Selected,Tags=index.Tags,Appearance=settings.Appearance,Preferences=settings.Preferences,SidebarWidth=settings.SidebarWidth,SidebarCollapsed=settings.SidebarCollapsed};
+                foreach(var item in index.Chats){FileArchive.ValidateId(item.Id);var content=archive.Read<StoredChat>("chat/"+item.Id+".json",c=>c.Id==item.Id&&c.Entries!=null&&c.Entries.All(e=>e!=null&&e.Images!=null));if(content.Id!=item.Id)throw new IOException("Identificativo contenuto non valido.");var draft=archive.Read<StoredDraft>("bozze/"+item.Id+".json");Data.Chats.Add(new Chat{Id=item.Id,Name=item.Name,Pinned=item.Pinned,TagIds=item.TagIds,Entries=content.Entries,Draft=draft.Text,DraftImages=draft.Images,DraftQuote=draft.Quote});}
+                Data=Validate(Data);Warning=archive.Warning;
+            }else{
+                string legacy=Path.Combine(Root,"note.json");
+                if(File.Exists(legacy)){try{Data=Read(legacy);}catch{if(!File.Exists(legacy+".bak"))throw;Data=Read(legacy+".bak");Warning="Recuperato il vecchio archivio dalla copia di sicurezza.";}File.Copy(legacy,Path.Combine(Root,"note.legacy-"+DateTime.UtcNow.Ticks+".json"));}
+                else {Data=new Document();Data.Chats.Add(new Chat());Data.Selected=Data.Chats[0].Id;}
+                Save();if(File.Exists(legacy))File.Move(legacy,Path.Combine(Root,"note.migrato-v1.json"));
+            }
         }
         Document Read(string path) {
-            var d = json.Deserialize<Document>(File.ReadAllText(path));
+            return Validate(json.Deserialize<Document>(File.ReadAllText(path)));
+        }
+        Document Validate(Document d) {
             if (d == null || d.Version != 1 || d.Chats == null || d.Chats.Count == 0) throw new IOException("Formato archivio non valido.");
+            d.Preferences=d.Preferences??new AppPreferences();d.Preferences.Normalize();
             d.Appearance = d.Appearance ?? new Appearance(); d.Appearance.Normalize();
             d.Tags=d.Tags??new List<ChatTag>();foreach(var tag in d.Tags){if(tag==null||string.IsNullOrWhiteSpace(tag.Id)||string.IsNullOrWhiteSpace(tag.Name)||!Palette.Valid(tag.Color))throw new IOException("Tag non valido.");}
             if(double.IsNaN(d.SidebarWidth)||double.IsInfinity(d.SidebarWidth)||d.SidebarWidth<172)d.SidebarWidth=172;d.SidebarWidth=Math.Min(320,d.SidebarWidth);
             foreach (var c in d.Chats) {
                 if (c == null || c.Entries == null || string.IsNullOrWhiteSpace(c.Id) || string.IsNullOrWhiteSpace(c.Name)) throw new IOException("Chat non valida.");
+                FileArchive.ValidateId(c.Id);
                 c.Draft = c.Draft ?? ""; c.DraftImages = c.DraftImages ?? new List<string>();
                 c.TagIds=c.TagIds??new List<string>();
                 foreach (var n in c.Entries) {
@@ -120,13 +126,12 @@ namespace Nota {
             return d;
         }
         public void Save() {
-            string tmp = FilePath + ".tmp";
-            using (var f = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None)) {
-                var bytes = System.Text.Encoding.UTF8.GetBytes(json.Serialize(Data));
-                f.Write(bytes, 0, bytes.Length); f.Flush(true);
-            }
-            if (File.Exists(FilePath)) File.Replace(tmp, FilePath, FilePath + ".bak");
-            else File.Move(tmp, FilePath);
+            Data=Validate(Data);if(Data.Chats.Select(c=>c.Id).Distinct().Count()!=Data.Chats.Count)throw new IOException("Chat duplicate nell'archivio.");
+            var files=new Dictionary<string,object>();
+            files["impostazioni.json"]=new StoredSettings{Appearance=Data.Appearance,Preferences=Data.Preferences,SidebarCollapsed=Data.SidebarCollapsed,SidebarWidth=Data.SidebarWidth};
+            files["archivio.json"]=new StoredIndex{Version=2,Selected=Data.Selected,Tags=Data.Tags,Chats=Data.Chats.Select(c=>new ChatIndex{Id=c.Id,Name=c.Name,Pinned=c.Pinned,TagIds=c.TagIds}).ToList()};
+            foreach(var c in Data.Chats){files["chat/"+c.Id+".json"]=new StoredChat{Id=c.Id,Entries=c.Entries};files["bozze/"+c.Id+".json"]=new StoredDraft{Text=c.Draft,Images=c.DraftImages,Quote=c.DraftQuote};}
+            archive.Save(files);
         }
         public string ImagePath(string name) {
             if (string.IsNullOrWhiteSpace(name) || name != Path.GetFileName(name) || name.Contains(":") || name.Contains("..")) throw new IOException("Nome immagine non valido.");

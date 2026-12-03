@@ -1,0 +1,55 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Web.Script.Serialization;
+
+namespace Nota {
+ public class IntegrationOption {public bool Enabled {get;set;}public string LaunchTarget {get;set;}}
+ public class AppPreferences {
+  public Dictionary<string,IntegrationOption> Integrations {get;set;}
+  public List<string> HoverActions {get;set;}
+  public bool NearbyEnabled {get;set;}
+  public string DeviceId {get;set;}
+  public string DeviceName {get;set;}
+  public AppPreferences(){Integrations=new Dictionary<string,IntegrationOption>();HoverActions=new List<string>{"quote","share","codex","claude","edit","toggle","more"};DeviceId=Guid.NewGuid().ToString("N");DeviceName=Environment.MachineName;}
+  public void Normalize(){Integrations=Integrations??new Dictionary<string,IntegrationOption>();foreach(string id in new[]{"codex","claude","teams"})if(!Integrations.ContainsKey(id)||Integrations[id]==null)Integrations[id]=new IntegrationOption();HoverActions=(HoverActions??new List<string>()).Where(a=>new[]{"quote","share","codex","claude","edit","toggle","more"}.Contains(a)).Distinct().ToList();if(!HoverActions.Contains("more"))HoverActions.Add("more");Guid parsed;if(!Guid.TryParseExact(DeviceId,"N",out parsed))DeviceId=Guid.NewGuid().ToString("N");DeviceName=new string((DeviceName??"").Where(c=>!char.IsControl(c)).ToArray());DeviceName=string.IsNullOrWhiteSpace(DeviceName)?Environment.MachineName:DeviceName.Trim().Substring(0,Math.Min(64,DeviceName.Trim().Length));}
+  public bool Connected(string id){IntegrationOption option;return Integrations!=null&&Integrations.TryGetValue(id,out option)&&option!=null&&option.Enabled;}
+ }
+ public class StoredSettings {public Appearance Appearance {get;set;}public AppPreferences Preferences {get;set;}public bool SidebarCollapsed {get;set;}public double SidebarWidth {get;set;}}
+ public class StoredIndex {public int Version {get;set;}public string Selected {get;set;}public List<ChatIndex> Chats {get;set;}public List<ChatTag> Tags {get;set;}}
+ public class ChatIndex {public string Id {get;set;}public string Name {get;set;}public bool Pinned {get;set;}public List<string> TagIds {get;set;}}
+ public class StoredChat {public string Id {get;set;}public List<Entry> Entries {get;set;}}
+ public class StoredDraft {public string Text {get;set;}public List<string> Images {get;set;}public Quote Quote {get;set;}}
+ public class StorageWrite {public string Path {get;set;}public string Hash {get;set;}}
+ public class StorageJournal {public List<StorageWrite> Files {get;set;}}
+
+ // A small write-ahead transaction. Changed files are flushed before the journal
+ // becomes visible; recovery rolls that journal forward before reading any data.
+ public sealed class FileArchive {
+  readonly string root;readonly JavaScriptSerializer json=new JavaScriptSerializer{MaxJsonLength=64000000};
+  readonly Dictionary<string,string> hashes=new Dictionary<string,string>();
+  string Pending {get{return System.IO.Path.Combine(root,".pending");}}
+  public FileArchive(string directory){root=directory;Directory.CreateDirectory(root);Recover();}
+  public static string Hash(byte[] bytes){using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","");}
+  string Resolve(string relative){if(!System.Text.RegularExpressions.Regex.IsMatch(relative,@"^(impostazioni\.json|archivio\.json|(chat|bozze)/[a-fA-F0-9]{32}\.json)$"))throw new IOException("Percorso archivio non valido.");return System.IO.Path.Combine(root,relative.Replace('/',System.IO.Path.DirectorySeparatorChar));}
+  public static void ValidateId(string id){Guid parsed;if(id==null||id.Length!=32||!Guid.TryParseExact(id,"N",out parsed))throw new IOException("Identificativo chat non valido.");}
+  public bool Exists {get{return File.Exists(Resolve("archivio.json"))||File.Exists(Resolve("archivio.json")+".bak");}}
+  public string Warning {get;private set;}
+  public T Read<T>(string relative,Func<T,bool> valid=null){string file=Resolve(relative);try{return Decode<T>(File.ReadAllText(file),valid);}catch(Exception e){if(!(e is IOException)&&!(e is ArgumentException)&&!(e is InvalidOperationException))throw;if(!File.Exists(file+".bak"))throw new IOException("File non leggibile: "+relative,e);T value=Decode<T>(File.ReadAllText(file+".bak"),valid);if(File.Exists(file))File.Copy(file,file+".corrotto-"+DateTime.UtcNow.Ticks);File.Copy(file+".bak",file,true);Warning="Recuperata la copia di sicurezza di "+relative+". L'originale è conservato.";return value;}}
+  T Decode<T>(string text,Func<T,bool> valid=null){var value=json.Deserialize<T>(text);if(value==null||(valid!=null&&!valid(value)))throw new IOException("File vuoto o non valido.");return value;}
+  public void Save(IDictionary<string,object> objects){
+   Recover();var changed=new Dictionary<string,byte[]>();foreach(var pair in objects){string path=Resolve(pair.Key);var bytes=Encoding.UTF8.GetBytes(json.Serialize(pair.Value));string hash=Hash(bytes),old;if(!hashes.TryGetValue(pair.Key,out old)&&File.Exists(path))old=Hash(File.ReadAllBytes(path));if(old!=hash)changed.Add(pair.Key,bytes);else hashes[pair.Key]=hash;}
+   if(changed.Count==0)return;Directory.CreateDirectory(Pending);var journal=new StorageJournal{Files=new List<StorageWrite>()};
+   foreach(var pair in changed.OrderBy(x=>x.Key=="archivio.json"?1:0)){string temp=System.IO.Path.Combine(Pending,pair.Key.Replace('/','_'));WriteFlushed(temp,pair.Value);journal.Files.Add(new StorageWrite{Path=pair.Key,Hash=Hash(pair.Value)});}
+   string staged=System.IO.Path.Combine(Pending,"journal.tmp"),ready=System.IO.Path.Combine(Pending,"journal.json");WriteFlushed(staged,Encoding.UTF8.GetBytes(json.Serialize(journal)));File.Move(staged,ready);Recover();foreach(var pair in changed)hashes[pair.Key]=Hash(pair.Value);
+  }
+  public void Recover(){string ready=System.IO.Path.Combine(Pending,"journal.json");if(!File.Exists(ready))return;var journal=Decode<StorageJournal>(File.ReadAllText(ready));if(journal.Files==null||journal.Files.Count>100000)throw new IOException("Transazione archivio non valida.");
+   foreach(var item in journal.Files){string destination=Resolve(item.Path),source=System.IO.Path.Combine(Pending,item.Path.Replace('/','_'));if(!File.Exists(source)||Hash(File.ReadAllBytes(source))!=item.Hash)throw new IOException("Transazione incompleta: file conservati per il recupero.");if(File.Exists(destination)&&Hash(File.ReadAllBytes(destination))==item.Hash){File.Copy(destination,destination+".bak",true);continue;}Directory.CreateDirectory(System.IO.Path.GetDirectoryName(destination));string copy=destination+".tmp";File.Copy(source,copy,true);if(File.Exists(destination))File.Replace(copy,destination,destination+".bak");else File.Move(copy,destination);File.Copy(destination,destination+".bak",true);}
+   File.Delete(ready);foreach(var item in journal.Files)File.Delete(System.IO.Path.Combine(Pending,item.Path.Replace('/','_')));hashes.Clear();
+  }
+  static void WriteFlushed(string file,byte[] bytes){using(var stream=new FileStream(file,FileMode.Create,FileAccess.Write,FileShare.None)){stream.Write(bytes,0,bytes.Length);stream.Flush(true);}}
+ }
+}

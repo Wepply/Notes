@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -12,9 +12,10 @@ using System.Windows.Threading;
 using Nota;
 class MessageCheck {
  class RecordingWindow : MainWindow {
-  public ShareContent Sent;public int SendCount,PickerCalls,PickedCount;
+  public ShareContent Sent;public int SendCount,ClaudeCount,PickerCalls,PickedCount;
   public RecordingWindow(Store store):base(store){}
   protected override System.Threading.Tasks.Task SendToCodex(ShareContent content){Sent=content;SendCount++;return System.Threading.Tasks.Task.FromResult(true);}
+  protected override System.Threading.Tasks.Task SendToClaude(ShareContent content){Sent=content;ClaudeCount++;return System.Threading.Tasks.Task.FromResult(true);}
   protected override string PickShareDestination(int count){PickerCalls++;PickedCount=count;return "codex";}
  }
  static MainWindow w; static Grid root; static ListBox entries;
@@ -30,7 +31,7 @@ class MessageCheck {
  [STAThread] static int Main(){try{
   var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
   string folder=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"message-qa-"+Guid.NewGuid().ToString("N"));
-  var store=new Store(folder);var chat=store.Data.Chats[0];
+  var store=new Store(folder);store.Data.Preferences.Integrations["codex"].Enabled=true;store.Data.Preferences.Integrations["teams"].Enabled=true;var chat=store.Data.Chats[0];
   var a=store.AddEntry(chat,"Idea.",new string[0]);
   var b=store.AddEntry(chat,"Una seconda nota, ancora da completare.",new string[0]);b.IsLeft=true;
   using(var image=new System.Drawing.Bitmap(160,80)){using(var g=System.Drawing.Graphics.FromImage(image)){g.Clear(System.Drawing.Color.SlateBlue);}image.Save(store.ImagePath("prova.png"),System.Drawing.Imaging.ImageFormat.Png);}
@@ -41,8 +42,8 @@ class MessageCheck {
   var shortBubble=Children(Row(a)).OfType<Border>().Single(x=>x.Name=="Bubble");double shortWidth=shortBubble.ActualWidth;Check(shortWidth<120,"La bubble corta segue il testo");a.ActionsOpen=true;Layout(800,700);Check(Math.Abs(shortBubble.ActualWidth-shortWidth)<1,"Aprire le azioni non allarga la bubble");
   var toolbar=Children(Row(a)).OfType<Border>().Single(x=>x.Name=="Actions");
   var shareFlyout=Children(toolbar).OfType<Border>().Single(x=>x.Name=="ShareManyFlyout");
-  Check(toolbar.Visibility==Visibility.Visible&&Children(toolbar).OfType<Button>().Count()==7&&shareFlyout.Visibility==Visibility.Collapsed,"Sei azioni principali e condivisione multipla nascosta finché non si passa sulla freccia");
-  Check(Children(toolbar).OfType<Button>().Where(x=>Convert.ToString(x.Tag)!="share-many").All(x=>x.Template.FindName("ButtonBody",x)!=null),"Tutti i pulsanti delle bubble usano il tema di Nota");
+  Check(toolbar.Visibility==Visibility.Visible&&Children(toolbar).OfType<Button>().Count(x=>x.Visibility!=Visibility.Collapsed)==7&&shareFlyout.Visibility==Visibility.Collapsed,"Sei azioni principali e condivisione multipla nascosta finché non si passa sulla freccia");
+  Check(Children(toolbar).OfType<Button>().Where(x=>Convert.ToString(x.Tag)!="share-many"&&x.Visibility!=Visibility.Collapsed).All(x=>x.Template.FindName("ButtonBody",x)!=null),"Tutti i pulsanti delle bubble usano il tema di Nota");
   var target=Action(a,"edit");Point point=target.TranslatePoint(new Point(target.ActualWidth/2,target.ActualHeight/2),root);var hitResult=VisualTreeHelper.HitTest(root,point);var hit=hitResult==null?null:hitResult.VisualHit;bool found=false;while(hit!=null){if(hit==target){found=true;break;}hit=VisualTreeHelper.GetParent(hit);}Check(found,"La barra flottante riceve i clic sopra la bubble");
   Capture("actions");
   var blossom=Children(Action(a,"codex")).OfType<Image>().Single();Check(blossom.Source is DrawingImage,"Il pulsante Codex usa il blossom vettoriale");
@@ -85,6 +86,7 @@ class MessageCheck {
   Check(content.Text.IndexOf(b.Text)<content.Text.IndexOf(c.Text)&&content.Text.Contains("> "+a.Text)&&content.Files.SequenceEqual(new[]{store.ImagePath("prova.png")}),"Condivisione multipla prepara ordine, citazioni e immagini");
   Check(ShareContent.From(store,chat,new List<Entry>{c,c}).Files.Count==1,"Le immagini condivise non vengono duplicate");
   var single=ShareContent.From(store,chat,new List<Entry>{b});Check(single.Text==(b.Done?"FATTO | ":"")+b.Text,"Condivisione singola conserva testo e stato FATTO");
+  store.Data.Preferences.Integrations["claude"].Enabled=true;quoted.Done=true;quoted.Images=new List<string>{"prova.png"};Call("ShareEntries",new List<Entry>{quoted},"claude");Check(recording.ClaudeCount==1&&recording.Sent.Text.StartsWith("FATTO |")&&recording.Sent.Text.Contains(quoted.Text)&&recording.Sent.Text.Contains("> "+a.Text)&&recording.Sent.Files.SequenceEqual(new[]{store.ImagePath("prova.png")}),"Claude riceve subito testo, citazione, stato FATTO e immagine attraverso un invio simulato");
   Call("StartSelection",b);var other=store.AddChat("Seconda chat");Call("Switch",other);Check(!b.IsSelected&&!b.IsSelecting&&((Border)root.FindName("ComposerArea")).Visibility==Visibility.Visible,"Cambio chat chiude la selezione");
   Check(!w.IsVisible,"Nessuna finestra o applicazione esterna aperta durante i test");
   Console.WriteLine("MESSAGE CHECK PASSED");return 0;

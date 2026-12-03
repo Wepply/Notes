@@ -113,7 +113,7 @@ namespace Nota {
    InitializeLayout();
    InitializeMotion();
    InitializeConversationFlow();
-   InitializeDesktopMode();
+   InitializeDesktopMode();InitializeIntegrations();
    Microsoft.Win32.SystemEvents.UserPreferenceChanged += SystemThemeChanged;
   }
   T Find<T>(string name) where T : FrameworkElement { return (T)root.FindName(name); }
@@ -121,7 +121,10 @@ namespace Nota {
   void ImageDrop(object sender,DragEventArgs e){if(e.Data.GetDataPresent(DataFormats.FileDrop)){AddFiles((string[])e.Data.GetData(DataFormats.FileDrop));e.Handled=true;}}
   DataTemplate MakeEntryTemplate() {
    using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Entry.xaml"))
-   using(var reader=new StreamReader(stream))return (DataTemplate)XamlReader.Parse(reader.ReadToEnd().Replace("_ASSEMBLY_",Assembly.GetExecutingAssembly().GetName().Name));
+   using(var reader=new StreamReader(stream)){
+    var xml=new System.Xml.XmlDocument{XmlResolver=null};xml.LoadXml(reader.ReadToEnd().Replace("_ASSEMBLY_",Assembly.GetExecutingAssembly().GetName().Name));var ns=new System.Xml.XmlNamespaceManager(xml.NameTable);ns.AddNamespace("x","http://schemas.microsoft.com/winfx/2006/xaml");var panel=xml.SelectSingleNode("//*[@x:Name='HoverActions']",ns);
+    var children=panel.ChildNodes.Cast<System.Xml.XmlNode>().OfType<System.Xml.XmlElement>().ToDictionary(e=>e.GetAttribute("Tag"));foreach(string action in store.Data.Preferences.HoverActions.Concat(children.Keys.Except(store.Data.Preferences.HoverActions)).ToList()){System.Xml.XmlElement element;if(children.TryGetValue(action,out element)){element.SetAttribute("Visibility","{DynamicResource Action:"+action+"}");panel.AppendChild(element);}}return (DataTemplate)XamlReader.Parse(xml.OuterXml);
+   }
   }
   void ReloadChats(string selected) {
    foreach(string id in readingPositions.Keys.Where(id=>!store.Data.Chats.Any(c=>c.Id==id)).ToList())readingPositions.Remove(id);
@@ -239,7 +242,7 @@ namespace Nota {
   void ActOnEntry(string action, Entry n) {
    quickSend.Clear();
    if(action=="quote"){QuoteEntry(n);return;}
-   if(action=="codex"){ShareEntries(new List<Entry>{n},"codex");return;}
+   if(action=="codex"||action=="claude"){ShareEntries(new List<Entry>{n},action);return;}
    if(action=="share"){ShareEntries(new List<Entry>{n});return;}
    if(action=="share-many"){StartSelection(n);return;}
    if(action=="goquote"){if(n.Quote!=null)GoToEntry(n.Quote.EntryId);return;}
@@ -354,6 +357,7 @@ namespace Nota {
    handle = new WindowInteropHelper(this).Handle; source = HwndSource.FromHwnd(handle); source.AddHook(WndProc);
    int dark = IsLightMode()?0:1; try { DwmSetWindowAttribute(handle,20,ref dark,4); } catch { }
    bool altHotkey = RegisterHotKey(handle,1,0x4000 | 0x2 | 0x1,0x20);
+   ApplyNearbyPreference();
    hook = new KeyboardHook(() => Dispatcher.BeginInvoke(new Action(Toggle)));
    tray = new Forms.NotifyIcon { Text = "Nota · doppio Ctrl destro", Icon = customLogoIcon, Visible = true };
    tray.MouseUp+=delegate(object sender,Forms.MouseEventArgs e){if(e.Button==Forms.MouseButtons.Right)Dispatcher.BeginInvoke(new Action(ShowTrayMenu));};
@@ -372,7 +376,7 @@ namespace Nota {
   void Toggle() {if(desktopMode){FocusDesktop(true);return;} if (!chatLocked&&IsVisible && IsActive && WindowState!=WindowState.Minimized) HideWindow(); else ShowWindow(); }
   void Quit() {
    draftTimer.Stop(); if (editing != null && !CommitEdit()) return; if (!SafeSaveDraft()) return;
-   quitting = true;if(desktopFadeTimer!=null)desktopFadeTimer.Stop();ReleaseShareManager(); Microsoft.Win32.SystemEvents.UserPreferenceChanged -= SystemThemeChanged; if (hook != null) hook.Dispose(); UnregisterHotKey(handle,1); if (tray != null) tray.Dispose(); brandOnDarkIcon.Dispose(); brandOnLightIcon.Dispose();if(customLogoIcon!=null)customLogoIcon.Dispose(); Application.Current.Shutdown();
+   quitting = true;StopNearby();if(desktopFadeTimer!=null)desktopFadeTimer.Stop();ReleaseShareManager(); Microsoft.Win32.SystemEvents.UserPreferenceChanged -= SystemThemeChanged; if (hook != null) hook.Dispose(); UnregisterHotKey(handle,1); if (tray != null) tray.Dispose(); brandOnDarkIcon.Dispose(); brandOnLightIcon.Dispose();if(customLogoIcon!=null)customLogoIcon.Dispose(); Application.Current.Shutdown();
   }
   [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr h,int id,uint modifiers,uint key);
   [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h,int id);
@@ -427,6 +431,7 @@ namespace Nota {
   static Mutex instance;
   [STAThread] public static void Main(string[] args) {
    try {
+    if(Installation.Handle(args))return;
     int wait=Array.IndexOf(args,"--wait-for");int previous;
     if(wait>=0&&wait+1<args.Length&&int.TryParse(args[wait+1],out previous)) {
      try {using(var process=Process.GetProcessById(previous))if(!process.WaitForExit(10000))throw new IOException("La precedente istanza di Nota è ancora aperta.");}catch(ArgumentException){}
@@ -446,6 +451,7 @@ namespace Nota {
     app.Run();
    } catch(Exception e) {
     try { File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"errore-avvio.txt"),e.ToString()); } catch { }
+    if(args.Contains("--install-silent")){Environment.ExitCode=1;return;}
     StartupNotice.Show("Nota non riesce ad avviarsi.\n" + e.Message);
    }
   }

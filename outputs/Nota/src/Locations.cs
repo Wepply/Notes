@@ -55,16 +55,18 @@ namespace Nota {
    using(var sha=System.Security.Cryptography.SHA256.Create())using(var input=File.OpenRead(source))using(var output=File.OpenRead(target))
     if(!sha.ComputeHash(input).SequenceEqual(sha.ComputeHash(output)))throw new IOException("Verifica della copia non riuscita: "+Path.GetFileName(source));
   }
+  public static void CopyArchive(string source,string destination){
+   source=Full(source);destination=Full(destination);RejectLinks(source);RejectLinks(destination);
+   if(Same(source,destination))return;if(Inside(source,destination)||Inside(destination,source))throw new IOException("Scegli una cartella dati separata.");
+   if(Directory.Exists(destination)&&Directory.EnumerateFileSystemEntries(destination).Any())throw new IOException("La cartella dati deve essere vuota.");
+   string staging=Path.Combine(Path.GetDirectoryName(destination.TrimEnd(Path.DirectorySeparatorChar)),".nota-"+Guid.NewGuid().ToString("N").Substring(0,16));CopyTree(source,staging);
+   if(Directory.Exists(destination))Directory.Delete(destination,false);Directory.Move(staging,destination.TrimEnd(Path.DirectorySeparatorChar));
+  }
   public static string Prepare(string currentExe,string currentData,string appFolder,string dataFolder) {
    string currentApp=Path.GetDirectoryName(currentExe);appFolder=Full(appFolder);dataFolder=Full(dataFolder);
    Validate(currentApp,currentData,appFolder,dataFolder);
    // Originals are retained. Only publish the new archive after all files pass verification.
-   if(!Same(dataFolder,currentData)) {
-    string staging=dataFolder.TrimEnd(Path.DirectorySeparatorChar)+".Nota-copy-"+Guid.NewGuid().ToString("N");
-    CopyTree(currentData,staging);
-    if(Directory.Exists(dataFolder))Directory.Delete(dataFolder,false);
-    Directory.Move(staging,dataFolder.TrimEnd(Path.DirectorySeparatorChar));
-   }
+   if(!Same(dataFolder,currentData))CopyArchive(currentData,dataFolder);
    Directory.CreateDirectory(appFolder);
    if(!Same(appFolder,currentApp)) {
     CopyChecked(currentExe,Path.Combine(appFolder,"Nota.exe"));

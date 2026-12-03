@@ -28,9 +28,9 @@
     <Canvas Panel.ZIndex="10" Height="0" VerticalAlignment="Top">
     <Border x:Name="Actions" Canvas.Top="-28" Height="33" Padding="3,1" CornerRadius="11" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1">
      <Border.Style><Style TargetType="Border"><Setter Property="Canvas.Right" Value="0"/><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsLeft}" Value="True"><Setter Property="Canvas.Right" Value="NaN"/><Setter Property="Canvas.Left" Value="0"/></DataTrigger><DataTrigger Binding="{Binding Path=(local:HoverIntent.IsActive),ElementName=MotionHost}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger><DataTrigger Binding="{Binding ActionsOpen}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger><DataTrigger Binding="{Binding IsSelecting}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Border.Style>
-     <StackPanel Orientation="Horizontal">
+     <StackPanel x:Name="HoverActions" Orientation="Horizontal">
       <Button Tag="quote" Style="{StaticResource Action}" ToolTip="Rispondi con citazione" AutomationProperties.Name="Rispondi con citazione"><Path Style="{StaticResource Stroke}" Data="M9,4 H3 V11 H8 C8,15 6,17 3,18 M20,4 H14 V11 H19 C19,15 17,17 14,18"/></Button>
-      <Grid x:Name="ShareAction" Width="31" Height="29" Background="Transparent">
+      <Grid Tag="share" x:Name="ShareAction" Width="31" Height="29" Background="Transparent">
        <Button Tag="share" Style="{StaticResource Action}" ToolTip="Condividi questo messaggio" AutomationProperties.Name="Condividi questo messaggio"><Path Style="{StaticResource Stroke}" Data="M13,3 L21,10 L13,17 V12 C7,12 4,14 2,19 C2,10 6,7 13,7 Z"/></Button>
        <Canvas Panel.ZIndex="20">
         <Border x:Name="ShareManyFlyout" Canvas.Top="-37" Canvas.Left="-1" Width="33" Height="38" Padding="0,0,0,7" Background="Transparent">
@@ -40,6 +40,7 @@
        </Canvas>
       </Grid>
       <Button Tag="codex" Style="{StaticResource Action}" ToolTip="Invia subito a Codex" AutomationProperties.Name="Invia subito a Codex"><Image Source="{DynamicResource OpenAIBlossom}" Width="17" Height="17" Stretch="Uniform"/></Button>
+      <Button Tag="claude" Style="{StaticResource Action}" ToolTip="Invia subito a Claude" AutomationProperties.Name="Invia subito a Claude"><Image Source="{DynamicResource ClaudeIcon}" Width="17" Height="17" Stretch="Uniform"/></Button>
       <Button Tag="edit" Style="{StaticResource Action}" ToolTip="Modifica" AutomationProperties.Name="Modifica messaggio"><Path Style="{StaticResource Stroke}" Data="M4,15 L15,4 L20,9 L9,20 L3,21 Z M13,6 L18,11"/></Button>
       <Button Tag="toggle" Style="{StaticResource Action}" AutomationProperties.Name="Fatto o da fare"><Button.ToolTip><TextBlock><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="Segna come fatto"/><Style.Triggers><DataTrigger Binding="{Binding Done}" Value="True"><Setter Property="Text" Value="Segna come da fare"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock></Button.ToolTip><Path><Path.Style><Style TargetType="Path" BasedOn="{StaticResource Stroke}"><Setter Property="Data" Value="M3,12 L9,18 L21,5"/><Style.Triggers><DataTrigger Binding="{Binding Done}" Value="True"><Setter Property="Data" Value="M5,5 L19,19 M19,5 L5,19"/></DataTrigger></Style.Triggers></Style></Path.Style></Path></Button>
       <Button Tag="more" Style="{StaticResource Action}" Content="···" ToolTip="Altre azioni" AutomationProperties.Name="Altre azioni messaggio"/>

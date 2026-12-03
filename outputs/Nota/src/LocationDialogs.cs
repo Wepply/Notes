@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Diagnostics;
@@ -34,8 +34,8 @@ namespace Nota {
      w.Dispatcher.Invoke(new Action(()=>{}),System.Windows.Threading.DispatcherPriority.Render);
      string settings=Path.Combine(appFolder,AppLocationSettings.FileName);byte[] old=File.Exists(settings)?File.ReadAllBytes(settings):null;
      string next=LocationTransfer.Prepare(exe,store.Root,appFolder,dataFolder);
-     try {Process.Start(new ProcessStartInfo(next,"--wait-for "+Process.GetCurrentProcess().Id) {WorkingDirectory=Path.GetDirectoryName(next),UseShellExecute=true});}
-     catch {if(old!=null)File.WriteAllBytes(settings,old);else File.Delete(settings);throw;}
+     try {Installation.UpdateLocation(Path.GetDirectoryName(exe),appFolder);Process.Start(new ProcessStartInfo(next,"--wait-for "+Process.GetCurrentProcess().Id) {WorkingDirectory=Path.GetDirectoryName(next),UseShellExecute=true});}
+     catch {Installation.UpdateLocation(appFolder,Path.GetDirectoryName(exe));if(old!=null)File.WriteAllBytes(settings,old);else File.Delete(settings);throw;}
      Quit();
     }catch(Exception e){error.Text=e.Message;apply.IsEnabled=true;cancel.IsEnabled=true;}
    };

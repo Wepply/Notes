@@ -52,6 +52,8 @@ namespace Nota {
   }
   ContextMenu BuildEntryMenu(Entry n) {
    var menu=CreateMenu();
+   foreach(string key in new[]{"quote","share","codex","claude","edit","toggle"})if(!store.Data.Preferences.HoverActions.Contains(key)&&((key!="codex"&&key!="claude")||store.Data.Preferences.Connected(key))){string action=key;string label=key=="quote"?"Rispondi con citazione":key=="share"?"Condividi":key=="edit"?"Modifica":key=="toggle"?(n.Done?"Segna da fare":"Segna come fatto"):"Invia a "+IntegrationDiscovery.Name(key);var item=new MenuItem{Header=label,Icon=key=="codex"||key=="claude"?IntegrationIcon(key,16):MenuIcon(key)};item.Click+=delegate{ActOnEntry(action,n);};menu.Items.Add(item);}
+   if(menu.Items.Count>0)menu.Items.Add(new Separator());
    foreach(var pair in new[]{new[]{n.Pinned?"Rimuovi dai fissati":"Fissa messaggio","pin"},new[]{"Elimina","delete"},new[]{"Seleziona messaggi","select-start"},new[]{"Copia","copy"},new[]{n.IsLeft?"Sposta a destra":"Sposta a sinistra","side"}}) {
     string action=pair[1];var item=new MenuItem {Header=pair[0],Icon=MenuIcon(action=="pin"&&n.Pinned?"unpin":action=="side"?(n.IsLeft?"right":"left"):action)};item.Click+=delegate{ActOnEntry(action,n);};menu.Items.Add(item);
    }
@@ -60,8 +62,12 @@ namespace Nota {
   UIElement MenuIcon(string action) {
    string data;
    switch(action) {
+    case "quote":data="M9,4 H3 V11 H8 C8,15 6,17 3,18 M20,4 H14 V11 H19 C19,15 17,17 14,18";break;
+    case "share":data="M13,3 L21,10 L13,17 V12 C7,12 4,14 2,19 C2,10 6,7 13,7 Z";break;
+    case "toggle":data="M3,12 L9,18 L21,5";break;
     case "search":data="M17,10 A7,7 0 1 1 3,10 A7,7 0 1 1 17,10 M15,15 L21,21";break;
     case "appearance":data="M12,3 A9,9 0 1 1 12,21 A9,9 0 1 1 12,3 Z M12,3 V21";break;
+    case "integrations":data="M8,3 V8 M16,3 V8 M5,8 H19 V11 A7,7 0 0 1 5,11 Z M12,18 V22";break;
     case "folder":data="M3,7 V4 H10 L13,7 H21 V20 H3 Z M3,10 H21";break;
     case "more":data="M3,12 H5 M11,12 H13 M19,12 H21";break;
     case "chat":data="M4,4 H20 V17 H9 L4,21 Z";break;

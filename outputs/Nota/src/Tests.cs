@@ -58,7 +58,7 @@ namespace Nota {
     Check(AppLocationSettings.DataPath(app)==Path.Combine(app,"Dati"),"Avvio senza configurazione mantiene Dati accanto all'app");
     string moved=LocationTransfer.Prepare(Path.Combine(app,"Nota.exe"),data,targetApp,targetData);
     Check(File.Exists(moved)&&File.Exists(Path.Combine(targetApp,"Nota.exe.config"))&&LocationTransfer.Same(AppLocationSettings.DataPath(targetApp),targetData),"Posizioni app e dati separate configurate");
-    Check(File.ReadAllText(archive.FilePath)==File.ReadAllText(Path.Combine(targetData,"note.json"))&&File.ReadAllBytes(Path.Combine(targetData,"immagini","image.png")).SequenceEqual(new byte[]{1,2,3,4})&&File.Exists(archive.ImagePath("image.png")),"Migrazione copia note e immagini e conserva gli originali");
+    Check(File.ReadAllText(archive.FilePath)==File.ReadAllText(Path.Combine(targetData,"archivio.json"))&&File.ReadAllBytes(Path.Combine(targetData,"immagini","image.png")).SequenceEqual(new byte[]{1,2,3,4})&&File.Exists(archive.ImagePath("image.png")),"Migrazione copia note e immagini e conserva gli originali");
     rejected=false;try{LocationTransfer.Prepare(Path.Combine(app,"Nota.exe"),data,app,targetData);}catch(IOException){rejected=true;}Check(rejected,"Migrazione non sovrascrive una cartella dati occupata");
     rejected=false;try{LocationTransfer.Validate(app,data,app,Path.Combine(data,"nested"));}catch(IOException){rejected=true;}Check(rejected,"Migrazione impedisce copie ricorsive dentro il vecchio archivio");
     string another=Path.Combine(root,"other");rejected=false;try{LocationTransfer.Validate(app,data,targetApp,another);}catch(IOException){rejected=true;}Check(rejected,"Migrazione non sovrascrive un'altra copia dell'app");

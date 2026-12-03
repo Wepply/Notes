@@ -28,7 +28,7 @@ class LayoutCheck {
   foreach(string file in new[]{"originale.png","risposta.png"})using(var b=new System.Drawing.Bitmap(60,30)){using(var g=System.Drawing.Graphics.FromImage(b))g.Clear(System.Drawing.Color.SlateBlue);b.Save(store.ImagePath(file),System.Drawing.Imaging.ImageFormat.Png);}
   var quoted=new Entry {Text="Citazione completata <non perdere>",Done=true,Images=new List<string>{"originale.png"}};
   var done=store.AddEntry(chat,"Risposta completata con immagine",new[]{"risposta.png"});done.Done=true;done.Quote=Quote.From(quoted);store.Save();
-  var w=new Fixture(store);var root=(Grid)w.Content;Layout(root,800,640);
+  store.Data.Preferences.Integrations["codex"].Enabled=true;store.Data.Preferences.Integrations["teams"].Enabled=true;var w=new Fixture(store);var root=(Grid)w.Content;Layout(root,800,640);
   var composer=(TextBox)root.FindName("Composer");var area=(Border)root.FindName("ComposerArea");var attach=(Button)root.FindName("Attach");
   Check(area.ActualHeight<=44&&composer.ActualHeight<=30,"Composer vuoto alto una sola riga");
   Check(attach.TranslatePoint(new Point(),root).X<composer.TranslatePoint(new Point(),root).X&&Math.Abs(attach.TranslatePoint(new Point(),root).Y-composer.TranslatePoint(new Point(),root).Y)<2,"Pulsante immagine a sinistra del testo sulla stessa riga");Capture(root,"normal");

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -49,8 +49,11 @@ namespace Nota {
     if(destination==null) {
      destination=PickShareDestination(selected.Count);if(destination==null)return;
     }
+    if(new[]{"codex","claude","teams"}.Contains(destination)&&!store.Data.Preferences.Connected(destination)){Notice("Integrazione non collegata","Collega "+IntegrationDiscovery.Name(destination)+" da Impostazioni → Integrazioni.");return;}
     if(destination=="codex") {
-     await SendToCodex(content);EndSelection();
+     await SendToCodex(content);EndSelection();ShowShareStatus("Invio richiesto a Codex");
+    } else if(destination=="claude") {
+     await SendToClaude(content);EndSelection();ShowShareStatus("Invio richiesto a Claude");
     } else if(destination=="teams") {
      await PrepareTeams(content);EndSelection();
     } else if(destination=="windows") {
@@ -65,24 +68,24 @@ namespace Nota {
      }
      ((IDataTransferManagerInterop)WindowsRuntimeMarshal.GetActivationFactory(typeof(DataTransferManager))).ShowShareUIForWindow(ownerHandle);
     }
-   }catch(Exception e){Notice(destination=="codex"?"Condivisione con Codex":"Condivisione",e.Message);}finally{sharing=false;}
+   }catch(Exception e){Notice(destination=="codex"||destination=="claude"?"Condivisione con "+IntegrationDiscovery.Name(destination):"Condivisione",e.Message);}finally{sharing=false;}
   }
   protected virtual string PickShareDestination(int count) {var picker=BuildSharePicker(count);return OpenDialog(picker)?(string)picker.Result:null;}
-  protected virtual System.Threading.Tasks.Task SendToCodex(ShareContent content) {return CodexSharing.SendAsync(content);}
+  protected virtual System.Threading.Tasks.Task SendToCodex(ShareContent content) {return CodexSharing.SendAsync(content,store.Data.Preferences.Integrations["codex"].LaunchTarget);}
+  protected virtual System.Threading.Tasks.Task SendToClaude(ShareContent content){return new AssistantSession("claude",store.Data.Preferences.Integrations["claude"].LaunchTarget).SendAsync(content);}
   protected virtual System.Threading.Tasks.Task PrepareTeams(ShareContent content) {return TeamsSharing.PrepareAsync(content);}
   public NotaDialog BuildSharePicker(int count) {
    var w=CreateDialog("Condividi",420,330);
    var panel=new StackPanel {Margin=new Thickness(22,10,22,22)};w.Body=panel;
    var summary=new TextBlock {Text=count==1?"1 messaggio":""+count+" messaggi",FontSize=12,Margin=new Thickness(0,0,0,16)};summary.SetResourceReference(TextBlock.ForegroundProperty,"Muted");panel.Children.Add(summary);
-   var icon=new Image {Width=32,Height=32,Stretch=Stretch.Uniform};icon.SetResourceReference(Image.SourceProperty,"OpenAIBlossom");
-   var codex=ShareChoice("Codex","Invia alla chat aperta",icon,"codex");
-   codex.Click+=delegate{w.Accept("codex");};panel.Children.Add(codex);
-   var teamsIcon=new Border {Width=32,Height=32,CornerRadius=new CornerRadius(6),Background=new SolidColorBrush(Color.FromRgb(98,100,167)),Child=new TextBlock {Text="T",FontSize=22,FontWeight=FontWeights.SemiBold,Foreground=Brushes.White,VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Center}};
-   var teams=ShareChoice("Teams","Prepara nella chat aperta",teamsIcon,"teams");teams.Click+=delegate{w.Accept("teams");};panel.Children.Add(teams);
+   foreach(string id in new[]{"codex","claude","teams"})if(store.Data.Preferences.Connected(id)){string key=id;var button=ShareChoice(IntegrationDiscovery.Name(id),id=="teams"?"Prepara nella chat aperta":"Invia alla chat aperta",IntegrationIcon(id,32),id);button.Click+=delegate{w.Accept(key);};panel.Children.Add(button);}
+   w.Height=210+store.Data.Preferences.Integrations.Count(p=>p.Value.Enabled)*78;
    var symbol=new TextBlock {Text="\uE72D",FontFamily=new FontFamily("Segoe MDL2 Assets"),FontSize=23,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center};symbol.SetResourceReference(TextBlock.ForegroundProperty,"Text");
    var apps=ShareChoice("Altre app","Outlook e altre",symbol,"windows");apps.Click+=delegate{w.Accept("windows");};panel.Children.Add(apps);
    return w;
   }
+  System.Windows.Threading.DispatcherTimer shareStatusTimer;
+  void ShowShareStatus(string text){var status=Find<TextBlock>("ShareStatus");status.Text=text;status.Visibility=Visibility.Visible;if(shareStatusTimer==null){shareStatusTimer=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromSeconds(4)};shareStatusTimer.Tick+=delegate{shareStatusTimer.Stop();status.Visibility=Visibility.Collapsed;};}shareStatusTimer.Stop();shareStatusTimer.Start();}
   Button ShareChoice(string title,string detail,UIElement icon,string destination) {
    var button=new Button {Tag=destination,Padding=new Thickness(14,12,14,12),Margin=new Thickness(0,0,0,8),HorizontalContentAlignment=HorizontalAlignment.Stretch};button.SetResourceReference(Button.BackgroundProperty,"Surface");
    System.Windows.Automation.AutomationProperties.SetName(button,title);

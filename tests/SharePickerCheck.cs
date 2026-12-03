@@ -14,7 +14,7 @@ class SharePickerCheck {
  static Grid Render(NotaDialog dialog,string name){var root=(Grid)dialog.Content;root.Measure(new Size(dialog.Width,dialog.Height));root.Arrange(new Rect(0,0,dialog.Width,dialog.Height));root.UpdateLayout();var image=new RenderTargetBitmap((int)dialog.Width,(int)dialog.Height,96,96,PixelFormats.Pbgra32);image.Render(root);var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(image));using(var file=File.Create(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"qa-share-"+name+".png")))encoder.Save(file);return root;}
  [STAThread] static int Main(){try{
   var app=new Application {ShutdownMode=ShutdownMode.OnExplicitShutdown};
-  var store=new Store(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"share-picker-qa-"+Guid.NewGuid().ToString("N")));var window=new MainWindow(store);
+  var store=new Store(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"share-picker-qa-"+Guid.NewGuid().ToString("N")));store.Data.Preferences.Integrations["codex"].Enabled=true;store.Data.Preferences.Integrations["teams"].Enabled=true;var window=new MainWindow(store);
   var picker=window.BuildSharePicker(1);var root=Render(picker,"dark");
   var codex=Children(root).OfType<Button>().Single(b=>Convert.ToString(b.Tag)=="codex");
   var icon=Children(codex).OfType<Image>().Single();
