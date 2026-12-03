@@ -24,7 +24,8 @@ I controlli UI creano dati sintetici e renderizzano le finestre fuori schermo:
 ```
 
 Verificano selezione, citazioni, condivisione simulata, layout stretto, modalità
-compatta, temi e pulsanti hover. Immagini e archivi di test finiscono in `work/`,
+compatta, temi, pulsanti hover, continuità del punto di lettura e transizioni del
+composer. Immagini e archivi di test finiscono in `work/`,
 ignorata da Git. Non aprono Teams o Codex e non inviano messaggi reali.
 
 ## Utilizzo
@@ -37,6 +38,11 @@ ignorata da Git. Non aprono Teams o Codex e non inviano messaggi reali.
 - Lucchetto: vista compatta e sempre in primo piano.
 - Layout ispirato a Messaggi: bubble raggruppate con coda sull'ultima del gruppo,
   sidebar compatta, input a pillola e stato di focus discreto.
+- Ogni chat conserva punto di lettura e cursore nella bozza durante la sessione;
+  chiudere una ricerca riporta al punto precedente. Una freccia discreta consente
+  di tornare all'ultimo messaggio quando si legge più in alto.
+- Spunte e modifiche aggiornano le bubble esistenti senza ricostruire l'elenco.
+  Il composer cresce dolcemente e le azioni hover tollerano il passaggio del mouse.
 - Transizioni di sidebar, invio, spostamento e completamento dei messaggi,
   riordino delle chat e dialoghi. Animazioni native WPF brevi, con rispetto della
   preferenza Windows e un'opzione Riduci animazioni nelle impostazioni avanzate.

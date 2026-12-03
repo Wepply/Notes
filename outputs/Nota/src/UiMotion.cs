@@ -11,6 +11,7 @@ using System.Windows.Media.Animation;
 namespace Nota {
  public static class UiMotion {
   static bool registered;static bool? preferenceOverride=null;
+  static readonly DependencyProperty SidebarColorProperty=DependencyProperty.RegisterAttached("SidebarColor",typeof(Color),typeof(UiMotion),new PropertyMetadata(Colors.Transparent));
   static readonly Dictionary<Tuple<DependencyObject,DependencyProperty>,AnimationClock> clocks=new Dictionary<Tuple<DependencyObject,DependencyProperty>,AnimationClock>();
   public static bool Enabled {get{return preferenceOverride??SystemParameters.ClientAreaAnimation;}}
   internal static bool Testing {get{return preferenceOverride==true;}}
@@ -30,6 +31,10 @@ namespace Nota {
   }
   public static void Exit(FrameworkElement element,Action complete){if(!Allowed(element)){complete();return;}var move=new TranslateTransform();element.RenderTransform=move;Animate(move,TranslateTransform.YProperty,0,4,100);var fade=Animate(element,UIElement.OpacityProperty,element.Opacity,0,100);fade.Completed+=delegate{complete();};}
   public static void Register(){if(registered)return;registered=true;
+   EventManager.RegisterClassHandler(typeof(ListBoxItem),Mouse.MouseEnterEvent,new MouseEventHandler(delegate(object sender,MouseEventArgs e){SidebarState(sender as ListBoxItem);}));
+   EventManager.RegisterClassHandler(typeof(ListBoxItem),Mouse.MouseLeaveEvent,new MouseEventHandler(delegate(object sender,MouseEventArgs e){SidebarState(sender as ListBoxItem);}));
+   EventManager.RegisterClassHandler(typeof(ListBoxItem),ListBoxItem.SelectedEvent,new RoutedEventHandler(delegate(object sender,RoutedEventArgs e){SidebarState(sender as ListBoxItem);}));
+   EventManager.RegisterClassHandler(typeof(ListBoxItem),ListBoxItem.UnselectedEvent,new RoutedEventHandler(delegate(object sender,RoutedEventArgs e){SidebarState(sender as ListBoxItem);}));
    EventManager.RegisterClassHandler(typeof(Border),FrameworkElement.LoadedEvent,new RoutedEventHandler(delegate(object sender,RoutedEventArgs e){var b=sender as Border;if(b==null||e.OriginalSource!=b||(b.Name!="Actions"&&b.Name!="ShareManyFlyout")||Equals(b.Tag,"motion-watched"))return;b.Tag="motion-watched";b.IsVisibleChanged+=delegate{if(b.IsVisible&&Allowed(b))Enter(b,0,3,.98,120);};}));
    EventManager.RegisterClassHandler(typeof(ButtonBase),Mouse.MouseEnterEvent,new MouseEventHandler(delegate(object sender,MouseEventArgs e){Hover(sender as ButtonBase,true);}));
    EventManager.RegisterClassHandler(typeof(ButtonBase),Mouse.MouseLeaveEvent,new MouseEventHandler(delegate(object sender,MouseEventArgs e){Hover(sender as ButtonBase,false);}));
@@ -39,6 +44,14 @@ namespace Nota {
    EventManager.RegisterClassHandler(typeof(ButtonBase),ButtonBase.ClickEvent,new RoutedEventHandler(delegate(object sender,RoutedEventArgs e){var b=sender as ButtonBase;if(b==null||!b.IsVisible||!Allowed(b))return;var current=b.RenderTransform as ScaleTransform;if(current!=null&&current.HasAnimatedProperties)return;var scale=new ScaleTransform(1,1);b.RenderTransformOrigin=new Point(.5,.5);b.RenderTransform=scale;Animate(scale,ScaleTransform.ScaleXProperty,.95,1,140);Animate(scale,ScaleTransform.ScaleYProperty,.95,1,140);}),true);
   }
   static void Press(ButtonBase b,double target,int milliseconds){if(b==null||!b.IsVisible||!b.IsEnabled||!Allowed(b))return;var scale=b.RenderTransform as ScaleTransform;if(scale==null){scale=new ScaleTransform(1,1);b.RenderTransformOrigin=new Point(.5,.5);b.RenderTransform=scale;}Animate(scale,ScaleTransform.ScaleXProperty,scale.ScaleX,target,milliseconds);Animate(scale,ScaleTransform.ScaleYProperty,scale.ScaleY,target,milliseconds);}
+  static void SidebarState(ListBoxItem row){
+   if(row==null||!(row.DataContext is Chat)||row.Template==null||!Allowed(row))return;
+   var border=row.Template.FindName("B",row) as Border;if(border==null)return;
+   var current=border.ReadLocalValue(Border.BackgroundProperty) as SolidColorBrush;var target=row.IsSelected?row.TryFindResource("SidebarSelection") as SolidColorBrush:row.IsMouseOver?row.TryFindResource("SidebarHover") as SolidColorBrush:Brushes.Transparent;
+   if(target==null)return;var brush=new SolidColorBrush(current==null?(Color)border.GetValue(SidebarColorProperty):current.Color);border.SetValue(SidebarColorProperty,target.Color);border.Background=brush;
+   var animation=new ColorAnimation(brush.Color,target.Color,TimeSpan.FromMilliseconds(130)){EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut}};
+   animation.Completed+=delegate{if(ReferenceEquals(border.Background,brush))border.ClearValue(Border.BackgroundProperty);};brush.BeginAnimation(SolidColorBrush.ColorProperty,animation);
+  }
   static void Hover(ButtonBase button,bool over){if(button==null||!button.IsVisible||!button.IsEnabled)return;var template=button.Template;if(template==null)return;var border=(template.FindName("B",button)??template.FindName("Round",button)??template.FindName("ButtonBody",button)) as Border;if(border==null)return;var background=button.Background as SolidColorBrush;Color baseColor=background==null?Colors.Transparent:background.Color;var current=border.Background as SolidColorBrush;Color from=current==null?baseColor:current.Color;
    var hover=button.TryFindResource("Hover") as SolidColorBrush;Color to=over?(baseColor.A==0?(hover==null?baseColor:hover.Color):Blend(baseColor,(button.Foreground as SolidColorBrush??Brushes.White).Color,.09)):baseColor;
    if(!Allowed(button)){border.Background=new SolidColorBrush(to);if(!over)border.SetBinding(Border.BackgroundProperty,new Binding("Background"){Source=button});return;}

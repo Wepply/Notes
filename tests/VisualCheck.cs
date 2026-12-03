@@ -35,6 +35,7 @@ class VisualCheck {
    var scroll=Descendants(items).OfType<ScrollViewer>().First();
    var scrollbar=Descendants(items).OfType<System.Windows.Controls.Primitives.ScrollBar>().First(b=>b.Orientation==Orientation.Vertical);
    var track=(System.Windows.Controls.Primitives.Track)scrollbar.Template.FindName("PART_Track",scrollbar);
+   scroll.ScrollToTop();root.Dispatcher.Invoke(new Action(()=>root.UpdateLayout()),System.Windows.Threading.DispatcherPriority.Background);
    double offset=scroll.VerticalOffset;
    ((System.Windows.Input.RoutedCommand)track.IncreaseRepeatButton.Command).Execute(null,track.IncreaseRepeatButton);
    root.Dispatcher.Invoke(new Action(()=>root.UpdateLayout()),System.Windows.Threading.DispatcherPriority.Background);
@@ -101,6 +102,7 @@ class VisualCheck {
  }
  static void Render(Grid root,int width,int height,string name){
   root.Measure(new Size(width,height));root.Arrange(new Rect(0,0,width,height));root.UpdateLayout();
+  root.Dispatcher.Invoke(new Action(()=>{}),System.Windows.Threading.DispatcherPriority.Background);root.UpdateLayout();
   var image=new RenderTargetBitmap(width,height,96,96,PixelFormats.Pbgra32);image.Render(root);
   var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(image));using(var f=File.Create(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"qa-"+name+".png")))png.Save(f);
  }

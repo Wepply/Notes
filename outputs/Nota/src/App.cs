@@ -68,7 +68,8 @@ namespace Nota {
    WindowChrome.SetWindowChrome(this,new WindowChrome { CaptionHeight=46, ResizeBorderThickness=new Thickness(6), GlassFrameThickness=new Thickness(0), CornerRadius=new CornerRadius(8), UseAeroCaptionButtons=false });
    WindowSupport.Attach(this);
    FontFamily = new FontFamily("Segoe UI"); FontSize = 13;
-   using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml")) root = (Grid)XamlReader.Load(stream);
+   using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml"))
+   using (var reader = new StreamReader(stream)) root = (Grid)XamlReader.Parse(reader.ReadToEnd().Replace("_ASSEMBLY_",Assembly.GetExecutingAssembly().GetName().Name));
    Content = root;
    using(var brand=Assembly.GetExecutingAssembly().GetManifestResourceStream("Brand.xaml")) root.Resources.MergedDictionaries.Add((ResourceDictionary)XamlReader.Load(brand));
    brandOnDarkIcon=LoadBrandIcon("Nota.ico"); brandOnLightIcon=LoadBrandIcon("Nota-light.ico");
@@ -111,6 +112,7 @@ namespace Nota {
    InitializeChatOrganization();
    InitializeLayout();
    InitializeMotion();
+   InitializeConversationFlow();
    Microsoft.Win32.SystemEvents.UserPreferenceChanged += SystemThemeChanged;
   }
   T Find<T>(string name) where T : FrameworkElement { return (T)root.FindName(name); }
@@ -119,6 +121,7 @@ namespace Nota {
    using(var reader=new StreamReader(stream))return (DataTemplate)XamlReader.Parse(reader.ReadToEnd().Replace("_ASSEMBLY_",Assembly.GetExecutingAssembly().GetName().Name));
   }
   void ReloadChats(string selected) {
+   foreach(string id in readingPositions.Keys.Where(id=>!store.Data.Chats.Any(c=>c.Id==id)).ToList())readingPositions.Remove(id);
    EndSelection();
    loading = true; chats.ItemsSource = null; chats.ItemsSource = store.Data.Chats;
    chat = store.Data.Chats.FirstOrDefault(c => c.Id == selected) ?? store.Data.Chats[0]; RefreshChatList();
@@ -126,11 +129,13 @@ namespace Nota {
    loading = false; UpdateEditMode(); Refresh(false); RenderPending();
   }
   void Switch(Chat next) {
+   if(next==chat)return;
+   RememberConversation();
    EndSelection();
    if (chat != null) { if (editing != null) { if (!CommitEdit()) { loading = true; chats.SelectedItem = chat; loading = false; return; } } else if (!SafeSaveDraft()) return; }
    chat = next; store.Data.Selected = chat.Id;
    loading = true; search.Text = ""; composer.Text = chat.Draft ?? ""; pending = new List<string>(chat.DraftImages); loading = false;
-   UpdateEditMode(); Refresh(true); RenderPending(); Save(); composer.Focus();
+   UpdateEditMode(); Refresh(false); RenderPending(); Save(); composer.Focus();RestoreComposerSelection();
   }
   bool Save() {
    try { store.Save(); return true; }
@@ -142,16 +147,14 @@ namespace Nota {
   }
   void Refresh(bool bottom) {
    title.Text = chat.Name;RenderReply();UpdatePinned();UpdateTitleFade();
-   loading = true; chats.Items.Refresh(); loading = false; RenderEntries(bottom);
+   chat.RefreshPreview();RenderEntries(bottom);
   }
   void RenderEntries(bool bottom) {
    if (loading) return;
    string q = search.Text.Trim();
    var view = chat.Entries.Where(n => q.Length == 0 || n.Text.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0).ToList();
-   MessageLayout.Prepare(view);
-   entries.ItemsSource = view; Find<StackPanel>("Empty").Visibility = view.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+   ReconcileEntries(view,q,bottom);Find<StackPanel>("Empty").Visibility = view.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
    Find<TextBlock>("EmptyCaption").Text = chat.Entries.Count == 0 ? "Nessuna nota." : "Nessun risultato.";
-   if (bottom && view.Count > 0) entries.Dispatcher.BeginInvoke(new Action(() => entries.ScrollIntoView(view.Last())), DispatcherPriority.Background);
   }
   void NewChat() {
    var name = Ask("Nuova chat", "Come vuoi chiamare questo spazio?", ""); if (name == null) return;
@@ -197,6 +200,7 @@ namespace Nota {
   }
   Entry Submit() {
    Entry created = null;
+   bool wasEditing=editing!=null;
    draftTimer.Stop();
    if (string.IsNullOrWhiteSpace(composer.Text) && pending.Count == 0) return null;
    if (editing != null) { if (!CommitEdit()) return null; StopEditing(); }
@@ -205,7 +209,7 @@ namespace Nota {
     catch(Exception e) { Error(e); return null; }
     loading = true; composer.Clear(); pending.Clear(); loading = false; RenderPending();
    }
-   search.Clear(); Save(); Refresh(true); composer.Focus();
+   search.Clear(); Save(); Refresh(!wasEditing); composer.Focus();
    if(created!=null)AnimateMessage(created,null,true);
    return created;
   }
@@ -323,7 +327,7 @@ namespace Nota {
     string name = item; remove.Click += delegate { pending.Remove(name); RenderPending(); SafeSaveDraft(); }; panel.Children.Add(remove); pendingPanel.Children.Add(panel);
    }
   }
-  void UpdateSendState(){if(send==null||composer==null)return;send.IsEnabled=!string.IsNullOrWhiteSpace(composer.Text)||pending.Count>0;send.Opacity=send.IsEnabled?1:0.35;}
+  void UpdateSendState(){if(send==null||composer==null)return;bool enabled=!string.IsNullOrWhiteSpace(composer.Text)||pending.Count>0;if(send.IsEnabled==enabled&&Math.Abs(send.Opacity-(enabled?1:.35))<.01)return;send.IsEnabled=enabled;if(MotionActive)UiMotion.Animate(send,UIElement.OpacityProperty,send.Opacity,enabled?1:.35,110);else send.Opacity=enabled?1:.35;}
   void ViewImage(string name) {
    try {
     var w=CreateDialog("Immagine",800,610,true);

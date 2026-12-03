@@ -20,13 +20,19 @@ Durante il trascinamento compare la zona per fissare: rilascia per fissare in ci
 Tasto destro sulla chat oppure menu ...: fissa/rimuovi dalle fissate e rinomina.
 Le righe della sidebar sono compatte, con anteprima su una riga.
 Ordine e fissaggio vengono salvati in locale.
+Durante la sessione ogni chat ricorda il punto di lettura e il cursore nella bozza.
+Cerca e poi chiudi la ricerca per tornare al punto da cui eri partito.
+La freccia in basso compare quando serve per tornare all’ultimo messaggio.
 
 SCRITTURA
 Invio: salva un messaggio a destra.
 Doppio Invio rapido: salva e sposta lo stesso messaggio a sinistra.
 Maiusc+Invio: vai a capo.
 Ctrl+V: incolla testo o immagini. Puoi anche trascinare immagini o usare +.
-La barra di scrittura parte da una riga e cresce con il testo; + è a sinistra.
+La barra di scrittura parte da una riga e cresce dolcemente con il testo; + è a sinistra.
+Modifiche e spunte aggiornano la bubble senza ricostruire tutta la chat.
+Modificare una nota vecchia mantiene il punto di lettura.
+Le azioni hover restano disponibili mentre sposti il puntatore sulla toolbar.
 Ogni messaggio ha una bubble. Gli orari sono fuori e non vengono ripetuti
 per messaggi sullo stesso lato inviati entro cinque minuti l'uno dall'altro.
 Passa sul messaggio per mostrare le azioni: citazione, condivisione,

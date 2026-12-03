@@ -34,7 +34,7 @@ namespace Nota {
   }
   void GoToEntry(string id) {
    var target=chat.Entries.FirstOrDefault(n=>n.Id==id);if(target==null){Notice("Citazione","Il messaggio originale non è più presente. La citazione è stata conservata.");return;}
-   search.Clear();RenderEntries(false);entries.ScrollIntoView(target);entries.UpdateLayout();var item=entries.ItemContainerGenerator.ContainerFromItem(target) as ListBoxItem;if(item!=null)item.Focus();
+   search.Clear();RenderEntries(false);RevealEntry(target);var item=entries.ItemContainerGenerator.ContainerFromItem(target) as ListBoxItem;if(item!=null)item.Focus();
   }
   void UpdatePinned() {
    if(root==null||chat==null)return;var count=chat.Entries.Count(n=>n.Pinned);var button=Find<Button>("PinnedMessages");button.Visibility=count==0?Visibility.Collapsed:Visibility.Visible;

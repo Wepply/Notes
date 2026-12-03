@@ -17,11 +17,12 @@ namespace Nota {
     }
     public class Entry : System.ComponentModel.INotifyPropertyChanged {
         public string Id { get; set; }
-        public string Text { get; set; }
-        public bool Done { get; set; }
-        public bool IsLeft { get; set; }
-        public bool Pinned {get;set;}
-        public Quote Quote {get;set;}
+        string text;bool done,isLeft,pinned,showDay,showTime,startsGroup;Quote quote;List<string> images;
+        public string Text { get{return text;} set{if(text==value)return;text=value;Changed("Text");Changed("Preview");} }
+        public bool Done { get{return done;} set{if(done==value)return;done=value;Changed("Done");} }
+        public bool IsLeft { get{return isLeft;} set{if(isLeft==value)return;isLeft=value;Changed("IsLeft");} }
+        public bool Pinned {get{return pinned;}set{if(pinned==value)return;pinned=value;Changed("Pinned");}}
+        public Quote Quote {get{return quote;}set{if(quote==value)return;quote=value;Changed("Quote");}}
         bool selected,selecting,actionsOpen;
         [ScriptIgnore] public bool IsSelected {get{return selected;}set{selected=value;Changed("IsSelected");}}
         [ScriptIgnore] public bool IsSelecting {get{return selecting;}set{selecting=value;Changed("IsSelecting");}}
@@ -30,10 +31,10 @@ namespace Nota {
         public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
         void Changed(string property){var handler=PropertyChanged;if(handler!=null)handler(this,new System.ComponentModel.PropertyChangedEventArgs(property));}
         public DateTime Created { get; set; }
-        public List<string> Images { get; set; }
-        [ScriptIgnore] public bool ShowDay { get; set; }
-        [ScriptIgnore] public bool ShowTime { get; set; }
-        [ScriptIgnore] public bool StartsGroup { get; set; }
+        public List<string> Images { get{return images;} set{if(images==value)return;images=value;Changed("Images");} }
+        [ScriptIgnore] public bool ShowDay { get{return showDay;} set{if(showDay==value)return;showDay=value;Changed("ShowDay");} }
+        [ScriptIgnore] public bool ShowTime { get{return showTime;} set{if(showTime==value)return;showTime=value;Changed("ShowTime");} }
+        [ScriptIgnore] public bool StartsGroup { get{return startsGroup;} set{if(startsGroup==value)return;startsGroup=value;Changed("StartsGroup");} }
         [ScriptIgnore] public string TimeLabel { get { return Created.ToLocalTime().ToString("HH:mm"); } }
         [ScriptIgnore] public string DayLabel {
             get {
@@ -45,13 +46,17 @@ namespace Nota {
         }
         public Entry() { Id = Guid.NewGuid().ToString("N"); Text = ""; Images = new List<string>(); Created = DateTime.UtcNow; }
     }
-    public class Chat {
+    public class Chat : System.ComponentModel.INotifyPropertyChanged {
+        string name;
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        void Changed(string property){var handler=PropertyChanged;if(handler!=null)handler(this,new System.ComponentModel.PropertyChangedEventArgs(property));}
+        public void RefreshPreview(){Changed("Preview");Changed("ActivityLabel");Changed("CountLabel");}
         public bool Pinned {get;set;}
         public List<string> TagIds {get;set;}
         [ScriptIgnore] public List<ChatTag> Tags {get;set;}
         [ScriptIgnore] public string Section {get{return Pinned?"Fissate":"Chat";}}
         public string Id { get; set; }
-        public string Name { get; set; }
+        public string Name { get{return name;} set{if(name==value)return;name=value;Changed("Name");Changed("Initial");} }
         public List<Entry> Entries { get; set; }
         public string Draft { get; set; }
         public List<string> DraftImages { get; set; }
