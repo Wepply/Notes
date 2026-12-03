@@ -2,7 +2,7 @@ using System;using System.Linq;using System.Collections.Generic;using System.Win
 namespace Nota {
  public partial class MainWindow {
   Canvas motionOverlay;
-  bool MotionActive {get{return (IsVisible||UiMotion.Testing)&&UiMotion.Enabled&&!store.Data.Appearance.ReduceMotion;}}
+  bool MotionActive {get{return (PresentationWindow.IsVisible||UiMotion.Testing)&&UiMotion.Enabled&&!store.Data.Appearance.ReduceMotion;}}
   static IEnumerable<DependencyObject> VisualChildren(DependencyObject root){for(int i=0;i<VisualTreeHelper.GetChildrenCount(root);i++){var child=VisualTreeHelper.GetChild(root,i);yield return child;foreach(var n in VisualChildren(child))yield return n;}}
   void InitializeMotion(){UiMotion.Register();motionOverlay=new Canvas{IsHitTestVisible=false,ClipToBounds=true};Grid.SetRowSpan(motionOverlay,2);Grid.SetColumnSpan(motionOverlay,2);Panel.SetZIndex(motionOverlay,100);root.Children.Add(motionOverlay);}
   FrameworkElement MessageHost(Entry note){var row=entries.ItemContainerGenerator.ContainerFromItem(note) as ListBoxItem;return row==null?null:VisualChildren(row).OfType<FrameworkElement>().FirstOrDefault(n=>n.Name=="MotionHost");}

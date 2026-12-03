@@ -22,6 +22,7 @@ namespace Nota {
    ApplyLockVisuals();
   }
   void ToggleChatLock() {
+   if(desktopMode)ExitDesktopMode(false);
    if(!chatLocked) {
     normalState=WindowState;normalWidth=Width;normalHeight=Height;normalLeft=Left;normalTop=Top;
     if(WindowState!=WindowState.Normal)WindowState=WindowState.Normal;
@@ -55,7 +56,7 @@ namespace Nota {
    if(timeline.OpacityMask==null){var fade=new LinearGradientBrush(Colors.Transparent,Colors.Black,new Point(0,0),new Point(0,20)){MappingMode=BrushMappingMode.Absolute};fade.Freeze();timeline.OpacityMask=fade;}
   }
   void ApplySidebar() {
-   bool hidden=chatLocked||store.Data.SidebarCollapsed;
+   bool hidden=desktopMode||chatLocked||store.Data.SidebarCollapsed;
    double available=root.ActualWidth>0?root.ActualWidth:Width;
    double wanted=store.Data.SidebarWidth<172?172:store.Data.SidebarWidth;
    double width=Math.Min(Math.Min(320,wanted),Math.Max(172,available-340));

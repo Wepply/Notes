@@ -99,6 +99,23 @@ Finché è bloccata, Esc, chiusura, riduzione e scorciatoia non la nascondono.
 Sblocca per ripristinare dimensioni, sidebar e comportamento normale.
 La modalità bloccata dura fino allo sblocco o all'uscita dall'app.
 
+MODALITÀ DESKTOP
+Il pulsante con quattro riquadri accanto al lucchetto attiva una modalità separata:
+la chat si posiziona in basso a destra, sopra la barra di Windows e senza sfondo.
+Quando esci con il mouse e non stai scrivendo, i messaggi sfumano rapidamente.
+Il campo di testo rimane sempre visibile, semitrasparente. La zona nascosta dei
+messaggi lascia passare i clic alle finestre sottostanti.
+Passa sul campo oppure premi due volte Ctrl destro per mostrare la chat.
+La scorciatoia le dà focus per scrivere; ripeterla non nasconde la mini chat.
+Le note restano visibili durante la scrittura o mentre un menu è aperto.
+Puoi scorrere e usare citazioni, immagini, spunte, modifica e condivisione.
+I tre puntini accanto all'input permettono di cambiare chat, cercare, regolare
+l'aspetto o aprire le opzioni della chat; Ctrl+B apre il selettore delle chat.
+Il pulsante con le frecce a sinistra dell'input ripristina la finestra normale.
+Esc lascia la modalità attiva e riporta il campo allo stato semitrasparente,
+dopo aver chiuso eventuali ricerca, modifica o selezione.
+La modalità desktop dura per la sessione e non modifica i dati o il lucchetto.
+
 SCORCIATOIE
 Doppio Ctrl destro: apri/nascondi Nota; se bloccata, la porta in primo piano.
 Accetta due tocchi entro 550 ms e mantiene la finestra massimizzata.

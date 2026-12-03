@@ -101,8 +101,8 @@ namespace Nota {
    root.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(EntryAction));
    PreviewKeyDown += WindowKey;
    AllowDrop = true;
-   PreviewDragOver += delegate(object sender, DragEventArgs e) { if (e.Data.GetDataPresent(DataFormats.FileDrop)) { e.Effects = DragDropEffects.Copy; e.Handled = true; } };
-   Drop += delegate(object sender, DragEventArgs e) { if (e.Data.GetDataPresent(DataFormats.FileDrop)) { AddFiles((string[])e.Data.GetData(DataFormats.FileDrop)); e.Handled = true; } };
+   PreviewDragOver += ImageDragOver;
+   Drop += ImageDrop;
    Closing += delegate(object sender, System.ComponentModel.CancelEventArgs e) { if (!quitting) { e.Cancel = true; HideWindow(); } };
    StateChanged += delegate { if(chatLocked&&WindowState==WindowState.Minimized){WindowState=WindowState.Normal;return;} if (WindowState != WindowState.Minimized) restoreState=WindowState; Find<Button>("Maximize").Content=WindowState==WindowState.Maximized ? "\uE923" : "\uE922"; };
    SourceInitialized += delegate { InitNative(); };
@@ -113,9 +113,12 @@ namespace Nota {
    InitializeLayout();
    InitializeMotion();
    InitializeConversationFlow();
+   InitializeDesktopMode();
    Microsoft.Win32.SystemEvents.UserPreferenceChanged += SystemThemeChanged;
   }
   T Find<T>(string name) where T : FrameworkElement { return (T)root.FindName(name); }
+  void ImageDragOver(object sender,DragEventArgs e){if(e.Data.GetDataPresent(DataFormats.FileDrop)){e.Effects=DragDropEffects.Copy;e.Handled=true;if(desktopMode)SetDesktopRevealed(true);}}
+  void ImageDrop(object sender,DragEventArgs e){if(e.Data.GetDataPresent(DataFormats.FileDrop)){AddFiles((string[])e.Data.GetData(DataFormats.FileDrop));e.Handled=true;}}
   DataTemplate MakeEntryTemplate() {
    using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Entry.xaml"))
    using(var reader=new StreamReader(stream))return (DataTemplate)XamlReader.Parse(reader.ReadToEnd().Replace("_ASSEMBLY_",Assembly.GetExecutingAssembly().GetName().Name));
@@ -166,8 +169,8 @@ namespace Nota {
    var menu = new ContextMenu();
    menu.Resources.MergedDictionaries.Add(root.Resources);
    menu.Style = (Style)root.Resources[typeof(ContextMenu)];
-   menu.Opened += delegate {if(UiMotion.Allowed(menu))UiMotion.Enter(menu,0,-3,.97,120); var button=menu.PlacementTarget as Button;if(button!=null){activeMenus[button]=menu;SetButtonActive(button,true);} };
-   menu.Closed += delegate { var button=menu.PlacementTarget as Button;ContextMenu current;if(button!=null&&activeMenus.TryGetValue(button,out current)&&current==menu){activeMenus.Remove(button);SetButtonActive(button,false);} };
+   menu.Opened += delegate {HoldDesktop(true);if(UiMotion.Allowed(menu))UiMotion.Enter(menu,0,-3,.97,120); var button=menu.PlacementTarget as Button;if(button!=null){activeMenus[button]=menu;SetButtonActive(button,true);} };
+   menu.Closed += delegate {HoldDesktop(false);var button=menu.PlacementTarget as Button;ContextMenu current;if(button!=null&&activeMenus.TryGetValue(button,out current)&&current==menu){activeMenus.Remove(button);SetButtonActive(button,false);} };
    return menu;
   }
   void SetButtonActive(Button button,bool active) {
@@ -199,6 +202,7 @@ namespace Nota {
    w.Loaded+=delegate{box.Focus();box.SelectAll();};return OpenDialog(w)?(string)w.Result:null;
   }
   Entry Submit() {
+   if(selecting)EndSelection();
    Entry created = null;
    bool wasEditing=editing!=null;
    draftTimer.Stop();
@@ -297,7 +301,7 @@ namespace Nota {
     if (e.Key == Key.B) { ToggleSidebar(); e.Handled = true; }
    }
   }
-  void ToggleSidebar() { if(chatLocked)return;AnimateSidebarToggle(); }
+  void ToggleSidebar() {if(desktopMode){OpenDesktopMenu(BuildDesktopChats());return;} if(chatLocked)return;AnimateSidebarToggle(); }
   void SetSearchVisible(bool visible) {search.Visibility=visible?Visibility.Visible:Visibility.Collapsed;SetButtonActive(Find<Button>("ToggleSearch"),visible);if(visible)search.Focus();else{search.Clear();composer.Focus();}}
   void ToggleSearch() {SetSearchVisible(search.Visibility!=Visibility.Visible);}
   void Attach() {
@@ -363,12 +367,12 @@ namespace Nota {
    if (Program.ShowMessage!=0 && msg == Program.ShowMessage) { ShowWindow(); handled = true; }
    return IntPtr.Zero;
   }
-  public void ShowWindow() { var dialog=OwnedWindows.Cast<Window>().FirstOrDefault(w=>w.IsVisible);if(dialog!=null){WindowSupport.Foreground(dialog);return;} if(WindowState==WindowState.Minimized)WindowState=restoreState; Show(); WindowSupport.Foreground(this); composer.Focus(); }
-  void HideWindow() { if(chatLocked)return;draftTimer.Stop(); if (editing != null) { if (!CommitEdit()) return; StopEditing(); } if (!SafeSaveDraft()) return; Hide(); }
-  void Toggle() { if (!chatLocked&&IsVisible && IsActive && WindowState!=WindowState.Minimized) HideWindow(); else ShowWindow(); }
+  public void ShowWindow() {if(desktopMode){FocusDesktop(true);return;} var dialog=OwnedWindows.Cast<Window>().FirstOrDefault(w=>w.IsVisible);if(dialog!=null){WindowSupport.Foreground(dialog);return;} if(WindowState==WindowState.Minimized)WindowState=restoreState; Show(); WindowSupport.Foreground(this); composer.Focus(); }
+  void HideWindow() {if(desktopMode){RestDesktop();return;} if(chatLocked)return;draftTimer.Stop(); if (editing != null) { if (!CommitEdit()) return; StopEditing(); } if (!SafeSaveDraft()) return; Hide(); }
+  void Toggle() {if(desktopMode){FocusDesktop(true);return;} if (!chatLocked&&IsVisible && IsActive && WindowState!=WindowState.Minimized) HideWindow(); else ShowWindow(); }
   void Quit() {
    draftTimer.Stop(); if (editing != null && !CommitEdit()) return; if (!SafeSaveDraft()) return;
-   quitting = true; Microsoft.Win32.SystemEvents.UserPreferenceChanged -= SystemThemeChanged; if (hook != null) hook.Dispose(); UnregisterHotKey(handle,1); if (tray != null) tray.Dispose(); brandOnDarkIcon.Dispose(); brandOnLightIcon.Dispose();if(customLogoIcon!=null)customLogoIcon.Dispose(); Application.Current.Shutdown();
+   quitting = true;if(desktopFadeTimer!=null)desktopFadeTimer.Stop();ReleaseShareManager(); Microsoft.Win32.SystemEvents.UserPreferenceChanged -= SystemThemeChanged; if (hook != null) hook.Dispose(); UnregisterHotKey(handle,1); if (tray != null) tray.Dispose(); brandOnDarkIcon.Dispose(); brandOnLightIcon.Dispose();if(customLogoIcon!=null)customLogoIcon.Dispose(); Application.Current.Shutdown();
   }
   [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr h,int id,uint modifiers,uint key);
   [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h,int id);

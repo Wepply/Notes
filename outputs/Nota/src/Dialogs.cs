@@ -44,8 +44,8 @@ namespace Nota {
   NotaDialog CreateDialog(string title,double width,double height,bool resize=false) {
    return new NotaDialog(title,root.Resources,FontFamily,Icon) {Width=width,Height=height,MinWidth=Math.Min(width,380),MinHeight=Math.Min(height,200),ResizeMode=resize?ResizeMode.CanResize:ResizeMode.NoResize};
   }
-  Window DialogOwner() {return OwnedWindows.Cast<Window>().FirstOrDefault(w=>w.IsVisible)??this;}
-  bool OpenDialog(NotaDialog dialog,Window owner=null) {quickSend.Clear();dialog.Owner=owner??DialogOwner();dialog.ShowDialog();return dialog.Accepted;}
+  Window DialogOwner() {var owner=PresentationWindow;return owner.OwnedWindows.Cast<Window>().FirstOrDefault(w=>w.IsVisible)??owner;}
+  bool OpenDialog(NotaDialog dialog,Window owner=null) {quickSend.Clear();dialog.Owner=owner??DialogOwner();if(desktopMode)dialog.Loaded+=delegate{WindowSupport.CenterWithinWorkArea(dialog,dialog.Owner);};HoldDesktop(true);try{dialog.ShowDialog();return dialog.Accepted;}finally{HoldDesktop(false);}}
   static Button DialogButton(string label,bool primary=false) {
    var b=new Button {Content=label,Padding=new Thickness(18,8,18,8),MinWidth=86,FontSize=13,Margin=new Thickness(8,0,0,0)};
    b.SetResourceReference(Button.BackgroundProperty,"Surface");b.SetResourceReference(Button.ForegroundProperty,"Text");

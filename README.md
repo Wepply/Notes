@@ -24,8 +24,8 @@ I controlli UI creano dati sintetici e renderizzano le finestre fuori schermo:
 ```
 
 Verificano selezione, citazioni, condivisione simulata, layout stretto, modalità
-compatta, temi, pulsanti hover, continuità del punto di lettura e transizioni del
-composer. Immagini e archivi di test finiscono in `work/`,
+compatta, temi, pulsanti hover, continuità del punto di lettura, transizioni del
+composer e modalità desktop trasparente. Immagini e archivi di test finiscono in `work/`,
 ignorata da Git. Non aprono Teams o Codex e non inviano messaggi reali.
 
 ## Utilizzo
@@ -36,6 +36,11 @@ ignorata da Git. Non aprono Teams o Codex e non inviano messaggi reali.
 - Chat rinominabili, riordinabili con trascinamento e fissabili in cima.
   Citazioni, modifica e azioni multiple sui messaggi.
 - Lucchetto: vista compatta e sempre in primo piano.
+- Modalità desktop, separata dal lucchetto: pulsante a quattro riquadri accanto
+  al lucchetto, chat trasparente nell'angolo inferiore destro sopra la taskbar.
+  A riposo resta il composer semitrasparente; hover o doppio Ctrl destro
+  riattivano la chat. Il pulsante a sinistra dell'input torna alla finestra normale.
+  Menu, citazioni, immagini, selezione e condivisione rimangono disponibili.
 - Layout ispirato a Messaggi: bubble raggruppate con coda sull'ultima del gruppo,
   sidebar compatta, input a pillola e stato di focus discreto.
 - Ogni chat conserva punto di lettura e cursore nella bozza durante la sessione;

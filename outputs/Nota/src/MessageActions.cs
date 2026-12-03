@@ -60,6 +60,11 @@ namespace Nota {
   UIElement MenuIcon(string action) {
    string data;
    switch(action) {
+    case "search":data="M17,10 A7,7 0 1 1 3,10 A7,7 0 1 1 17,10 M15,15 L21,21";break;
+    case "appearance":data="M12,3 A9,9 0 1 1 12,21 A9,9 0 1 1 12,3 Z M12,3 V21";break;
+    case "more":data="M3,12 H5 M11,12 H13 M19,12 H21";break;
+    case "chat":data="M4,4 H20 V17 H9 L4,21 Z";break;
+    case "restore":data="M3,9 V3 H9 M3,3 L10,10 M15,21 H21 V15 M14,14 L21,21";break;
     case "pin":data="M8,3 H16 M9,3 V10 L6,14 V15 H18 V14 L15,10 V3 M12,15 V22";break;
     case "unpin":data="M8,3 H16 M9,3 V7 M15,3 V10 L18,14 V15 H12 M9,11 L6,14 V15 H8 M12,15 V22 M3,3 L21,21";break;
     case "delete":data="M3,6 H21 M9,6 V3 H15 V6 M6,6 L7,21 H17 L18,6 M10,10 V17 M14,10 V17";break;
@@ -76,7 +81,7 @@ namespace Nota {
   void StartSelection(Entry first) {
    if(editing!=null&&!CommitEdit())return;if(!SafeSaveDraft())return;
    quickSend.Clear();selecting=true;foreach(var n in chat.Entries){n.IsSelecting=true;n.IsSelected=n==first;}
-   Find<Border>("ComposerArea").Visibility=Visibility.Collapsed;Find<Border>("SelectionArea").Visibility=Visibility.Visible;UpdateSelection();
+   Find<Border>("ComposerArea").Visibility=desktopMode?Visibility.Visible:Visibility.Collapsed;Find<Border>("SelectionArea").Visibility=Visibility.Visible;UpdateSelection();
   }
   void EndSelection() {if(!selecting)return;selecting=false;foreach(var n in chat.Entries){n.IsSelecting=false;n.IsSelected=false;}Find<Border>("SelectionArea").Visibility=Visibility.Collapsed;Find<Border>("ComposerArea").Visibility=Visibility.Visible;composer.Focus();}
   List<Entry> Selected(){return chat.Entries.Where(n=>n.IsSelected).ToList();}

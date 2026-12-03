@@ -36,9 +36,35 @@ namespace Nota {
     bool pinned=window.Topmost;window.Topmost=true;window.Topmost=pinned;window.Activate();SetForegroundWindow(h);
    }
   }
+  public static System.Windows.Rect DesktopBounds(System.Windows.Rect work,double scale){
+   double gap=Math.Min(12*scale,Math.Min(work.Width,work.Height)/4);
+   double width=Math.Min(400*scale,work.Width-gap*2),height=Math.Min(360*scale,work.Height-gap*2);
+   return new System.Windows.Rect(work.Right-gap-width,work.Bottom-gap-height,width,height);
+  }
+  static System.Windows.Rect WorkArea(Window reference,out double scale){
+   var monitor=MonitorFromWindow(new WindowInteropHelper(reference).Handle,2);var info=new MonitorInfo{Size=Marshal.SizeOf(typeof(MonitorInfo))};
+   scale=1;uint x,y;try{if(GetDpiForMonitor(monitor,0,out x,out y)==0)scale=x/96.0;}catch(EntryPointNotFoundException){}catch(DllNotFoundException){}
+   if(GetMonitorInfo(monitor,ref info))return new System.Windows.Rect(info.Work.Left,info.Work.Top,info.Work.Right-info.Work.Left,info.Work.Bottom-info.Work.Top);
+   return SystemParameters.WorkArea;
+  }
+  public static void DockAboveTaskbar(Window window,Window reference){
+   double scale;var work=WorkArea(reference,out scale);var bounds=DesktopBounds(work,scale);
+   SetWindowPos(new WindowInteropHelper(window).Handle,new IntPtr(-1),(int)Math.Round(bounds.X),(int)Math.Round(bounds.Y),(int)Math.Round(bounds.Width),(int)Math.Round(bounds.Height),0x10);
+  }
+  public static void CenterWithinWorkArea(Window window,Window owner){
+   double scale;var work=WorkArea(owner,out scale);Rect rect;var h=new WindowInteropHelper(window).Handle;
+   if(h==IntPtr.Zero||!GetWindowRect(new WindowInteropHelper(owner).Handle,out rect))return;
+   double width=Math.Min(window.Width*scale,work.Width-16),height=Math.Min(window.Height*scale,work.Height-16);
+   double x=Math.Max(work.Left+8,Math.Min(work.Right-width-8,(rect.Left+rect.Right-width)/2));
+   double y=Math.Max(work.Top+8,Math.Min(work.Bottom-height-8,(rect.Top+rect.Bottom-height)/2));
+   SetWindowPos(h,IntPtr.Zero,(int)Math.Round(x),(int)Math.Round(y),(int)Math.Round(width),(int)Math.Round(height),0x14);
+  }
   [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr h,uint flags);
   [DllImport("user32.dll",CharSet=CharSet.Auto)] static extern bool GetMonitorInfo(IntPtr h,ref MonitorInfo info);
   [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int width,int height,uint flags);
+  [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h,out Rect rect);
+  [DllImport("shcore.dll")] static extern int GetDpiForMonitor(IntPtr monitor,int type,out uint x,out uint y);
   [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h,int attribute,ref int value,int size);
  }
 }

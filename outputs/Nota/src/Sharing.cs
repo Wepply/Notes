@@ -36,6 +36,9 @@ namespace Nota {
  }
  public partial class MainWindow {
   DataTransferManager shareManager;
+  IntPtr shareOwner;
+  void ReleaseShareManager(){if(shareManager!=null){shareManager.DataRequested-=OnShareDataRequested;shareManager=null;}shareOwner=IntPtr.Zero;}
+  void OnShareDataRequested(DataTransferManager sender,DataRequestedEventArgs e){try{FillSharePackage(e.Request.Data);}catch(Exception ex){e.Request.FailWithDisplayText(ex.Message);}}
   ShareContent shareContent;
   List<IStorageItem> shareFiles;
   bool sharing;
@@ -53,12 +56,14 @@ namespace Nota {
     } else if(destination=="windows") {
      shareContent=content;
      shareFiles=new List<IStorageItem>();foreach(var path in shareContent.Files)shareFiles.Add(await StorageFile.GetFileFromPathAsync(path));
-     if(shareManager==null) {
+     var ownerHandle=new WindowInteropHelper(PresentationWindow).Handle;
+     if(shareManager==null||shareOwner!=ownerHandle) {
+      ReleaseShareManager();shareOwner=ownerHandle;
       var interop=(IDataTransferManagerInterop)WindowsRuntimeMarshal.GetActivationFactory(typeof(DataTransferManager));var iid=new Guid("A5CAEE9B-8708-49D1-8D36-67D25A8DA00C");
-      shareManager=interop.GetForWindow(new WindowInteropHelper(this).Handle,ref iid);
-      shareManager.DataRequested+=delegate(DataTransferManager sender,DataRequestedEventArgs e) {try{FillSharePackage(e.Request.Data);}catch(Exception ex){e.Request.FailWithDisplayText(ex.Message);}};
+      shareManager=interop.GetForWindow(ownerHandle,ref iid);
+      shareManager.DataRequested+=OnShareDataRequested;
      }
-     ((IDataTransferManagerInterop)WindowsRuntimeMarshal.GetActivationFactory(typeof(DataTransferManager))).ShowShareUIForWindow(new WindowInteropHelper(this).Handle);
+     ((IDataTransferManagerInterop)WindowsRuntimeMarshal.GetActivationFactory(typeof(DataTransferManager))).ShowShareUIForWindow(ownerHandle);
     }
    }catch(Exception e){Notice(destination=="codex"?"Condivisione con Codex":"Condivisione",e.Message);}finally{sharing=false;}
   }
