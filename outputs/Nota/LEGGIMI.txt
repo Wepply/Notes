@@ -4,7 +4,7 @@ Avvia Nota.exe. Al primo avvio i dati sono in Dati accanto all'eseguibile.
 
 CARTELLE E DATI
 Tasto destro sull'icona vicino all'orologio → Cartelle e dati.
-La stessa schermata è disponibile in fondo ad Aspetto.
+La stessa schermata è disponibile in Impostazioni → Dati e cartelle.
 Scegli separatamente la cartella dell'app e quella di dati e immagini,
 poi premi Applica e riavvia. Puoi anche scrivere un percorso nuovo.
 Nota copia e verifica l'archivio, conserva gli originali e riapre la copia
@@ -33,7 +33,8 @@ La barra di scrittura parte da una riga e cresce dolcemente con il testo; + è a
 Modifiche e spunte aggiornano la bubble senza ricostruire tutta la chat.
 Modificare una nota vecchia mantiene il punto di lettura.
 Le azioni hover restano disponibili mentre sposti il puntatore sulla toolbar.
-Ogni messaggio ha una bubble. Gli orari sono fuori e non vengono ripetuti
+Anche i messaggi cortissimi hanno una bubble di almeno 60 × 36 px; i gruppi
+consecutivi sono raccordati dagli angoli, senza code. Gli orari sono fuori e non vengono ripetuti
 per messaggi sullo stesso lato inviati entro cinque minuti l'uno dall'altro.
 Passa sul messaggio per mostrare le azioni: citazione, condivisione,
 modifica, fatto/da fare e menu. La checkbox compare solo in selezione.
@@ -70,23 +71,24 @@ lascia la bozza da verificare; non tenta un secondo invio automatico.
 Il selettore di Nota segue il tema dell'app. Solo Altre app apre il pannello di sistema.
 
 ASPETTO E FINESTRA
-Il pulsante con il cerchio diviso nella barra superiore apre Aspetto.
+Il pulsante con il cerchio diviso nella barra superiore apre Impostazioni.
 Scegli Sistema, Chiaro o Scuro. I temi pronti con anteprima sono iMessage Blu,
 Verde, Grafite e Rosa. Scegli una scheda e premi Salva.
-Personalizzazione avanzata contiene 30 colori separati per chat, messaggi,
+Personalizza → Colori contiene 30 colori separati per chat, messaggi,
 sidebar, barra superiore, input e controlli. Ogni modalità chiara/scura ha
-la propria configurazione. Il logo e il carattere sono nella stessa sezione.
+la propria configurazione. Personalizza → Logo regola i due colori del marchio;
+il carattere e Riduci animazioni sono in Aspetto.
 I colori esistenti restano in uso finché non scegli un tema pronto.
 I colori chiari e scuri sono personalizzabili separatamente tramite codice
 esadecimale o selettore. L'anteprima è immediata; Salva conserva le modifiche,
 Annulla ripristina il tema precedente.
-Le animazioni sono brevi e seguono le preferenze di Windows. In Aspetto →
-Personalizzazione avanzata, Riduci animazioni le disattiva per Nota.
+Le animazioni sono brevi e seguono le preferenze di Windows. In Aspetto,
+Riduci animazioni le disattiva per Nota.
 Logo: originale, colore accento o personalizzato; trasparente o con sfondo.
 In Personalizzato scegli Colore 1 e Colore 2 separatamente. Entrambi si
 applicano al logo nell'app e nell'area di notifica, mantenendo lo sfondo.
 Il logo predefinito è trasparente anche nelle icone Windows. La versione con
-sfondo resta selezionabile in Aspetto.
+sfondo resta selezionabile in Personalizza → Logo.
 Trascina la parte libera della barra superiore per spostare la finestra.
 Doppio clic sulla barra: ingrandisci/ripristina. I bordi ridimensionano.
 Riduci a icona mantiene Nota aperta nella barra delle applicazioni.
@@ -101,7 +103,10 @@ La modalità bloccata dura fino allo sblocco o all'uscita dall'app.
 
 MODALITÀ DESKTOP
 Il pulsante con quattro riquadri accanto al lucchetto attiva una modalità separata:
-la chat si posiziona in basso a destra, sopra la barra di Windows e senza sfondo.
+la chat si posiziona sopra la barra di Windows e senza sfondo.
+In Impostazioni → Personalizza → Barra scegli larghezza (320–720 px) e posizione
+orizzontale, anche sinistra o centro. Anteprima immediata; Salva mantiene la scelta
+per i prossimi avvii. Annulla ripristina dimensioni e posizione precedenti.
 Quando esci con il mouse e non stai scrivendo, i messaggi sfumano rapidamente.
 Il campo di testo rimane sempre visibile, semitrasparente. La zona nascosta dei
 messaggi lascia passare i clic alle finestre sottostanti.
@@ -109,7 +114,7 @@ Passa sul campo oppure premi due volte Ctrl destro per mostrare la chat.
 La scorciatoia le dà focus per scrivere; ripeterla non nasconde la mini chat.
 Le note restano visibili durante la scrittura o mentre un menu è aperto.
 Puoi scorrere e usare citazioni, immagini, spunte, modifica e condivisione.
-I tre puntini accanto all'input permettono di cambiare chat, cercare, regolare
+I tre puntini, tra il pulsante di ritorno e il testo, permettono di cambiare chat, cercare, regolare
 l'aspetto o aprire le opzioni della chat; Ctrl+B apre il selettore delle chat.
 Il pulsante con le frecce a sinistra dell'input ripristina la finestra normale.
 Esc lascia la modalità attiva e riporta il campo allo stato semitrasparente,

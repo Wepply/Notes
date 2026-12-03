@@ -58,7 +58,7 @@ class VisualCheck {
    }
    s.Data.Appearance.Mode="Dark";typeof(MainWindow).GetMethod("ApplyAppearance",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(w,null);
    var settings=(Window)typeof(MainWindow).GetMethod("BuildAppearanceWindow",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(w,null);
-   Render((Grid)settings.Content,464,530,"appearance");
+   Render((Grid)settings.Content,700,650,"appearance");
    var light=Descendants((Grid)settings.Content).OfType<Button>().First(b=>Convert.ToString(b.Content)=="Chiaro");light.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
    Check(s.Data.Appearance.Mode=="Light","Selettore tema aggiorna l'anteprima");
    settings.Close();Check(s.Data.Appearance.Mode=="Dark","Annullare l'aspetto ripristina il tema precedente");
@@ -88,8 +88,8 @@ class VisualCheck {
    Check(drawings.Count==4&&((SolidColorBrush)drawings[1].Brush).Color.ToString()=="#FF5482FF"&&((SolidColorBrush)drawings[2].Brush).Color.ToString()=="#FFF2C879"&&((SolidColorBrush)drawings[3].Brush).Color.ToString()=="#FFA3A5BC"&&((SolidColorBrush)drawings[0].Brush).Color.ToString()=="#FF1A1A1A","Nuovo logo con due colori indipendenti, sovrapposizione miscelata e sfondo invariato");
    Render(root,800,640,"logo-custom");
    var logoSettings=(Window)typeof(MainWindow).GetMethod("BuildAppearanceWindow",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(w,null);
-   Render((Grid)logoSettings.Content,480,640,"logo-settings");
-   Descendants((Grid)logoSettings.Content).OfType<ScrollViewer>().First().ScrollToBottom();logoSettings.Dispatcher.Invoke(new Action(()=>{}),System.Windows.Threading.DispatcherPriority.Background);Render((Grid)logoSettings.Content,480,640,"logo-settings");logoSettings.Close();
+   Render((Grid)logoSettings.Content,700,650,"logo-settings");
+   Descendants((Grid)logoSettings.Content).OfType<ScrollViewer>().First().ScrollToBottom();logoSettings.Dispatcher.Invoke(new Action(()=>{}),System.Windows.Threading.DispatcherPriority.Background);Render((Grid)logoSettings.Content,700,650,"logo-settings");logoSettings.Close();
    var locations=w.BuildLocations();Render((Grid)locations.Content,600,420,"locations");
    var paths=Descendants((Grid)locations.Content).OfType<TextBox>().ToList();Check(paths.Count==2&&paths.Any(p=>p.Text==s.Root),"Cartelle app e dati configurabili separatamente");locations.Close();
    var folders=w.BuildFolderPicker(dir);Render((Grid)folders.Content,640,470,"folder-picker");

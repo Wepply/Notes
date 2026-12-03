@@ -42,8 +42,8 @@ namespace Nota {
    PaletteBrush("ComposerBg",p.Composer,bg);PaletteBrush("ComposerText",p.ComposerText,fg);PaletteBrush("Placeholder",p.Placeholder,((SolidColorBrush)root.Resources["Muted"]).Color);
    PaletteBrush("SendBg",p.Send,accent);PaletteBrush("SendText",p.SendText,Readable(((SolidColorBrush)root.Resources["SendBg"]).Color));PaletteBrush("ScrollGrip",p.ScrollThumb,((SolidColorBrush)root.Resources["Muted"]).Color);
    root.Resources["OpenAIBlossom"]=root.Resources[surface.R*0.299+surface.G*0.587+surface.B*0.114>155?"OpenAIBlossomBlack":"OpenAIBlossomWhite"];
-   PaletteBrush("Hover",p.Hover,Blend(bg,fg,0.15)); PaletteBrush("Selection",p.Selection,Blend(bg,accent,0.2));
-   PaletteBrush("SidebarSelection",p.SidebarSelection,((SolidColorBrush)root.Resources["Selection"]).Color);PaletteBrush("SidebarHover",p.SidebarHover,((SolidColorBrush)root.Resources["Hover"]).Color);
+   PaletteBrush("Hover",p.Hover,Blend(surface,fg,0.065)); PaletteBrush("Selection",p.Selection,Blend(bg,accent,0.2));
+   PaletteBrush("SidebarSelection",p.SidebarSelection,((SolidColorBrush)root.Resources["Selection"]).Color);PaletteBrush("SidebarHover",p.SidebarHover,Blend(sidebar,fg,0.055));
    PutBrush("Accent",accent); PutBrush("AccentText",Readable(accent));
    PutBrush("RightBubble",ParseColor(p.Right)); PutBrush("LeftBubble",ParseColor(p.Left));
    PaletteBrush("RightText",p.RightText,Readable(ParseColor(p.Right))); PaletteBrush("LeftText",p.LeftText,Readable(ParseColor(p.Left)));
@@ -91,10 +91,10 @@ namespace Nota {
   void AddColorRow(StackPanel body,Window owner,string label,string initial,Action<string> set,TextBlock validation) {
    var border=new Border {BorderThickness=new Thickness(0,0,0,1),Padding=new Thickness(0,10,0,10)}; border.SetResourceReference(Border.BorderBrushProperty,"Line");body.Children.Add(border);
    var row=new Grid();row.ColumnDefinitions.Add(new ColumnDefinition());row.ColumnDefinitions.Add(new ColumnDefinition {Width=GridLength.Auto});row.ColumnDefinitions.Add(new ColumnDefinition {Width=new GridLength(92)});border.Child=row;
-   row.Children.Add(new TextBlock {Text=label,FontSize=13,VerticalAlignment=VerticalAlignment.Center});
+   row.Children.Add(new TextBlock {Text=label,FontSize=12,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,8,0),VerticalAlignment=VerticalAlignment.Center});
    var swatch=new Border {Width=16,Height=16,CornerRadius=new CornerRadius(8),Background=new SolidColorBrush(ParseColor(initial))};
    var picker=new Button {Content=swatch,Padding=new Thickness(9,5,9,5),ToolTip="Scegli colore"};Grid.SetColumn(picker,1);row.Children.Add(picker);
-   var hex=new TextBox {Text=initial,MaxLength=7,FontSize=12,Padding=new Thickness(6),VerticalContentAlignment=VerticalAlignment.Center};Grid.SetColumn(hex,2);row.Children.Add(hex);
+   var hex=new TextBox {Text=initial,MaxLength=7,FontSize=12,Padding=new Thickness(7,6,7,6),BorderThickness=new Thickness(1),VerticalContentAlignment=VerticalAlignment.Center};hex.SetResourceReference(TextBox.BorderBrushProperty,"Line");System.Windows.Automation.AutomationProperties.SetName(hex,label);Grid.SetColumn(hex,2);row.Children.Add(hex);
    Action commit=delegate {
     var value=hex.Text.Trim().ToUpperInvariant(); var invalid=(System.Collections.Generic.HashSet<TextBox>)validation.Tag;
     if(!Palette.Valid(value)) invalid.Add(hex);

@@ -12,7 +12,7 @@ namespace Nota {
  public partial class MainWindow {
   Window desktopWindow;
   bool desktopMode,desktopHover,desktopFocus;
-  int desktopInteractions;
+  int desktopInteractions,desktopFocusRequest;
   DispatcherTimer desktopFadeTimer;
   Window PresentationWindow {get{return desktopMode&&desktopWindow!=null?desktopWindow:this;}}
   public bool IsDesktopMode {get{return desktopMode;}}
@@ -84,8 +84,9 @@ namespace Nota {
    desktopWindow.FontFamily=FontFamily;desktopWindow.Foreground=Foreground;desktopWindow.Icon=Icon;
    var color=((SolidColorBrush)root.Resources["ComposerBg"]).Color;color.A=236;
    Find<Border>("ComposerArea").Background=new SolidColorBrush(color);
+   PositionDesktop();
   }
-  void PositionDesktop(){if(desktopMode&&desktopWindow!=null&&new WindowInteropHelper(desktopWindow).Handle!=IntPtr.Zero)WindowSupport.DockAboveTaskbar(desktopWindow,this);}
+  void PositionDesktop(){if(desktopMode&&desktopWindow!=null&&new WindowInteropHelper(desktopWindow).Handle!=IntPtr.Zero)WindowSupport.DockAboveTaskbar(desktopWindow,this,store.Data.Appearance.DesktopWidth,store.Data.Appearance.DesktopPosition);}
   void SetDesktopHover(bool over){if(!desktopMode)return;desktopHover=over;if(over)SetDesktopRevealed(true);else ScheduleDesktopFade();}
   void ScheduleDesktopFade(){if(!desktopMode)return;desktopFadeTimer.Stop();desktopFadeTimer.Start();}
   void EvaluateDesktopVisibility(){if(desktopMode)SetDesktopRevealed(desktopHover||desktopFocus||desktopInteractions>0);}
@@ -103,15 +104,23 @@ namespace Nota {
    var dialog=desktopWindow.OwnedWindows.Cast<Window>().FirstOrDefault(w=>w.IsVisible);
    if(activate)ActivateDesktopWindow(dialog??desktopWindow);
   }
-  protected virtual void ActivateDesktopWindow(Window window){if(!window.IsVisible)window.Show();WindowSupport.Foreground(window);if(window==desktopWindow)composer.Focus();}
-  void RestDesktop(){desktopFocus=false;desktopHover=false;Keyboard.ClearFocus();SetDesktopRevealed(false);SafeSaveDraft();}
+  protected virtual void ActivateDesktopWindow(Window window){
+   if(!window.IsVisible)window.Show();WindowSupport.Foreground(window);if(window!=desktopWindow)return;
+   // Native activation and WPF focus restoration can finish after Foreground returns.
+   // Set both the logical focus of the new window and keyboard focus after that work.
+   int request=++desktopFocusRequest;
+   WindowSupport.FocusInput(window);FocusManager.SetFocusedElement(window,composer);Keyboard.Focus(composer);
+   Action focus=delegate{if(request!=desktopFocusRequest||!desktopMode||desktopWindow!=window||!window.IsActive||!composer.IsVisible||window.OwnedWindows.Cast<Window>().Any(d=>d.IsVisible))return;WindowSupport.FocusInput(window);FocusManager.SetFocusedElement(window,composer);Keyboard.Focus(composer);};
+   Dispatcher.BeginInvoke(focus,DispatcherPriority.Input);
+  }
+  void RestDesktop(){desktopFocusRequest++;desktopFocus=false;desktopHover=false;Keyboard.ClearFocus();SetDesktopRevealed(false);SafeSaveDraft();}
   void HoldDesktop(bool hold){if(!desktopMode)return;desktopInteractions=Math.Max(0,desktopInteractions+(hold?1:-1));if(hold)SetDesktopRevealed(true);else ScheduleDesktopFade();}
   void OpenDesktopMenu(ContextMenu menu){menu.PlacementTarget=Find<Button>("DesktopOptions");menu.Placement=PlacementMode.Top;menu.IsOpen=true;}
   ContextMenu BuildDesktopMenu(){
    var menu=CreateMenu();
    AddDesktopAction(menu,"Chat · "+chat.Name,"select-start",delegate{OpenDesktopMenu(BuildDesktopChats());});
    AddDesktopAction(menu,"Cerca nella chat","search",delegate{SetSearchVisible(true);});
-   AddDesktopAction(menu,"Aspetto","appearance",ShowAppearance);
+   AddDesktopAction(menu,"Impostazioni","appearance",ShowAppearance);
    AddDesktopAction(menu,"Opzioni chat","more",delegate{OpenDesktopMenu(BuildChatMenu());});
    menu.Items.Add(new Separator());AddDesktopAction(menu,"Torna alla finestra","restore",delegate{ExitDesktopMode(true);});
    return menu;

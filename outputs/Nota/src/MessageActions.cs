@@ -62,6 +62,7 @@ namespace Nota {
    switch(action) {
     case "search":data="M17,10 A7,7 0 1 1 3,10 A7,7 0 1 1 17,10 M15,15 L21,21";break;
     case "appearance":data="M12,3 A9,9 0 1 1 12,21 A9,9 0 1 1 12,3 Z M12,3 V21";break;
+    case "folder":data="M3,7 V4 H10 L13,7 H21 V20 H3 Z M3,10 H21";break;
     case "more":data="M3,12 H5 M11,12 H13 M19,12 H21";break;
     case "chat":data="M4,4 H20 V17 H9 L4,21 Z";break;
     case "restore":data="M3,9 V3 H9 M3,3 L10,10 M15,21 H21 V15 M14,14 L21,21";break;

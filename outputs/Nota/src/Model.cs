@@ -186,8 +186,13 @@ namespace Nota {
         public string LogoColor { get; set; }
         public string LogoSecondaryColor { get; set; }
         public bool LogoBackground { get; set; }
-        public Appearance() { Mode="Dark"; Font="Segoe UI"; Dark=Palette.Dark(); Light=Palette.Light(); LogoMode="Original";LogoColor="#A8BBA4"; }
+        public double DesktopWidth {get;set;}
+        public double DesktopPosition {get;set;}
+        public Appearance() { Mode="Dark"; Font="Segoe UI"; Dark=Palette.Dark(); Light=Palette.Light(); LogoMode="Original";LogoColor="#A8BBA4";DesktopWidth=400;DesktopPosition=1; }
         public void Normalize() {
+            if(double.IsNaN(DesktopWidth)||double.IsInfinity(DesktopWidth))DesktopWidth=400;
+            if(double.IsNaN(DesktopPosition)||double.IsInfinity(DesktopPosition))DesktopPosition=1;
+            DesktopWidth=Math.Max(320,Math.Min(720,DesktopWidth));DesktopPosition=Math.Max(0,Math.Min(1,DesktopPosition));
             if (Mode!="Dark" && Mode!="Light" && Mode!="System") Mode="Dark";
             if (string.IsNullOrWhiteSpace(Font)) Font="Segoe UI";
             if(LogoMode!="Original" && LogoMode!="Accent" && LogoMode!="Custom")LogoMode="Original";

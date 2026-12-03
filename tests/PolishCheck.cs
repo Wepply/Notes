@@ -11,14 +11,14 @@ class PolishCheck {
   var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};var path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"polish-qa-"+Guid.NewGuid().ToString("N"));var s=new Store(path);var a=s.Data.Chats[0];a.Name="Pensieri";s.AddEntry(a,"Una cosa da ricordare.",new string[0]);s.AddEntry(a,"E un'altra idea, nello stesso posto.",new string[0]);var b=s.AddChat("Lavoro");s.AddEntry(b,"Preparare la prossima proposta.",new string[0]);var c=s.AddChat("Personale");s.AddEntry(c,"Un posto per i miei progetti.",new string[0]);s.Data.Selected=a.Id;s.Save();
   var w=new MainWindow(s);var root=(Grid)w.Content;Layout(root,900,680);
   var composer=(TextBox)root.FindName("Composer");var send=(Button)root.FindName("Send");Check(!send.IsEnabled,"Invio disabilitato quando non ci sono testo o immagini");composer.Text="Una bozza";Check(send.IsEnabled,"Invio si attiva appena il contenuto è valido");composer.Clear();
-  var settings=(NotaDialog)Call(w,"BuildAppearanceWindow");var frame=(Grid)settings.Content;Layout(frame,480,640);
+  var settings=(NotaDialog)Call(w,"BuildAppearanceWindow");var frame=(Grid)settings.Content;Layout(frame,700,650);
   Check(Nodes(frame).OfType<Button>().Count(x=>Convert.ToString(x.Tag).StartsWith("theme:"))==4,"Quattro temi pronti con anteprima");
   Check(!Nodes(frame).OfType<TextBox>().Any(),"I colori avanzati sono nascosti all'apertura");
-  Click(Tagged(frame,"theme:blue"));Layout(frame,480,640);Check(s.Data.Appearance.ThemeId=="blue","Tema iMessage Blu applicato immediatamente");Capture(frame,"settings");Capture(root,"blue-dark");
-  Click(Tagged(frame,"appearance-advanced"));Layout(frame,480,640);Check(Nodes(frame).OfType<TextBox>().Count()>=30,"Colori separati per trenta parti dell'interfaccia");
+  Click(Tagged(frame,"theme:blue"));Layout(frame,700,650);Check(s.Data.Appearance.ThemeId=="blue","Tema iMessage Blu applicato immediatamente");Capture(frame,"settings");Capture(root,"blue-dark");
+  Click(Tagged(frame,"appearance-advanced"));Layout(frame,700,650);Check(Nodes(frame).OfType<TextBox>().Count()>=30,"Colori separati per trenta parti dell'interfaccia");
   var firstColor=Nodes(frame).OfType<TextBox>().First();firstColor.Text="#123456";Check(s.Data.Appearance.Dark.Background=="#123456"&&s.Data.Appearance.ThemeId=="custom","Un colore avanzato cambia solo la proprietà scelta e marca il tema personalizzato");
   firstColor.Text="#XYZ";Check(!Tagged(frame,"appearance-save").IsEnabled,"Salva si disabilita finché c'è un colore non valido");Click(Tagged(frame,"appearance-save"));Check(File.ReadAllText(s.FilePath).IndexOf("#XYZ")<0,"Un colore non valido non viene salvato");settings.Close();Check(s.Data.Appearance.ThemeId!="blue"&&s.Data.Appearance.Dark.Background==Palette.Dark().Background,"Annulla ripristina l'intero aspetto precedente");
-  settings=(NotaDialog)Call(w,"BuildAppearanceWindow");frame=(Grid)settings.Content;Layout(frame,480,640);Click(Tagged(frame,"theme:green"));Click(Tagged(frame,"appearance-save"));Check(new Store(path).Data.Appearance.ThemeId=="green","Tema scelto persistente dopo Salva");
+  settings=(NotaDialog)Call(w,"BuildAppearanceWindow");frame=(Grid)settings.Content;Layout(frame,700,650);Click(Tagged(frame,"theme:green"));Click(Tagged(frame,"appearance-save"));Check(new Store(path).Data.Appearance.ThemeId=="green","Tema scelto persistente dopo Salva");
   Call(w,"ApplyPreset","blue");s.Data.Appearance.Mode="Light";Call(w,"ApplyAppearance");Layout(root,900,680);Capture(root,"blue-light");Check(s.Data.Appearance.Light.Background!=s.Data.Appearance.Dark.Background,"Ogni tema mantiene una palette chiara e una scura indipendenti");
   s.Data.Appearance.Light.ComposerText="#701C28";s.Data.Appearance.Light.Send="#F0CF65";s.Data.Appearance.Light.SidebarText="#286048";s.Data.Appearance.Light.ScrollThumb="#613CA0";Call(w,"ApplyAppearance");
   Check(((SolidColorBrush)((TextBox)root.FindName("Composer")).Foreground).Color.ToString()=="#FF701C28"&&((SolidColorBrush)((Button)root.FindName("Send")).Background).Color.ToString()=="#FFF0CF65"&&((SolidColorBrush)root.Resources["SidebarText"]).Color.ToString()=="#FF286048"&&((SolidColorBrush)root.Resources["ScrollGrip"]).Color.ToString()=="#FF613CA0","Input, Invio, nomi chat e scrollbar hanno colori indipendenti");
@@ -30,7 +30,7 @@ class PolishCheck {
   Check(root.FindName("ChatSubtitle")==null&&!Nodes(root).OfType<ItemsControl>().Any(i=>i.Name=="ChatTags"),"Sidebar semplificata senza tag o sottotitolo Solo tu");
   var loaded=new Store(path);Check(loaded.Data.Chats.Single(x=>x.Id==c.Id).Pinned,"Ordine e fissaggio delle chat persistono");
   Call(w,"ApplyPreset","blue");s.Data.Appearance.Mode="Dark";Call(w,"ApplyAppearance");Layout(root,900,680);Capture(root,"final");
-  var bubbles=Nodes((ListBox)root.FindName("Entries")).OfType<System.Windows.Shapes.Path>().Where(x=>x.Name=="BubbleTail").ToList();Check(bubbles.Count==2&&bubbles.Count(x=>x.Visibility==Visibility.Visible)==1,"Solo l'ultimo messaggio del gruppo ha la coda della bubble");
+  var bubbles=Nodes((ListBox)root.FindName("Entries")).OfType<Border>().Where(x=>x.Name=="Bubble").ToList();Check(bubbles.Count==2&&bubbles[0].CornerRadius.BottomRight==6&&bubbles[1].CornerRadius.TopRight==6&&!Nodes(root).OfType<System.Windows.Shapes.Path>().Any(x=>x.Name=="BubbleTail"),"Bubble collegate da angoli raccordati, senza code");
   Check(!w.IsVisible&&!settings.IsVisible,"Verifica completa fuori schermo");Console.WriteLine("POLISH CHECK PASSED");return 0;
  }catch(Exception e){Console.Error.WriteLine(e);return 1;}}
 }

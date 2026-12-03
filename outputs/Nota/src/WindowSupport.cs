@@ -36,10 +36,17 @@ namespace Nota {
     bool pinned=window.Topmost;window.Topmost=true;window.Topmost=pinned;window.Activate();SetForegroundWindow(h);
    }
   }
-  public static System.Windows.Rect DesktopBounds(System.Windows.Rect work,double scale){
+  public static void FocusInput(Window window){
+   var h=new WindowInteropHelper(window).Handle;
+   // Called only for an explicit focus request (or its still-active continuation).
+   // SetForegroundWindow can reveal a layered window without restoring its input.
+   if(h!=IntPtr.Zero){if(GetActiveWindow()!=h)SetActiveWindow(h);if(GetFocus()!=h)SetFocus(h);}
+  }
+  public static System.Windows.Rect DesktopBounds(System.Windows.Rect work,double scale){return DesktopBounds(work,scale,400,1);}
+  public static System.Windows.Rect DesktopBounds(System.Windows.Rect work,double scale,double desiredWidth,double position){
    double gap=Math.Min(12*scale,Math.Min(work.Width,work.Height)/4);
-   double width=Math.Min(400*scale,work.Width-gap*2),height=Math.Min(360*scale,work.Height-gap*2);
-   return new System.Windows.Rect(work.Right-gap-width,work.Bottom-gap-height,width,height);
+   double width=Math.Min(Math.Max(320,Math.Min(720,desiredWidth))*scale,work.Width-gap*2),height=Math.Min(360*scale,work.Height-gap*2);
+   return new System.Windows.Rect(work.Left+gap+(work.Width-gap*2-width)*Math.Max(0,Math.Min(1,position)),work.Bottom-gap-height,width,height);
   }
   static System.Windows.Rect WorkArea(Window reference,out double scale){
    var monitor=MonitorFromWindow(new WindowInteropHelper(reference).Handle,2);var info=new MonitorInfo{Size=Marshal.SizeOf(typeof(MonitorInfo))};
@@ -47,8 +54,8 @@ namespace Nota {
    if(GetMonitorInfo(monitor,ref info))return new System.Windows.Rect(info.Work.Left,info.Work.Top,info.Work.Right-info.Work.Left,info.Work.Bottom-info.Work.Top);
    return SystemParameters.WorkArea;
   }
-  public static void DockAboveTaskbar(Window window,Window reference){
-   double scale;var work=WorkArea(reference,out scale);var bounds=DesktopBounds(work,scale);
+  public static void DockAboveTaskbar(Window window,Window reference,double width=400,double position=1){
+   double scale;var work=WorkArea(reference,out scale);var bounds=DesktopBounds(work,scale,width,position);
    SetWindowPos(new WindowInteropHelper(window).Handle,new IntPtr(-1),(int)Math.Round(bounds.X),(int)Math.Round(bounds.Y),(int)Math.Round(bounds.Width),(int)Math.Round(bounds.Height),0x10);
   }
   public static void CenterWithinWorkArea(Window window,Window owner){
@@ -62,6 +69,10 @@ namespace Nota {
   [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr h,uint flags);
   [DllImport("user32.dll",CharSet=CharSet.Auto)] static extern bool GetMonitorInfo(IntPtr h,ref MonitorInfo info);
   [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern IntPtr GetActiveWindow();
+  [DllImport("user32.dll")] static extern IntPtr SetActiveWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern IntPtr GetFocus();
+  [DllImport("user32.dll")] static extern IntPtr SetFocus(IntPtr h);
   [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int width,int height,uint flags);
   [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h,out Rect rect);
   [DllImport("shcore.dll")] static extern int GetDpiForMonitor(IntPtr monitor,int type,out uint x,out uint y);

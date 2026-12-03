@@ -49,13 +49,21 @@ namespace Nota {
    var border=row.Template.FindName("B",row) as Border;if(border==null)return;
    var current=border.ReadLocalValue(Border.BackgroundProperty) as SolidColorBrush;var target=row.IsSelected?row.TryFindResource("SidebarSelection") as SolidColorBrush:row.IsMouseOver?row.TryFindResource("SidebarHover") as SolidColorBrush:Brushes.Transparent;
    if(target==null)return;var brush=new SolidColorBrush(current==null?(Color)border.GetValue(SidebarColorProperty):current.Color);border.SetValue(SidebarColorProperty,target.Color);border.Background=brush;
-   var animation=new ColorAnimation(brush.Color,target.Color,TimeSpan.FromMilliseconds(130)){EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut}};
+   var animation=ColorTransition(brush.Color,target.Color,130);
    animation.Completed+=delegate{if(ReferenceEquals(border.Background,brush))border.ClearValue(Border.BackgroundProperty);};brush.BeginAnimation(SolidColorBrush.ColorProperty,animation);
   }
   static void Hover(ButtonBase button,bool over){if(button==null||!button.IsVisible||!button.IsEnabled)return;var template=button.Template;if(template==null)return;var border=(template.FindName("B",button)??template.FindName("Round",button)??template.FindName("ButtonBody",button)) as Border;if(border==null)return;var background=button.Background as SolidColorBrush;Color baseColor=background==null?Colors.Transparent:background.Color;var current=border.Background as SolidColorBrush;Color from=current==null?baseColor:current.Color;
-   var hover=button.TryFindResource("Hover") as SolidColorBrush;Color to=over?(baseColor.A==0?(hover==null?baseColor:hover.Color):Blend(baseColor,(button.Foreground as SolidColorBrush??Brushes.White).Color,.09)):baseColor;
+   if(Equals(button.Tag,"image")||Equals(button.Tag,"goquote"))return;
+   var hover=button.TryFindResource("Hover") as SolidColorBrush;Color to=over?(baseColor.A==0?(hover==null?baseColor:hover.Color):Blend(baseColor,(button.Foreground as SolidColorBrush??Brushes.White).Color,.045)):baseColor;
    if(!Allowed(button)){border.Background=new SolidColorBrush(to);if(!over)border.SetBinding(Border.BackgroundProperty,new Binding("Background"){Source=button});return;}
-   var brush=new SolidColorBrush(from);border.Background=brush;var animation=new ColorAnimation(from,to,TimeSpan.FromMilliseconds(over?110:90)){EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut}};animation.Completed+=delegate{if(!over&&ReferenceEquals(border.Background,brush))border.SetBinding(Border.BackgroundProperty,new Binding("Background"){Source=button});};brush.BeginAnimation(SolidColorBrush.ColorProperty,animation);
+   var brush=new SolidColorBrush(from);border.Background=brush;var animation=ColorTransition(from,to,over?110:90);animation.Completed+=delegate{if(!over&&ReferenceEquals(border.Background,brush))border.SetBinding(Border.BackgroundProperty,new Binding("Background"){Source=button});};brush.BeginAnimation(SolidColorBrush.ColorProperty,animation);
+  }
+  public static ColorAnimation ColorTransition(Color from,Color to,int milliseconds){
+   // Transparent is transparent WHITE in WPF. Interpolating its RGB towards a
+   // dark surface causes a bright flash halfway through the fade.
+   if(from.A==0)from=Color.FromArgb(0,to.R,to.G,to.B);
+   if(to.A==0)to=Color.FromArgb(0,from.R,from.G,from.B);
+   return new ColorAnimation(from,to,TimeSpan.FromMilliseconds(milliseconds)){EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut}};
   }
   static Color Blend(Color a,Color b,double t){return Color.FromArgb(a.A,(byte)(a.R+(b.R-a.R)*t),(byte)(a.G+(b.G-a.G)*t),(byte)(a.B+(b.B-a.B)*t));}
  }
