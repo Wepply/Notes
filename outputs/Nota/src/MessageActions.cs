@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
@@ -54,8 +54,8 @@ namespace Nota {
    var menu=CreateMenu();
    foreach(string key in new[]{"quote","share","codex","claude","edit","toggle"})if(!store.Data.Preferences.HoverActions.Contains(key)&&((key!="codex"&&key!="claude")||store.Data.Preferences.Connected(key))){string action=key;string label=key=="quote"?"Rispondi con citazione":key=="share"?"Condividi":key=="edit"?"Modifica":key=="toggle"?(n.Done?"Segna da fare":"Segna come fatto"):"Invia a "+IntegrationDiscovery.Name(key);var item=new MenuItem{Header=label,Icon=key=="codex"||key=="claude"?IntegrationIcon(key,16):MenuIcon(key)};item.Click+=delegate{ActOnEntry(action,n);};menu.Items.Add(item);}
    if(menu.Items.Count>0)menu.Items.Add(new Separator());
-   foreach(var pair in new[]{new[]{n.Pinned?"Rimuovi dai fissati":"Fissa messaggio","pin"},new[]{"Elimina","delete"},new[]{"Seleziona messaggi","select-start"},new[]{"Copia","copy"},new[]{n.IsLeft?"Sposta a destra":"Sposta a sinistra","side"}}) {
-    string action=pair[1];var item=new MenuItem {Header=pair[0],Icon=MenuIcon(action=="pin"&&n.Pinned?"unpin":action=="side"?(n.IsLeft?"right":"left"):action)};item.Click+=delegate{ActOnEntry(action,n);};menu.Items.Add(item);
+   foreach(var pair in new[]{new[]{n.Pinned?"Rimuovi dai fissati":"Fissa messaggio","pin"},new[]{n.SavedInChat?"Non salvare in chat":"Salva in chat","keep"},new[]{"Elimina","delete"},new[]{"Seleziona messaggi","select-start"},new[]{"Copia","copy"},new[]{n.IsLeft?"Sposta a destra":"Sposta a sinistra","side"}}) {
+    string action=pair[1];if(action=="side"&&chat.IsNetwork)continue;var item=new MenuItem {Header=pair[0],Icon=MenuIcon(action=="pin"&&n.Pinned?"unpin":action=="side"?(n.IsLeft?"right":"left"):action)};item.Click+=delegate{ActOnEntry(action,n);};menu.Items.Add(item);
    }
    return menu;
   }
@@ -66,12 +66,15 @@ namespace Nota {
     case "share":data="M13,3 L21,10 L13,17 V12 C7,12 4,14 2,19 C2,10 6,7 13,7 Z";break;
     case "toggle":data="M3,12 L9,18 L21,5";break;
     case "search":data="M17,10 A7,7 0 1 1 3,10 A7,7 0 1 1 17,10 M15,15 L21,21";break;
+    case "person":data="M12,3 A4,4 0 1 1 12,11 A4,4 0 1 1 12,3 M4,21 V19 A8,7 0 0 1 20,19 V21 Z";break;
+    case "people":data="M9,3 A4,4 0 1 1 9,11 A4,4 0 1 1 9,3 M1,21 V19 A8,7 0 0 1 17,19 V21 Z M17,4 A4,4 0 0 1 17,11 M20,15 Q23,16 23,21";break;
     case "appearance":data="M12,3 A9,9 0 1 1 12,21 A9,9 0 1 1 12,3 Z M12,3 V21";break;
     case "integrations":data="M8,3 V8 M16,3 V8 M5,8 H19 V11 A7,7 0 0 1 5,11 Z M12,18 V22";break;
     case "folder":data="M3,7 V4 H10 L13,7 H21 V20 H3 Z M3,10 H21";break;
     case "more":data="M3,12 H5 M11,12 H13 M19,12 H21";break;
     case "chat":data="M4,4 H20 V17 H9 L4,21 Z";break;
     case "restore":data="M3,9 V3 H9 M3,3 L10,10 M15,21 H21 V15 M14,14 L21,21";break;
+    case "keep":data="M6,3 H18 V22 L12,17 L6,22 Z";break;
     case "pin":data="M8,3 H16 M9,3 V10 L6,14 V15 H18 V14 L15,10 V3 M12,15 V22";break;
     case "unpin":data="M8,3 H16 M9,3 V7 M15,3 V10 L18,14 V15 H12 M9,11 L6,14 V15 H8 M12,15 V22 M3,3 L21,21";break;
     case "delete":data="M3,6 H21 M9,6 V3 H15 V6 M6,6 L7,21 H17 L18,6 M10,10 V17 M14,10 V17";break;

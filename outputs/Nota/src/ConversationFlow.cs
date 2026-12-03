@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -49,7 +49,7 @@ namespace Nota {
   void RememberConversation(){
    if(chat==null)return;var position=CaptureReadingPosition();
    if(!string.IsNullOrEmpty(visibleQuery)&&unfilteredPosition!=null){unfilteredPosition.Caret=position.Caret;unfilteredPosition.SelectionLength=position.SelectionLength;position=unfilteredPosition;}
-   readingPositions[chat.Id]=position;
+   readingPositions[chat.Id]=position;chat.Reading=new SavedReadingPosition{Anchor=position.Anchor,AnchorY=position.AnchorY,Offset=position.Offset,Bottom=position.Bottom};
   }
   void RestoreComposerSelection(){
    ReadingPosition position;if(!readingPositions.TryGetValue(chat.Id,out position)){composer.CaretIndex=composer.Text.Length;return;}
@@ -58,7 +58,7 @@ namespace Nota {
   void QueueReadingPosition(ReadingPosition position,bool reveal=false){
    int revision=++timelineRevision;string chatId=chat.Id;
    Dispatcher.BeginInvoke(new Action(delegate{
-    if(revision!=timelineRevision||chat.Id!=chatId)return;
+    if(revision!=timelineRevision||chat.Id!=chatId){if(chat.Id==chatId)entries.Opacity=1;return;}
     restoringTimeline=true;
     try{
      entries.UpdateLayout();var scroll=TimelineScroll;if(scroll==null)return;
@@ -72,9 +72,9 @@ namespace Nota {
       }else scroll.ScrollToVerticalOffset(position.Offset);
      }
      entries.UpdateLayout();if(position.Bottom){scroll.ScrollToEnd();entries.UpdateLayout();}UpdateLatestButton();
-     if(reveal&&MotionActive)UiMotion.Enter(entries,0,3,1,140,.72);
-    }finally{restoringTimeline=false;}
-   }),DispatcherPriority.Loaded);
+     entries.BeginAnimation(UIElement.OpacityProperty,null);entries.Opacity=1;
+    }finally{restoringTimeline=false;entries.Opacity=1;}
+   }),DispatcherPriority.Render);
   }
   void UpdateLatestButton(){
    var scroll=TimelineScroll;var button=Find<Button>("LatestMessage");if(button==null)return;
@@ -86,7 +86,7 @@ namespace Nota {
   void ReconcileEntries(List<Entry> view,string query,bool bottom){
    bool changedChat=visibleChat!=chat.Id,changedQuery=visibleQuery!=query;
    ReadingPosition position;
-   if(changedChat){if(!readingPositions.TryGetValue(chat.Id,out position))position=new ReadingPosition{Bottom=true};unfilteredPosition=null;}
+   if(changedChat){if(store.Data.Preferences.OpenAtLatest)position=new ReadingPosition{Bottom=true};else if(!readingPositions.TryGetValue(chat.Id,out position)){var saved=chat.Reading;position=saved==null?new ReadingPosition{Bottom=true}:new ReadingPosition{Bottom=saved.Bottom,Offset=saved.Offset,Anchor=saved.Anchor,AnchorY=saved.AnchorY};}unfilteredPosition=null;entries.BeginAnimation(UIElement.OpacityProperty,null);entries.Opacity=0;}
    else position=CaptureReadingPosition();
    if(bottom){position=new ReadingPosition{Bottom=true};unfilteredPosition=null;}
    else if(changedQuery&&!changedChat){

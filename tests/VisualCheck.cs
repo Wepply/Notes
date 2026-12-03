@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -76,7 +76,7 @@ class VisualCheck {
    var colors=w.BuildColorPicker("#5482FF");Render((Grid)colors.Content,420,420,"color-picker");
    var colorText=Descendants((Grid)colors.Content).OfType<TextBox>().Single();var use=Descendants((Grid)colors.Content).OfType<Button>().First(b=>Convert.ToString(b.Content)=="Usa colore");
    colorText.Text="#ZZZZZZ";Check(!use.IsEnabled,"Colore non valido blocca la conferma");colorText.Text="#69BAB4";use.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Check(colors.Accepted&&(string)colors.Result=="#69BAB4","Selettore colore restituisce il valore scelto");
-   var fixtureDir=Path.Combine(dir,"immagini");File.Copy(Path.Combine(fixtureDir,"fixture.png"),Path.Combine(fixtureDir,"seconda.png"));File.WriteAllText(Path.Combine(fixtureDir,"non-immagine.txt"),"fixture");Directory.CreateDirectory(Path.Combine(fixtureDir,"Cartella"));
+   var fixtureDir=Path.Combine(dir,"selezione");Directory.CreateDirectory(fixtureDir);File.Copy(s.ImagePath("fixture.png"),Path.Combine(fixtureDir,"fixture.png"));File.Copy(Path.Combine(fixtureDir,"fixture.png"),Path.Combine(fixtureDir,"seconda.png"));File.WriteAllText(Path.Combine(fixtureDir,"non-immagine.txt"),"fixture");Directory.CreateDirectory(Path.Combine(fixtureDir,"Cartella"));
    var files=w.BuildImagePicker(fixtureDir);Render((Grid)files.Content,650,510,"image-picker");
    var fileList=Descendants((Grid)files.Content).OfType<ListBox>().Single();Check(fileList.Items.Count==3,"Selettore immagini mostra cartelle e immagini, esclude altri file");
    foreach(var item in fileList.Items.Cast<object>().Where(x=>!(bool)x.GetType().GetProperty("Folder").GetValue(x,null)))fileList.SelectedItems.Add(item);

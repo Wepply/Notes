@@ -43,7 +43,7 @@ ignorata da Git. Non aprono Teams, Codex o Claude e non inviano messaggi reali.
   Menu, citazioni, immagini, selezione e condivisione rimangono disponibili.
 - Layout ispirato a Messaggi: bubble raggruppate con angoli raccordati,
   sidebar compatta, input a pillola e stato di focus discreto.
-- Ogni chat conserva punto di lettura e cursore nella bozza durante la sessione;
+- Ogni chat conserva il punto di lettura anche al riavvio e il cursore nella bozza durante la sessione;
   chiudere una ricerca riporta al punto precedente. Una freccia discreta consente
   di tornare all'ultimo messaggio quando si legge più in alto.
 - Spunte e modifiche aggiornano le bubble esistenti senza ricostruire l'elenco.
@@ -89,16 +89,19 @@ Il percorso dei sorgenti usato per lo sviluppo è `Documents/repos/nota`.
 | --- | --- |
 | `archivio.json` | Indice, ordine e fissaggio delle chat |
 | `impostazioni.json` | Aspetto, finestra, integrazioni e preferenze |
-| `chat/<id>.json` | Messaggi di una singola chat |
-| `bozze/<id>.json` | Testo, citazione e immagini della bozza |
-| `immagini/` | Allegati originali |
+| `chat/<id>.nota` | Messaggi compressi e cifrati di una singola chat |
+| `bozze/<id>.nota` | Bozza compressa e cifrata |
+| `immagini/*.nimg` | Allegati cifrati, senza ricompressione distruttiva |
+| `profilo.json` | Nome, immagine e ID del profilo locale |
+| `rete.json` | Persone conosciute, gruppi e coda di invio |
+| `identita.bin` | Certificato privato protetto da Windows DPAPI |
 
 I salvataggi scrivono solo i file cambiati, con journal di recupero per operazioni
 interrotte e copia `.bak` del contenuto confermato. La migrazione conserva il vecchio
-`note.json` come `note.migrato-v1.json` e una copia di sicurezza. L'archivio attivo
+`note.json` come copie di sicurezza cifrate `.nota-backup`. L'archivio attivo
 è ancora caricato in memoria: questa versione riduce soprattutto le riscritture
 su disco. Per un backup completo copia l'intera cartella dati a Nota chiusa.
-I file delle chat eliminate vengono conservati fuori dall'indice per recupero.
+La pulizia di conservazione rimuove anche file orfani e allegati non più usati, preservando immagini ancora presenti in citazioni e bozze.
 
 ## Integrazioni e dispositivi vicini
 
@@ -110,12 +113,45 @@ un falso errore né un reinvio. “Invio richiesto” non è una ricevuta di con
 Una bozza già presente non viene sovrascritta. La compatibilità dipende anche
 dall'interfaccia esposta dalla versione dell'app esterna.
 
-Il rilevamento dei dispositivi vicini è **spento inizialmente**. Se attivato cerca
-altre copie di Nota aperte, con la stessa funzione attiva, nella sottorete IPv4
-privata. Usa multicast UDP `239.255.78.79:47832`, TTL 1, con annunci ogni 60 secondi
-ed elenco che scade dopo 150 secondi. Scambia soltanto protocollo, ID e nome del
-PC: **non trasferisce né sincronizza note**. Non modifica il firewall. Reti che
-isolano i client o bloccano multicast possono impedirne il rilevamento.
+Le chat in rete sono **spente inizialmente**. Attivale in Impostazioni →
+Integrazioni su entrambi i PC; in Profilo scegli nome e immagine. Nota crea una
+conversazione per ogni persona rilevata. Il nome dato alla chat resta locale.
+Le sezioni Fissate, Chat e Gruppi si comprimono; puoi scegliere se mostrare le
+persone sempre oppure soltanto quando online. “Nuova chat” offre appunti personali
+o un gruppo di 3–16 partecipanti, con elenco fissato alla creazione.
+
+Il rilevamento usa multicast UDP `239.255.78.79:47832`, TTL 1, con annunci ogni
+60 secondi e scadenza dopo 150 secondi. Il trasporto è diretto su TCP `47833`,
+TLS 1.2 con certificati reciproci e impronte memorizzate al primo contatto.
+Le impronte sono consultabili in Profilo e nel menu della persona: il primo
+contatto usa fiducia al primo utilizzo, non una verifica fuori banda automatica.
+La chiave privata è protetta da DPAPI per questo utente Windows; non è un account
+cloud trasferibile copiando i file su un altro PC. La rete deve permettere
+multicast e TCP locale; Nota non modifica automaticamente il firewall.
+
+Ogni destinatario ha una coda su disco. La ricezione è idempotente e viene
+confermata dopo il salvataggio, con ritentativi quando la persona torna online.
+Testo, citazioni e immagini viaggiano nella stessa connessione cifrata; limite
+per messaggio: 100.000 caratteri e 16 MB di immagini. I gruppi inviano una copia
+direttamente a ciascun partecipante, senza server o relay. Gli appunti personali
+non vengono trasmessi. Modifiche ed eliminazioni di messaggi già condivisi
+restano locali in questa versione.
+
+I messaggi propri sono sempre a destra, i ricevuti a sinistra. Solo quelli propri
+mostrano lo stato accanto all'orario: orologio grigio (in coda), aereo grigio
+(salvato da tutti i destinatari), occhio nel colore accento (visto da tutti).
+Le ricevute partono soltanto per contenuti visibili nella finestra attiva.
+
+In Aspetto scegli se aprire le chat sull'ultimo messaggio o sull'ultima posizione
+letta, ora salvata anche su disco. L'elenco viene rivelato dopo il posizionamento,
+senza mostrare lo scorrimento iniziale. Dati e cartelle offre una disinstallazione
+completa con conferma esplicita: programma, archivio, allegati, profilo e chiavi.
+La rimozione standard di Windows conserva i dati; la scelta completa rimuove i
+file di Nota nel percorso configurato, senza seguire copie di backup esterne.
+
+`tests/Verifica-Rete.ps1` prova tre nodi TLS su loopback: coda offline e riavvio,
+immagini, deduplicazione, gruppi, alias locali, ricevute e rifiuto di chiavi diverse.
+`tests/Verifica-Disinstallazione.ps1` controlla il piano di rimozione senza eseguirlo.
 
 Verifica aggiuntiva del focus: `tests/Verifica-Focus.ps1` usa un desktop Win32
 isolato mai mostrato all'utente. `tests/Verifica-Discovery.ps1` legge i pacchetti
@@ -124,3 +160,39 @@ installati e prova il protocollo su loopback, senza messaggi sulla LAN.
 Le icone di Claude e Teams sono le risorse pubbliche dei rispettivi pacchetti
 Windows installati; il blossom OpenAI è quello ufficiale fornito dall'utente.
 Tutti i marchi appartengono ai rispettivi titolari.
+
+## Conservazione e protezione degli archivi
+
+Valori iniziali: messaggi nelle conversazioni tra persone **7 giorni dalla creazione**;
+appunti personali **14 giorni dal completamento**, soltanto se fatti. Per gli
+appunti già completati prima di questo aggiornamento il conto parte dalla
+migrazione, perché la vecchia versione non registrava la data di completamento.
+Dati e cartelle offre i preset 1, 3, 7, 14, 30, 60 e 90 giorni; non permette di
+cambiare le condizioni di eliminazione o disattivare la regola.
+
+Il menu del messaggio offre **Salva in chat / Non salvare in chat**, una protezione
+locale. I fissati sono sempre protetti; nelle conversazioni il fissaggio e la sua
+rimozione vengono inviati a tutti i partecipanti, anche con una coda offline.
+Un fissaggio arrivato in ritardo può ripristinare il messaggio scaduto, verificando
+il contenuto contro l'impronta registrata alla ricezione. Rimuovere una protezione
+non azzera il tempo: se la scadenza è passata, la pulizia successiva elimina il
+messaggio. La pulizia gira all'avvio e ogni minuto; non cancella una modifica aperta.
+
+I `.nota` usano GZip e Windows DPAPI (utente corrente), non una chiave nascosta
+nell'eseguibile. Anche gli allegati `.nimg` sono protetti da DPAPI. Le immagini
+vengono decifrate temporaneamente in `%TEMP%/Nota-Cache` per visualizzazione e
+condivisione; la cache viene pulita alla chiusura e dopo un avvio che segue un crash.
+La disinstallazione completa comprende le cache associate all'archivio.
+
+Copiare questi file su un altro account/PC non consente di leggerli semplicemente
+installando Nota. La lettura richiede le chiavi dell'utente Windows originale.
+Questa versione non offre ancora un'esportazione trasferibile con password o
+chiave di recupero. L'estensione personalizzata non è la protezione: qualsiasi
+software autorizzato ad accedere alla chiave dell'utente può decifrare i dati.
+Indice, impostazioni, nome/foto del profilo e metadati di consegna restano JSON;
+non contengono il testo dei messaggi. Le copie di backup esterne fatte in passato
+non vengono cercate né modificate dalla conservazione automatica.
+
+`tests/RetentionCheck.cs` verifica scadenze, eccezioni, riavvio, compressione,
+cifratura, manomissione e cache degli allegati. I test di rete comprendono anche
+il fissaggio condiviso e il suo recapito dopo una scadenza locale.

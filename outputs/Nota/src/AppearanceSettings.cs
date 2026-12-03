@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
@@ -14,7 +14,7 @@ namespace Nota {
   static void SettingsHeading(Panel body,string title,string hint){body.Children.Add(new TextBlock{Text=title,FontSize=22,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,0,0,5)});var subtitle=SettingsText(hint,12,true);subtitle.Margin=new Thickness(0,0,0,18);body.Children.Add(subtitle);}
 
   NotaDialog BuildAppearanceWindow(){
-   quickSend.Clear();var json=new System.Web.Script.Serialization.JavaScriptSerializer();string original=json.Serialize(store.Data.Appearance);string originalPreferences=json.Serialize(store.Data.Preferences);bool saved=false,openLocations=false;string page="appearance",section="colors";
+   quickSend.Clear();var json=new System.Web.Script.Serialization.JavaScriptSerializer();string original=json.Serialize(store.Data.Appearance);string originalPreferences=json.Serialize(store.Data.Preferences);string originalProfile=json.Serialize(store.Data.Profile);bool saved=false,openLocations=false;string page="appearance",section="colors";
    var w=CreateDialog("Impostazioni",700,650,true);w.MinWidth=600;w.MinHeight=500;
    var frame=new Grid{Margin=new Thickness(0,4,0,0)};frame.RowDefinitions.Add(new RowDefinition());frame.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});w.Body=frame;
    var split=new Grid();split.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(154)});split.ColumnDefinitions.Add(new ColumnDefinition());frame.Children.Add(split);
@@ -27,11 +27,12 @@ namespace Nota {
    var saveStyle=new Style(typeof(Button),(Style)root.Resources[typeof(Button)]);saveStyle.Setters.Add(new Setter(Button.IsEnabledProperty,false));saveStyle.Setters.Add(new Setter(Button.OpacityProperty,.35));var valid=new DataTrigger{Binding=new System.Windows.Data.Binding("Text"){Source=validation},Value=""};valid.Setters.Add(new Setter(Button.IsEnabledProperty,true));valid.Setters.Add(new Setter(Button.OpacityProperty,1.0));saveStyle.Triggers.Add(valid);save.Style=saveStyle;
    Action rebuild=null;Action<string> navigate=delegate(string target){if(validation.Text.Length>0)return;page=target;rebuild();scroll.ScrollToTop();};
    var navigation=new Dictionary<string,Button>();
-   foreach(var spec in new[]{new[]{"appearance","Aspetto","appearance"},new[]{"custom","Personalizza","edit"},new[]{"integrations","Integrazioni","integrations"},new[]{"data","Dati e cartelle","folder"}}){string target=spec[0];var line=new StackPanel{Orientation=Orientation.Horizontal};var icon=(FrameworkElement)MenuIcon(spec[2]);icon.Margin=new Thickness(0,0,9,0);line.Children.Add(icon);line.Children.Add(new TextBlock{Text=spec[1],VerticalAlignment=VerticalAlignment.Center});var button=new Button{Content=line,Tag=target=="custom"?"appearance-advanced":"settings:"+target,HorizontalContentAlignment=HorizontalAlignment.Left,Padding=new Thickness(10,10,8,10),FontSize=12,Margin=new Thickness(0,0,0,4)};button.Click+=delegate{navigate(target);};navigation.Add(target,button);nav.Children.Add(button);}
+   foreach(var spec in new[]{new[]{"profile","Profilo","person"},new[]{"appearance","Aspetto","appearance"},new[]{"custom","Personalizza","edit"},new[]{"integrations","Integrazioni","integrations"},new[]{"data","Dati e cartelle","folder"}}){string target=spec[0];var line=new StackPanel{Orientation=Orientation.Horizontal};var icon=(FrameworkElement)MenuIcon(spec[2]);icon.Margin=new Thickness(0,0,9,0);line.Children.Add(icon);line.Children.Add(new TextBlock{Text=spec[1],VerticalAlignment=VerticalAlignment.Center});var button=new Button{Content=line,Tag=target=="custom"?"appearance-advanced":"settings:"+target,HorizontalContentAlignment=HorizontalAlignment.Left,Padding=new Thickness(10,10,8,10),FontSize=12,Margin=new Thickness(0,0,0,4)};button.Click+=delegate{navigate(target);};navigation.Add(target,button);nav.Children.Add(button);}
    rebuild=delegate{
     body.Children.Clear();validation.Text="";validation.Tag=new HashSet<TextBox>();w.FontFamily=FontFamily;
     foreach(var item in navigation){item.Value.SetResourceReference(Button.BackgroundProperty,item.Key==page?"Selection":"SidebarBg");item.Value.SetResourceReference(Button.ForegroundProperty,item.Key==page?"Text":"Muted");}
-    if(page=="appearance"){
+    if(page=="profile"){BuildProfileSettings(body,rebuild,validation);
+    }else if(page=="appearance"){
      SettingsHeading(body,"Aspetto","Il tuo spazio, nel tono che preferisci.");
      body.Children.Add(SettingsSegments(new[]{"Sistema","Chiaro","Scuro"},new[]{"System","Light","Dark"},store.Data.Appearance.Mode,"mode:",mode=>{store.Data.Appearance.Mode=mode;ApplyAppearance();rebuild();}));
      var themes=new UniformGrid{Columns=2,Margin=new Thickness(-5,0,-5,15)};body.Children.Add(themes);
@@ -40,6 +41,7 @@ namespace Nota {
      }
      var details=new StackPanel();body.Children.Add(SettingsCard(details));
      var fonts=new Button{Content="Carattere  ·  "+store.Data.Appearance.Font+"   ›",HorizontalContentAlignment=HorizontalAlignment.Left,Padding=new Thickness(0,3,0,12),FontSize=12};fonts.SetResourceReference(Button.ForegroundProperty,"Text");fonts.Click+=delegate{var menu=CreateMenu();var installed=Fonts.SystemFontFamilies.Select(f=>f.Source).ToList();foreach(string name in new[]{"Segoe UI","Segoe UI Variable","Aptos","Inter","Calibri","Verdana","Consolas"}.Where(installed.Contains)){string font=name;var item=new MenuItem{Header=font};item.Click+=delegate{store.Data.Appearance.Font=font;ApplyAppearance();rebuild();};menu.Items.Add(item);}menu.PlacementTarget=fonts;menu.IsOpen=true;};details.Children.Add(fonts);
+     details.Children.Add(SettingsText("Quando apri una chat",12));details.Children.Add(SettingsSegments(new[]{"Ultima posizione letta","Ultimo messaggio"},new[]{"reading","latest"},store.Data.Preferences.OpenAtLatest?"latest":"reading","opening:",value=>{store.Data.Preferences.OpenAtLatest=value=="latest";}));
      details.Children.Add(SettingsToggle("Riduci animazioni",store.Data.Appearance.ReduceMotion,v=>{store.Data.Appearance.ReduceMotion=v;ApplyAppearance();}));
      var customize=new Button{Content=store.Data.Appearance.ThemeId=="custom"?"Modifica il tuo tema  ›":"Personalizza colori, logo e barra  ›",FontSize=12,Padding=new Thickness(0,3,0,3),HorizontalAlignment=HorizontalAlignment.Left};customize.SetResourceReference(Button.ForegroundProperty,"Accent");customize.Click+=delegate{navigate("custom");};body.Children.Add(customize);
     }else if(page=="custom"){
@@ -54,11 +56,11 @@ namespace Nota {
      }else if(section=="actions")BuildHoverSettings(body,rebuild);else BuildBarSettings(body);
     }else if(page=="integrations"){BuildIntegrationSettings(body,rebuild);
     }else{
-     SettingsHeading(body,"Dati e cartelle","Tutte le tue note restano su questo computer.");var card=new StackPanel();var label=SettingsText("Archivio delle note",13);label.FontWeight=FontWeights.SemiBold;card.Children.Add(label);var path=SettingsText(store.Root,12,true);path.Margin=new Thickness(0,8,0,16);card.Children.Add(path);card.Children.Add(SettingsText("Per un backup, copia questa cartella: contiene chat, immagini e personalizzazioni.",12,true));body.Children.Add(SettingsCard(card));
-     var folders=DialogButton("Salva e gestisci cartelle…");folders.Margin=new Thickness(0);folders.HorizontalAlignment=HorizontalAlignment.Left;folders.Click+=delegate{if(validation.Text.Length>0)return;if(Save()){saved=true;ApplyNearbyPreference();openLocations=true;w.Close();}};body.Children.Add(folders);
+     SettingsHeading(body,"Dati e cartelle","Archivio, backup e installazione.");var card=new StackPanel();var label=SettingsText("Archivio delle note",13);label.FontWeight=FontWeights.SemiBold;card.Children.Add(label);var path=SettingsText(store.Root,12,true);path.Margin=new Thickness(0,8,0,16);card.Children.Add(path);card.Children.Add(SettingsText("Il backup di questa cartella contiene chat, immagini e preferenze. I contenuti cifrati richiedono le chiavi del tuo utente Windows.",12,true));body.Children.Add(SettingsCard(card));BuildRetentionSettings(body);
+     var folders=DialogButton("Salva e gestisci cartelle…");folders.Margin=new Thickness(0);folders.HorizontalAlignment=HorizontalAlignment.Left;folders.Click+=delegate{if(validation.Text.Length>0)return;if(Save()){saved=true;ApplyNearbyPreference();openLocations=true;w.Close();}};body.Children.Add(folders);var uninstall=DialogButton("Disinstalla e cancella i dati…");uninstall.Margin=new Thickness(0,22,0,0);uninstall.HorizontalAlignment=HorizontalAlignment.Left;uninstall.Click+=delegate{RequestFullUninstall();};body.Children.Add(uninstall);
     }
    };
-   save.Click+=delegate{if(validation.Text.Length>0)return;if(Save()){saved=true;ApplyNearbyPreference();w.Close();}};w.Closed+=delegate{if(!saved){store.Data.Preferences=json.Deserialize<AppPreferences>(originalPreferences);ApplyPreferences();store.Data.Appearance=json.Deserialize<Appearance>(original);ApplyAppearance();Save();}if(openLocations)Dispatcher.BeginInvoke(new Action(ShowLocations),System.Windows.Threading.DispatcherPriority.Background);};rebuild();return w;
+   save.Click+=delegate{if(validation.Text.Length>0)return;if(Save()){saved=true;ApplyNearbyPreference();w.Close();}};w.Closed+=delegate{if(!saved){store.Data.Profile=json.Deserialize<UserProfile>(originalProfile);store.Data.Preferences=json.Deserialize<AppPreferences>(originalPreferences);ApplyPreferences();store.Data.Appearance=json.Deserialize<Appearance>(original);ApplyAppearance();Save();}if(openLocations)Dispatcher.BeginInvoke(new Action(ShowLocations),System.Windows.Threading.DispatcherPriority.Background);};rebuild();return w;
   }
   static Border SettingsSegments(string[] names,string[] values,string selected,string prefix,Action<string> change){var row=new UniformGrid{Columns=names.Length};for(int i=0;i<names.Length;i++){string value=values[i];var button=new Button{Content=names[i],Tag=prefix+value,FontSize=12,Padding=new Thickness(6,8,6,8)};button.SetResourceReference(Button.BackgroundProperty,selected==value?"AppBg":"Surface");button.SetResourceReference(Button.ForegroundProperty,selected==value?"Text":"Muted");button.Click+=delegate{change(value);};row.Children.Add(button);}var card=SettingsCard(row);card.Padding=new Thickness(3);return card;}
   void BuildSettingsColors(Panel body,Window owner,TextBlock validation){

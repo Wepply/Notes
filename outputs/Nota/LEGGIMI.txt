@@ -85,7 +85,8 @@ L'avviso non è una conferma di consegna da parte dell'app esterna.
 Il selettore di Nota segue il tema dell'app. Solo Altre app apre il pannello di sistema.
 
 ASPETTO E FINESTRA
-Il pulsante con il cerchio diviso nella barra superiore apre Impostazioni.
+L’ingranaggio nella barra superiore apre Impostazioni. Il logo è nell’angolo
+sinistro, seguito dal pulsante per aprire o chiudere la sidebar.
 Scegli Sistema, Chiaro o Scuro. I temi pronti con anteprima sono iMessage Blu,
 Verde, Grafite e Rosa. Scegli una scheda e premi Salva.
 Personalizza → Colori contiene 30 colori separati per chat, messaggi,
@@ -151,16 +152,74 @@ Avvio discreto nell'area di notifica: Nota.exe --background.
 
 ARCHIVIO SEPARATO
 archivio.json contiene l'indice delle chat; impostazioni.json contiene preferenze
-ed aspetto. Ogni chat ha un file in chat/ e una bozza separata in bozze/.
-immagini/ conserva gli allegati. Vengono riscritti solo i file cambiati.
+ed aspetto. Ogni chat ha un file .nota in chat/ e una bozza separata in bozze/.
+immagini/ conserva gli allegati cifrati .nimg. Vengono riscritti solo i file cambiati.
 Il vecchio note.json viene migrato automaticamente e conservato come copia.
 Per il backup copia tutta la cartella dati dopo aver chiuso Nota dall'area di notifica.
 
-DISPOSITIVI VICINI
-In Impostazioni → Integrazioni puoi attivare il rilevamento nella rete locale.
-È spento inizialmente. Gli altri PC devono avere Nota aperta con questa funzione
-attiva e trovarsi nella stessa sottorete privata. Cerca adesso aggiorna l'elenco.
-Salva le impostazioni per avviare o fermare il rilevamento.
-Vengono scambiati solo nome e identificativo del dispositivo: nessuna nota o immagine.
-Questa prima versione rileva i dispositivi; il trasferimento di note non è incluso.
-Firewall o isolamento della rete possono impedire che altri dispositivi compaiano.
+CHAT CON PERSONE E GRUPPI
+In Impostazioni → Profilo scegli il tuo nome e la tua immagine.
+Attiva le chat locali in Impostazioni → Integrazioni, anche sull'altro PC.
+Nota crea una chat per ogni persona rilevata nella stessa sottorete privata.
+L'icona colorata accanto al nome distingue persone e gruppi dagli appunti personali.
+Puoi mostrare le persone sempre, oppure solo quando sono online. La presenza
+può impiegare fino a circa due minuti e mezzo per aggiornarsi dopo una chiusura.
+
+Se qualcuno è offline, il messaggio resta in coda locale e parte quando torna.
+I messaggi viaggiano cifrati direttamente tra i PC; non serve un server.
+Al primo contatto Nota ricorda l'identità. Nel menu della persona puoi confrontarne
+l'impronta con quella mostrata nel suo Profilo. Le chiavi sono legate all'utente
+Windows: copiare l'archivio su un altro PC non trasferisce il profilo di rete.
+Firewall o isolamento della rete possono impedire il collegamento.
+
+Nuova chat → Nuovo gruppo permette di scegliere da 2 a 15 altre persone.
+I partecipanti rimangono quelli scelti alla creazione. Ogni messaggio viene
+consegnato separatamente a ciascuno, anche quando qualcuno è offline.
+La rinomina di chat e gruppi cambia il nome solo per te.
+Fissate, Chat e Gruppi si comprimono cliccando sul titolo della sezione.
+Tasto destro sulla chat: fissa, rinomina, informazioni ed elimina.
+
+Nelle conversazioni con persone, i tuoi messaggi sono sempre a destra; gli altri
+sempre a sinistra. Il doppio Invio cambia lato solo negli appunti personali.
+Accanto all'orario dei TUOI messaggi trovi:
+- orologio grigio: in attesa di invio;
+- aereo di carta grigio: salvato dal destinatario, non ancora letto;
+- occhio nel colore accento: visualizzato.
+Nei gruppi gli stati inviato e visualizzato richiedono tutti i destinatari.
+Le ricevute si inviano soltanto per messaggi visibili nella finestra attiva.
+I messaggi ricevuti non mostrano queste icone. Modifiche e cancellazioni di
+messaggi già condivisi restano locali in questa versione.
+
+APERTURA DELLE CHAT
+Impostazioni → Aspetto → Quando apri una chat:
+Ultima posizione letta oppure Ultimo messaggio. La posizione letta resta salvata
+anche chiudendo Nota. La chat compare direttamente nel punto scelto.
+
+DISINSTALLAZIONE COMPLETA
+Impostazioni → Dati e cartelle → Disinstalla e cancella i dati.
+Dopo la conferma elimina programma, note, allegati, profilo, chiavi e coda locale.
+Le copie di backup in altre cartelle non vengono cercate né eliminate.
+La disinstallazione normale dalle app di Windows conserva invece l'archivio.
+
+CONSERVAZIONE
+Le chat tra persone eliminano i messaggi dopo 7 giorni dalla creazione.
+Gli appunti personali vengono eliminati dopo 14 giorni dal completamento,
+solo se fatti: gli appunti da fare non scadono. Per vecchi appunti già fatti,
+il conto parte da questo aggiornamento, che introduce la data di completamento.
+In Dati e cartelle scegli 1, 3, 7, 14, 30, 60 o 90 giorni per le due categorie.
+La logica rimane la stessa e non si può disattivare.
+
+Menu del messaggio → Salva in chat protegge quel messaggio sul tuo PC.
+Non salvare in chat rimuove la protezione. Anche i fissati non scadono.
+Nelle conversazioni con persone, fissare e non fissare si applicano a tutti;
+se qualcuno è offline l'operazione gli viene inviata alla riconnessione.
+Se togli la protezione a un messaggio già scaduto, verrà eliminato alla pulizia
+successiva (all'avvio o entro circa un minuto).
+
+FILE CIFRATI
+I messaggi e le bozze .nota sono compressi e cifrati. Anche le immagini .nimg
+sono cifrate. Serve la chiave protetta del tuo utente Windows: copiare i file
+su un altro PC e installare Nota non basta per leggerli. Conserva quindi anche
+l'accesso all'utente Windows originale. Un export trasferibile con password
+non è ancora presente. L'estensione da sola non è una misura di sicurezza.
+Le copie di backup esterne precedenti non vengono cancellate automaticamente.

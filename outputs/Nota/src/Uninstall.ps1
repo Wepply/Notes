@@ -1,15 +1,52 @@
-param([int]$WaitFor)
+﻿param([int]$WaitFor,[switch]$PurgeData,[switch]$PlanOnly,[string]$AppFolder=$PSScriptRoot)
 $ErrorActionPreference='Stop'
-if($WaitFor){try{Get-Process -Id $WaitFor -ErrorAction Stop | Wait-Process -Timeout 15}catch{}}
-$folder=[IO.Path]::GetFullPath($PSScriptRoot)
+$folder=[IO.Path]::GetFullPath($AppFolder).TrimEnd('\')
+function Assert-DirectPath([string]$Path) {
+    $current=[IO.DirectoryInfo]::new([IO.Path]::GetFullPath($Path))
+    while($current){if($current.Exists -and ($current.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Collegamento o junction: rimozione interrotta.'};$current=$current.Parent}
+}
+Assert-DirectPath $folder
 $registration='HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Nota'
-$registered=(Get-ItemProperty -LiteralPath $registration).InstallLocation
-if([IO.Path]::GetFullPath($registered).TrimEnd('\') -ne $folder.TrimEnd('\')){throw 'La registrazione non corrisponde alla cartella di Nota.'}
-$executable=Join-Path $folder 'Nota.exe'
-$running=@(Get-Process Nota -ErrorAction SilentlyContinue | Where-Object Path -eq $executable)
-if($running.Count){throw 'Nota è ancora aperta: chiudila dall’area di notifica e riprova.'}
+if(-not $PlanOnly){
+    $registered=(Get-ItemProperty -LiteralPath $registration).InstallLocation
+    if([IO.Path]::GetFullPath($registered).TrimEnd('\') -ne $folder){throw 'Registrazione differente dalla cartella di Nota.'}
+    if($WaitFor){try{Get-Process -Id $WaitFor -ErrorAction Stop | Wait-Process -Timeout 15}catch{}}
+    if(@(Get-Process Nota -ErrorAction SilentlyContinue | Where-Object Path -eq (Join-Path $folder 'Nota.exe')).Count){throw 'Nota è ancora aperta.'}
+}
+$plan=[Collections.Generic.List[string]]::new()
+foreach($name in @('Nota.exe','Nota.exe.config','Nota.exe.previous','Nota.settings.json','Nota.settings.json.tmp','Uninstall.ps1','errore-avvio.txt')){
+    $target=[IO.Path]::GetFullPath((Join-Path $folder $name));if([IO.Path]::GetDirectoryName($target) -ne $folder){throw 'Percorso non valido'};if(Test-Path -LiteralPath $target){$plan.Add($target)}
+}
+$data=$null
+if($PurgeData){
+    $settings=Get-Content -LiteralPath (Join-Path $folder 'Nota.settings.json') -Raw | ConvertFrom-Json
+    $data=$settings.DataDirectory
+    if(-not [IO.Path]::IsPathRooted($data)){$data=Join-Path $folder $data}
+    $data=[IO.Path]::GetFullPath($data).TrimEnd('\');Assert-DirectPath $data
+    if($data -eq [IO.Path]::GetPathRoot($data).TrimEnd('\') -or -not ((Test-Path -LiteralPath (Join-Path $data 'archivio.json')) -or (Test-Path -LiteralPath (Join-Path $data 'note.json')))){throw 'Archivio Nota non riconosciuto: nessun dato cancellato.'}
+    foreach($item in Get-ChildItem -LiteralPath $data -Force){
+        if($item.Name -match '^(archivio|impostazioni|profilo|rete|note)\.json(\.bak|\.tmp|\.corrotto-[0-9]+)?$|^note\.(legacy-[0-9]+|migrato-v1)\.json$|^identita\.bin$|^note.*\.nota-backup$' -or ($item.PSIsContainer -and $item.Name -in @('chat','bozze','immagini','.pending'))){
+            $resolved=[IO.Path]::GetFullPath($item.FullName)
+            if(-not $resolved.StartsWith($data+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Destinazione fuori archivio'}
+            if($item.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Collegamento presente: rimozione interrotta.'}
+            if($item.PSIsContainer){foreach($child in Get-ChildItem -LiteralPath $resolved -Force -Recurse){if($child.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Collegamento presente: rimozione interrotta.'}}}
+            $plan.Add($resolved)
+        }
+    }
+    $cacheBase=Join-Path ([IO.Path]::GetTempPath()) 'Nota-Cache'
+    if(Test-Path -LiteralPath $cacheBase){
+        Assert-DirectPath $cacheBase
+        $sha=[Security.Cryptography.SHA256]::Create()
+        $hash=[BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($data.ToUpperInvariant()))).Replace('-','').Substring(0,16)
+        $sha.Dispose()
+        foreach($cache in Get-ChildItem -LiteralPath $cacheBase -Directory){if($cache.Name -match ('^'+$hash+'-[0-9]+$')){Assert-DirectPath $cache.FullName;foreach($child in Get-ChildItem -LiteralPath $cache.FullName -Recurse -Force){if($child.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Cache con collegamenti: rimozione interrotta'}};$plan.Add($cache.FullName)}}
+    }
+}
+if($PlanOnly){$plan.ToArray() | ConvertTo-Json;exit 0}
+$exe=Join-Path $folder 'Nota.exe'
 $shortcut=Join-Path ([Environment]::GetFolderPath('Programs')) 'Nota.lnk'
-if(Test-Path -LiteralPath $shortcut){$shell=New-Object -ComObject WScript.Shell;$link=$shell.CreateShortcut($shortcut);if($link.TargetPath -eq $executable){Remove-Item -LiteralPath $shortcut};[Runtime.InteropServices.Marshal]::FinalReleaseComObject($link)|Out-Null;[Runtime.InteropServices.Marshal]::FinalReleaseComObject($shell)|Out-Null}
-foreach($name in @('Nota.exe','Nota.exe.config','Nota.exe.previous','Nota.settings.json','Uninstall.ps1')){ $target=[IO.Path]::GetFullPath((Join-Path $folder $name));if([IO.Path]::GetDirectoryName($target) -ne $folder){throw 'Destinazione non valida'};if(Test-Path -LiteralPath $target){Remove-Item -LiteralPath $target}}
+if(Test-Path -LiteralPath $shortcut){$shell=New-Object -ComObject WScript.Shell;$link=$shell.CreateShortcut($shortcut);if($link.TargetPath -eq $exe){Remove-Item -LiteralPath $shortcut};[Runtime.InteropServices.Marshal]::FinalReleaseComObject($link)|Out-Null;[Runtime.InteropServices.Marshal]::FinalReleaseComObject($shell)|Out-Null}
+foreach($target in $plan){if(Test-Path -LiteralPath $target){Remove-Item -LiteralPath $target -Recurse -Force}}
 Remove-Item -LiteralPath $registration
-if(@(Get-ChildItem -LiteralPath $folder -Force).Count -eq 0){Remove-Item -LiteralPath $folder}
+foreach($directory in @($data,$folder)){if($directory -and (Test-Path -LiteralPath $directory) -and @(Get-ChildItem -LiteralPath $directory -Force).Count -eq 0){Remove-Item -LiteralPath $directory}}
+if($PurgeData){$parent=Split-Path -Parent $data;if($parent -eq (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Nota') -and @(Get-ChildItem -LiteralPath $parent -Force).Count -eq 0){Remove-Item -LiteralPath $parent}}

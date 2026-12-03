@@ -74,7 +74,7 @@ class MessageCheck {
   Call("StartSelection",b);Call("ActOnEntry","select",b);Check(!((Button)root.FindName("SelectedCodex")).IsEnabled,"Codex multiplo disabilitato senza messaggi selezionati");Call("EndSelection");
   var menu=(ContextMenu)Call("BuildEntryMenu",a);Check(menu.Items.Cast<MenuItem>().All(m=>m.Icon is System.Windows.Shapes.Path),"Tutte le operazioni del menu messaggio hanno un'icona vettoriale");
   menu.Visibility=Visibility.Visible;menu.Measure(new Size(280,250));menu.Arrange(new Rect(new Point(),menu.DesiredSize));menu.UpdateLayout();
-  var iconHosts=Children(menu).OfType<ContentPresenter>().Where(p=>p.Name=="MenuIcon").ToList();Check(iconHosts.Count==5&&iconHosts.All(p=>p.Visibility==Visibility.Visible&&p.ActualWidth==16),"Le icone sono renderizzate accanto a tutte le cinque operazioni");
+  var iconHosts=Children(menu).OfType<ContentPresenter>().Where(p=>p.Name=="MenuIcon").ToList();Check(iconHosts.Count==6&&iconHosts.All(p=>p.Visibility==Visibility.Visible&&p.ActualWidth==16),"Le icone sono renderizzate accanto a tutte le sei operazioni");
   var menuImage=new RenderTargetBitmap((int)Math.Ceiling(menu.ActualWidth),(int)Math.Ceiling(menu.ActualHeight),96,96,PixelFormats.Pbgra32);menuImage.Render(menu);var menuPng=new PngBitmapEncoder();menuPng.Frames.Add(BitmapFrame.Create(menuImage));using(var file=File.Create(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"qa-message-menu.png")))menuPng.Save(file);
   Check(!menu.IsOpen,"Menu verificato fuori schermo senza aprire popup");
   Call("StartSelection",b);Call("ActOnEntry","select",c);Call("DeleteEntries",new List<Entry>{b,c});

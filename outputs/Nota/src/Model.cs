@@ -15,11 +15,12 @@ namespace Nota {
         public Quote(){Images=new List<string>();Text="";}
         public static Quote From(Entry entry){return new Quote {EntryId=entry.Id,Text=entry.Text,Images=new List<string>(entry.Images),Created=entry.Created,Done=entry.Done};}
     }
-    public class Entry : System.ComponentModel.INotifyPropertyChanged {
+    public partial class Entry : System.ComponentModel.INotifyPropertyChanged {
         public string Id { get; set; }
         string text;bool done,isLeft,pinned,showDay,showTime,startsGroup;Quote quote;List<string> images;
         public string Text { get{return text;} set{if(text==value)return;text=value;Changed("Text");Changed("Preview");} }
-        public bool Done { get{return done;} set{if(done==value)return;done=value;Changed("Done");} }
+        public DateTime? CompletedAt{get;set;}public bool SavedInChat{get;set;}
+        public bool Done { get{return done;} set{if(done==value)return;done=value;if(!value)CompletedAt=null;else if(!CompletedAt.HasValue)CompletedAt=DateTime.UtcNow;Changed("Done");} }
         public bool IsLeft { get{return isLeft;} set{if(isLeft==value)return;isLeft=value;Changed("IsLeft");} }
         public bool Pinned {get{return pinned;}set{if(pinned==value)return;pinned=value;Changed("Pinned");}}
         public Quote Quote {get{return quote;}set{if(quote==value)return;quote=value;Changed("Quote");}}
@@ -46,7 +47,7 @@ namespace Nota {
         }
         public Entry() { Id = Guid.NewGuid().ToString("N"); Text = ""; Images = new List<string>(); Created = DateTime.UtcNow; }
     }
-    public class Chat : System.ComponentModel.INotifyPropertyChanged {
+    public partial class Chat : System.ComponentModel.INotifyPropertyChanged {
         string name;
         public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
         void Changed(string property){var handler=PropertyChanged;if(handler!=null)handler(this,new System.ComponentModel.PropertyChangedEventArgs(property));}
@@ -54,7 +55,7 @@ namespace Nota {
         public bool Pinned {get;set;}
         public List<string> TagIds {get;set;}
         [ScriptIgnore] public List<ChatTag> Tags {get;set;}
-        [ScriptIgnore] public string Section {get{return Pinned?"Fissate":"Chat";}}
+        [ScriptIgnore] public string Section {get{return Pinned?"Fissate":Kind=="group"?"Gruppi":"Chat";}}
         public string Id { get; set; }
         public string Name { get{return name;} set{if(name==value)return;name=value;Changed("Name");Changed("Initial");} }
         public List<Entry> Entries { get; set; }
@@ -71,13 +72,14 @@ namespace Nota {
     public class Document {
         public Appearance Appearance { get; set; }
         public AppPreferences Preferences {get;set;}
+        public UserProfile Profile {get;set;}public NetworkState Network {get;set;}
         public bool SidebarCollapsed { get; set; }
         public double SidebarWidth {get;set;}
         public int Version { get; set; }
         public List<Chat> Chats { get; set; }
         public List<ChatTag> Tags {get;set;}
         public string Selected { get; set; }
-        public Document() { Preferences=new AppPreferences(); Version = 1; Chats = new List<Chat>(); Appearance = new Appearance(); SidebarWidth=224;Tags=new List<ChatTag>(); }
+        public Document() { Profile=new UserProfile();Network=new NetworkState(); Preferences=new AppPreferences(); Version = 1; Chats = new List<Chat>(); Appearance = new Appearance(); SidebarWidth=224;Tags=new List<ChatTag>(); }
     }
     public class Store {
         public readonly string Root;
@@ -91,51 +93,61 @@ namespace Nota {
             if(archive.Exists){
                 var index=archive.Read<StoredIndex>("archivio.json",i=>i.Version==2&&i.Chats!=null&&i.Chats.Count>0&&i.Chats.All(c=>c!=null&&!string.IsNullOrWhiteSpace(c.Name))&&i.Chats.Select(c=>c.Id).Distinct().Count()==i.Chats.Count);if(index.Version!=2||index.Chats==null||index.Chats.Count==0)throw new IOException("Indice archivio non valido.");
                 var settings=archive.Read<StoredSettings>("impostazioni.json");Data=new Document{Selected=index.Selected,Tags=index.Tags,Appearance=settings.Appearance,Preferences=settings.Preferences,SidebarWidth=settings.SidebarWidth,SidebarCollapsed=settings.SidebarCollapsed};
-                foreach(var item in index.Chats){FileArchive.ValidateId(item.Id);var content=archive.Read<StoredChat>("chat/"+item.Id+".json",c=>c.Id==item.Id&&c.Entries!=null&&c.Entries.All(e=>e!=null&&e.Images!=null));if(content.Id!=item.Id)throw new IOException("Identificativo contenuto non valido.");var draft=archive.Read<StoredDraft>("bozze/"+item.Id+".json");Data.Chats.Add(new Chat{Id=item.Id,Name=item.Name,Pinned=item.Pinned,TagIds=item.TagIds,Entries=content.Entries,Draft=draft.Text,DraftImages=draft.Images,DraftQuote=draft.Quote});}
-                Data=Validate(Data);Warning=archive.Warning;
+                foreach(var item in index.Chats){FileArchive.ValidateId(item.Id);var content=archive.Read<StoredChat>(archive.Has("chat/"+item.Id+".nota")?"chat/"+item.Id+".nota":"chat/"+item.Id+".json",c=>c.Id==item.Id&&c.Entries!=null&&c.Entries.All(e=>e!=null&&e.Images!=null));if(content.Id!=item.Id)throw new IOException("Identificativo contenuto non valido.");var draft=archive.Read<StoredDraft>(archive.Has("bozze/"+item.Id+".nota")?"bozze/"+item.Id+".nota":"bozze/"+item.Id+".json");Data.Chats.Add(new Chat{Id=item.Id,Name=item.Name,Pinned=item.Pinned,TagIds=item.TagIds,Kind=item.Kind,NetworkName=item.NetworkName,Members=item.Members,Owner=item.Owner,LocalAlias=item.LocalAlias,Reading=draft.Reading,Entries=content.Entries,Draft=draft.Text,DraftImages=draft.Images,DraftQuote=draft.Quote});}
+                Data.Profile=archive.Has("profilo.json")?archive.Read<UserProfile>("profilo.json"):new UserProfile();Data.Network=archive.Has("rete.json")?archive.Read<NetworkState>("rete.json"):new NetworkState();Data=Validate(Data);Warning=archive.Warning;if(!archive.Has("profilo.json")||!archive.Has("rete.json")||Data.Chats.Any(c=>!archive.Has("chat/"+c.Id+".nota")))Save();
             }else{
                 string legacy=Path.Combine(Root,"note.json");
                 if(File.Exists(legacy)){try{Data=Read(legacy);}catch{if(!File.Exists(legacy+".bak"))throw;Data=Read(legacy+".bak");Warning="Recuperato il vecchio archivio dalla copia di sicurezza.";}File.Copy(legacy,Path.Combine(Root,"note.legacy-"+DateTime.UtcNow.Ticks+".json"));}
                 else {Data=new Document();Data.Chats.Add(new Chat());Data.Selected=Data.Chats[0].Id;}
                 Save();if(File.Exists(legacy))File.Move(legacy,Path.Combine(Root,"note.migrato-v1.json"));
             }
+            SecureLegacy();PruneOldCaches();
         }
         Document Read(string path) {
             return Validate(json.Deserialize<Document>(File.ReadAllText(path)));
         }
         Document Validate(Document d) {
             if (d == null || d.Version != 1 || d.Chats == null || d.Chats.Count == 0) throw new IOException("Formato archivio non valido.");
+            d.Profile=d.Profile??new UserProfile();d.Network=d.Network??new NetworkState();d.Network.Peers=d.Network.Peers??new List<PeerIdentity>();d.Network.Outbox=d.Network.Outbox??new List<OutgoingEvent>();d.Network.Received=d.Network.Received??new List<string>();d.Network.Groups=d.Network.Groups??new List<ChatIndex>();d.Network.Records=d.Network.Records??new System.Collections.Generic.Dictionary<string,MessageRecord>();
             d.Preferences=d.Preferences??new AppPreferences();d.Preferences.Normalize();
             d.Appearance = d.Appearance ?? new Appearance(); d.Appearance.Normalize();
             d.Tags=d.Tags??new List<ChatTag>();foreach(var tag in d.Tags){if(tag==null||string.IsNullOrWhiteSpace(tag.Id)||string.IsNullOrWhiteSpace(tag.Name)||!Palette.Valid(tag.Color))throw new IOException("Tag non valido.");}
             if(double.IsNaN(d.SidebarWidth)||double.IsInfinity(d.SidebarWidth)||d.SidebarWidth<172)d.SidebarWidth=172;d.SidebarWidth=Math.Min(320,d.SidebarWidth);
             foreach (var c in d.Chats) {
                 if (c == null || c.Entries == null || string.IsNullOrWhiteSpace(c.Id) || string.IsNullOrWhiteSpace(c.Name)) throw new IOException("Chat non valida.");
-                FileArchive.ValidateId(c.Id);
+                FileArchive.ValidateId(c.Id);c.Members=c.Members??new List<string>();
                 c.Draft = c.Draft ?? ""; c.DraftImages = c.DraftImages ?? new List<string>();
                 c.TagIds=c.TagIds??new List<string>();
                 foreach (var n in c.Entries) {
                     if (n == null || n.Images == null) throw new IOException("Nota non valida.");
-                    n.Text = n.Text ?? "";
-                    foreach (var image in n.Images) ImagePath(image);
-                    if(n.Quote!=null){n.Quote.Images=n.Quote.Images??new List<string>();foreach(var image in n.Quote.Images)ImagePath(image);}
+                    n.Text = n.Text ?? "";if(n.Done&&!n.CompletedAt.HasValue)n.CompletedAt=DateTime.UtcNow;
+                    foreach (var image in n.Images) ValidateImageName(image);
+                    if(n.Quote!=null){n.Quote.Images=n.Quote.Images??new List<string>();foreach(var image in n.Quote.Images)ValidateImageName(image);}
                 }
-                foreach (var image in c.DraftImages) ImagePath(image);
-                if(c.DraftQuote!=null){c.DraftQuote.Images=c.DraftQuote.Images??new List<string>();foreach(var image in c.DraftQuote.Images)ImagePath(image);}
+                foreach (var image in c.DraftImages) ValidateImageName(image);
+                if(c.DraftQuote!=null){c.DraftQuote.Images=c.DraftQuote.Images??new List<string>();foreach(var image in c.DraftQuote.Images)ValidateImageName(image);}
             }
             return d;
         }
         public void Save() {
             Data=Validate(Data);if(Data.Chats.Select(c=>c.Id).Distinct().Count()!=Data.Chats.Count)throw new IOException("Chat duplicate nell'archivio.");
-            var files=new Dictionary<string,object>();
+            var files=new Dictionary<string,object>();files["profilo.json"]=Data.Profile;files["rete.json"]=Data.Network;
             files["impostazioni.json"]=new StoredSettings{Appearance=Data.Appearance,Preferences=Data.Preferences,SidebarCollapsed=Data.SidebarCollapsed,SidebarWidth=Data.SidebarWidth};
-            files["archivio.json"]=new StoredIndex{Version=2,Selected=Data.Selected,Tags=Data.Tags,Chats=Data.Chats.Select(c=>new ChatIndex{Id=c.Id,Name=c.Name,Pinned=c.Pinned,TagIds=c.TagIds}).ToList()};
-            foreach(var c in Data.Chats){files["chat/"+c.Id+".json"]=new StoredChat{Id=c.Id,Entries=c.Entries};files["bozze/"+c.Id+".json"]=new StoredDraft{Text=c.Draft,Images=c.DraftImages,Quote=c.DraftQuote};}
-            archive.Save(files);
+            files["archivio.json"]=new StoredIndex{Version=2,Selected=Data.Selected,Tags=Data.Tags,Chats=Data.Chats.Select(c=>new ChatIndex{Id=c.Id,Name=c.Name,Pinned=c.Pinned,TagIds=c.TagIds,Kind=c.Kind,NetworkName=c.NetworkName,Members=c.Members,Owner=c.Owner,LocalAlias=c.LocalAlias}).ToList()};
+            foreach(var c in Data.Chats){files["chat/"+c.Id+".nota"]=new StoredChat{Id=c.Id,Entries=c.Entries};files["bozze/"+c.Id+".nota"]=new StoredDraft{Text=c.Draft,Images=c.DraftImages,Quote=c.DraftQuote,Reading=c.Reading};}
+            archive.Save(files);ProtectImages();foreach(var c in Data.Chats)foreach(string folder in new[]{"chat","bozze"})foreach(string suffix in new[]{".json",".json.bak"}){string old=Path.Combine(Root,folder,c.Id+suffix);if(File.Exists(old))File.Delete(old);}
         }
-        public string ImagePath(string name) {
-            if (string.IsNullOrWhiteSpace(name) || name != Path.GetFileName(name) || name.Contains(":") || name.Contains("..")) throw new IOException("Nome immagine non valido.");
-            return Path.Combine(Root, "immagini", name);
+        static void ValidateImageName(string name){if(string.IsNullOrWhiteSpace(name)||name!=Path.GetFileName(name)||name.Contains(":")||name.Contains(".."))throw new IOException("Nome immagine non valido.");}
+        public string CacheFolder{get{return Path.Combine(Path.GetTempPath(),"Nota-Cache",FileArchive.Hash(System.Text.Encoding.UTF8.GetBytes(Root.TrimEnd(Path.DirectorySeparatorChar).ToUpperInvariant())).Substring(0,16)+"-"+System.Diagnostics.Process.GetCurrentProcess().Id);}}
+        public string ImagePath(string name){ValidateImageName(name);string raw=Path.Combine(Root,"immagini",name),protectedFile=raw+".nimg";if(!File.Exists(protectedFile))return raw;string cached=Path.Combine(CacheFolder,name);if(!File.Exists(cached)){Directory.CreateDirectory(CacheFolder);File.WriteAllBytes(cached,ArchiveCodec.Unpack(File.ReadAllBytes(protectedFile)));}return cached;}
+        public void ProtectImages(){foreach(string file in Directory.GetFiles(Path.Combine(Root,"immagini"))){if(!new[]{".png",".jpg",".jpeg",".gif",".bmp",".webp",".tif",".tiff"}.Contains(Path.GetExtension(file).ToLowerInvariant()))continue;string target=file+".nimg";byte[] bytes=File.ReadAllBytes(file);if(!File.Exists(target)||!ArchiveCodec.Unpack(File.ReadAllBytes(target)).SequenceEqual(bytes)){string temp=target+".tmp";ArchiveCodec.Write(temp,ArchiveCodec.Pack(bytes,false));if(!ArchiveCodec.Unpack(File.ReadAllBytes(temp)).SequenceEqual(bytes))throw new IOException("Verifica immagine cifrata fallita");if(File.Exists(target))File.Replace(temp,target,null);else File.Move(temp,target);string cached=Path.Combine(CacheFolder,Path.GetFileName(file));if(File.Exists(cached))File.Delete(cached);}File.Delete(file);}}
+        void SecureLegacy(){foreach(string pattern in new[]{"note*.json*"})foreach(string file in Directory.GetFiles(Root,pattern).Where(f=>System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(f),@"^note\.json(\.bak|\.corrotto-[0-9a-f-]+)?$|^note\.(legacy-[0-9]+|migrato-v1)\.json$"))){string target=file+".nota-backup";if(!File.Exists(target))ArchiveCodec.Write(target,ArchiveCodec.Pack(File.ReadAllBytes(file)));if(ArchiveCodec.Unpack(File.ReadAllBytes(target)).SequenceEqual(File.ReadAllBytes(file)))File.Delete(file);}foreach(string folder in new[]{"chat","bozze"})if(Directory.Exists(Path.Combine(Root,folder)))foreach(string file in Directory.GetFiles(Path.Combine(Root,folder),"*.json*").Where(f=>!f.EndsWith(".nota-backup"))){string target=file+".nota-backup";if(!File.Exists(target))ArchiveCodec.Write(target,ArchiveCodec.Pack(File.ReadAllBytes(file)));if(ArchiveCodec.Unpack(File.ReadAllBytes(target)).SequenceEqual(File.ReadAllBytes(file)))File.Delete(file);}}
+        void PruneOldCaches(){string parent=Path.GetDirectoryName(CacheFolder);if(!Directory.Exists(parent)||(File.GetAttributes(parent)&FileAttributes.ReparsePoint)!=0)return;string prefix=Path.GetFileName(CacheFolder).Split('-')[0]+"-";foreach(string folder in Directory.GetDirectories(parent,prefix+"*")){if(folder==CacheFolder||(File.GetAttributes(folder)&FileAttributes.ReparsePoint)!=0)continue;int pid;if(!int.TryParse(Path.GetFileName(folder).Substring(prefix.Length),out pid))continue;bool alive=true;try{using(var process=System.Diagnostics.Process.GetProcessById(pid))alive=!process.HasExited;}catch(ArgumentException){alive=false;}if(alive)continue;foreach(string file in Directory.GetFiles(folder))File.Delete(file);if(!Directory.EnumerateFileSystemEntries(folder).Any())Directory.Delete(folder,false);}}
+        public void ClearCache(){if(Directory.Exists(CacheFolder)){foreach(string file in Directory.GetFiles(CacheFolder))File.Delete(file);if(!Directory.EnumerateFileSystemEntries(CacheFolder).Any())Directory.Delete(CacheFolder,false);}}
+        public void PruneUnusedFiles(){var used=new HashSet<string>();foreach(var c in Data.Chats){foreach(string image in c.DraftImages)used.Add(image);if(c.DraftQuote!=null)foreach(string image in c.DraftQuote.Images)used.Add(image);foreach(var n in c.Entries){foreach(string image in n.Images)used.Add(image);if(n.Quote!=null)foreach(string image in n.Quote.Images)used.Add(image);}}
+         foreach(string file in Directory.GetFiles(Path.Combine(Root,"immagini"))){string name=Path.GetFileName(file);if(name.EndsWith(".nimg"))name=name.Substring(0,name.Length-5);if(!used.Contains(name)&&file.EndsWith(".nimg"))File.Delete(file);}ClearCache();
+         foreach(string folder in new[]{"chat","bozze"})if(Directory.Exists(Path.Combine(Root,folder)))foreach(string file in Directory.GetFiles(Path.Combine(Root,folder))){string name=Path.GetFileName(file);if(!System.Text.RegularExpressions.Regex.IsMatch(name,@"^[a-fA-F0-9]{32}\.(json|nota)(\.bak|\.corrotto-[0-9a-f-]+)?(\.nota-backup)?$"))continue;if(name.EndsWith(".nota-backup")||name.Contains(".corrotto-")||!Data.Chats.Any(c=>name.StartsWith(c.Id,StringComparison.OrdinalIgnoreCase)))File.Delete(file);}
+         foreach(string file in Directory.GetFiles(Root)){string name=Path.GetFileName(file);if(System.Text.RegularExpressions.Regex.IsMatch(name,@"^note\.(legacy-[0-9]+|migrato-v1)\.json(\.nota-backup)?$|^note\.json(\.bak|\.corrotto-[0-9a-f-]+)?\.nota-backup$|^note\.json\.bak$"))File.Delete(file);}
         }
         public string Snapshot() { return json.Serialize(Data); }
         public void Restore(string snapshot) { Data = json.Deserialize<Document>(snapshot); Save(); }
@@ -146,7 +158,7 @@ namespace Nota {
         public Entry AddEntry(Chat c, string text, IEnumerable<string> images) {
             var attachments = images.ToList();
             if (string.IsNullOrWhiteSpace(text) && attachments.Count == 0) throw new ArgumentException("Scrivi una nota o aggiungi un'immagine.");
-            var n = new Entry { Text = (text ?? "").Trim(), Images = attachments,Quote=c.DraftQuote }; c.Entries.Add(n); c.Draft = ""; c.DraftImages.Clear();c.DraftQuote=null; Save(); return n;
+            var n = new Entry { Text = (text ?? "").Trim(), Images = attachments,Quote=c.DraftQuote }; if(c.IsNetwork){n.SenderId=Data.Profile.Id;n.SenderName=Data.Profile.Name;n.Recipients=c.Members.Where(id=>id!=Data.Profile.Id).ToList();n.DeliveredTo=new List<string>();n.SeenBy=new List<string>();foreach(string recipient in n.Recipients)Data.Network.Outbox.Add(new OutgoingEvent{Kind="message",ChatId=c.Id,EntryId=n.Id,PeerId=recipient});}c.Entries.Add(n); c.Draft = ""; c.DraftImages.Clear();c.DraftQuote=null; Save(); return n;
         }
     }
     public class Palette {
@@ -230,7 +242,7 @@ namespace Nota {
                 var n=entries[i]; var day=n.Created.ToLocalTime().Date;
                 n.ShowDay=i==0 || day!=entries[i-1].Created.ToLocalTime().Date;
                 n.StartsGroup=i==0 || n.ShowDay || entries[i-1].ShowTime;
-                n.ShowTime=i==entries.Count-1 || n.IsLeft!=entries[i+1].IsLeft || day!=entries[i+1].Created.ToLocalTime().Date || entries[i+1].Created-n.Created>TimeSpan.FromMinutes(5) || entries[i+1].Created<n.Created;
+                n.ShowTime=i==entries.Count-1 || n.SenderId!=entries[i+1].SenderId || n.IsLeft!=entries[i+1].IsLeft || day!=entries[i+1].Created.ToLocalTime().Date || entries[i+1].Created-n.Created>TimeSpan.FromMinutes(5) || entries[i+1].Created<n.Created;
             }
         }
     }

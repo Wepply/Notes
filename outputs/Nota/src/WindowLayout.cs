@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -35,8 +35,8 @@ namespace Nota {
    ApplyLockVisuals();ApplySidebar();UpdateTitleFade();
   }
   void ApplyLockVisuals() {
-   foreach(string name in new[]{"ToggleSidebar","AppearanceButton","ChatMenu","WindowButtons"})Find<FrameworkElement>(name).Visibility=chatLocked?Visibility.Collapsed:Visibility.Visible;
-   Find<Image>("BrandLogo").Margin=chatLocked?new Thickness(12,0,9,0):new Thickness(0,0,10,0);
+   foreach(string name in new[]{"ToggleSidebar","AppearanceButton","WindowButtons"})Find<FrameworkElement>(name).Visibility=chatLocked?Visibility.Collapsed:Visibility.Visible;
+   Find<Image>("BrandLogo").Margin=new Thickness(14,0,10,0);
    Find<Grid>("ChatBody").Margin=chatLocked?new Thickness(12,0,12,12):new Thickness(20,4,20,16);
    root.RowDefinitions[0].Height=new GridLength(chatLocked?44:54);WindowChrome.GetWindowChrome(this).CaptionHeight=chatLocked?44:54;
    Find<System.Windows.Shapes.Path>("LockIcon").Data=Geometry.Parse(chatLocked?"M7,11 V7 A5,5 0 0 1 17,7 V11 M5,11 H19 V22 H5 Z M12,15 V18":"M9,11 V7 A5,5 0 0 1 19,7 M5,11 H19 V22 H5 Z M12,15 V18");

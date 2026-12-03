@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -79,8 +79,7 @@ namespace Nota {
    pendingPanel = Find<WrapPanel>("PendingImages"); undoButton = Find<Button>("Undo"); send = Find<Button>("Send");
    root.Resources["Thumb"] = new Thumbnail();
    entries.ItemTemplate = MakeEntryTemplate();
-   Find<Button>("NewChat").Click += delegate { NewChat(); };
-   Find<Button>("ChatMenu").Click += delegate { ShowChatMenu(); };
+   Find<Button>("NewChat").Click += delegate { NewConversation(); };
    Find<Button>("ToggleSidebar").Click += delegate { ToggleSidebar(); };
    Find<Button>("ToggleSearch").Click += delegate { ToggleSearch(); };
    Find<Button>("AppearanceButton").Click += delegate { ShowAppearance(); };
@@ -113,7 +112,7 @@ namespace Nota {
    InitializeLayout();
    InitializeMotion();
    InitializeConversationFlow();
-   InitializeDesktopMode();InitializeIntegrations();
+   InitializeDesktopMode();InitializeIntegrations();InitializeRetention();
    Microsoft.Win32.SystemEvents.UserPreferenceChanged += SystemThemeChanged;
   }
   T Find<T>(string name) where T : FrameworkElement { return (T)root.FindName(name); }
@@ -180,19 +179,8 @@ namespace Nota {
    if(active) {button.SetResourceReference(Button.BackgroundProperty,"Selection");button.SetResourceReference(Button.ForegroundProperty,"Text");}
    else {button.ClearValue(Button.BackgroundProperty);button.ClearValue(Button.ForegroundProperty);}
   }
-  void ShowChatMenu() {var menu=BuildChatMenu();menu.PlacementTarget=Find<Button>("ChatMenu");menu.IsOpen=true;}
-  ContextMenu BuildChatMenu() {
-   var m = CreateMenu();var pin=new MenuItem{Header=chat.Pinned?"Rimuovi dalle fissate":"Fissa chat",Icon=MenuIcon(chat.Pinned?"unpin":"pin")};pin.Click+=delegate{SetChatPinned(chat,!chat.Pinned);};m.Items.Add(pin);m.Items.Add(new Separator()); var rename = new MenuItem { Header = "Rinomina chat", Icon=MenuIcon("edit") }; rename.Click += delegate {
-    var name = Ask("Rinomina chat", "Un nome per i tuoi appunti", chat.Name); if (name != null) { chat.Name = name; Save(); Refresh(false); }
-   };
-   var del = new MenuItem { Header = "Elimina chat…", Icon=MenuIcon("delete") }; del.Click += delegate {
-    if (!Confirm("Elimina chat", "Eliminare «" + chat.Name + "» e le sue " + chat.Entries.Count + " note?\nPuoi annullare l'ultima eliminazione.", "Elimina")) return;
-    if (editing != null && !CommitEdit()) return; SafeSaveDraft(); RememberDelete(); store.Data.Chats.Remove(chat);
-    if (store.Data.Chats.Count == 0) store.Data.Chats.Add(new Chat()); store.Data.Selected = store.Data.Chats[0].Id;
-    Save(); ReloadChats(store.Data.Selected);
-   };
-   m.Items.Add(rename); m.Items.Add(del); return m;
-  }
+  ContextMenu BuildChatMenu(){return BuildSidebarChatMenu(chat);}
+  void DeleteChat(Chat target){if(!Confirm("Elimina chat","Eliminare «"+target.Name+"» e i messaggi su questo PC? Puoi annullare l'ultima eliminazione.","Elimina"))return;if(editing!=null&&!CommitEdit())return;if(!SafeSaveDraft())return;RememberDelete();store.Data.Chats.Remove(target);store.Data.Network.Outbox.RemoveAll(p=>p.ChatId==target.Id);if(target.IsPerson){foreach(var peer in store.Data.Network.Peers.Where(p=>target.Members.Contains(p.Id)))peer.Hidden=true;}if(store.Data.Chats.Count==0)store.Data.Chats.Add(new Chat());store.Data.Selected=chat==target?store.Data.Chats[0].Id:chat.Id;Save();ReloadChats(store.Data.Selected);}
   string Ask(string heading, string caption, string initial) {
    var w=CreateDialog(heading,390,235);
    var panel=new StackPanel {Margin=new Thickness(23,12,23,23)};w.Body=panel;
@@ -212,7 +200,7 @@ namespace Nota {
    if (string.IsNullOrWhiteSpace(composer.Text) && pending.Count == 0) return null;
    if (editing != null) { if (!CommitEdit()) return null; StopEditing(); }
    else {
-    try { created = store.AddEntry(chat, composer.Text, pending); }
+    try { if(chat.IsNetwork&&(composer.Text.Length>100000||pending.Concat(chat.DraftQuote==null?new List<string>():chat.DraftQuote.Images).Distinct().Sum(f=>new FileInfo(store.ImagePath(f)).Length)>16*1024*1024))throw new IOException("Per una chat in rete usa al massimo 100.000 caratteri e 16 MB di immagini per messaggio.");created = store.AddEntry(chat, composer.Text, pending); }
     catch(Exception e) { Error(e); return null; }
     loading = true; composer.Clear(); pending.Clear(); loading = false; RenderPending();
    }
@@ -241,12 +229,14 @@ namespace Nota {
   }
   void ActOnEntry(string action, Entry n) {
    quickSend.Clear();
+   if(action=="side"&&chat.IsNetwork)return;
    if(action=="quote"){QuoteEntry(n);return;}
    if(action=="codex"||action=="claude"){ShareEntries(new List<Entry>{n},action);return;}
    if(action=="share"){ShareEntries(new List<Entry>{n});return;}
    if(action=="share-many"){StartSelection(n);return;}
    if(action=="goquote"){if(n.Quote!=null)GoToEntry(n.Quote.EntryId);return;}
-   if(action=="pin"){n.Pinned=!n.Pinned;Save();Refresh(false);AnimateMessage(n,null,false,true);return;}
+   if(action=="keep"){n.SavedInChat=!n.SavedInChat;Save();Refresh(false);return;}
+   if(action=="pin"){if(chat.IsNetwork)SetSharedPin(n,!n.Pinned);else n.Pinned=!n.Pinned;Save();Refresh(false);AnimateMessage(n,null,false,true);return;}
    if(action=="select-start"){StartSelection(n);return;}
    if(action=="select"){n.IsSelected=!n.IsSelected;UpdateSelection();return;}
    if (action == "edit") {
@@ -272,6 +262,7 @@ namespace Nota {
      var n = oldChat.Entries[i]; if (!current.Entries.Any(x => x.Id == n.Id)) current.Entries.Insert(Math.Min(i,current.Entries.Count), n);
     }
    }
+   foreach(var restored in store.Data.Chats.Where(c=>c.IsNetwork))foreach(var note in restored.Entries.Where(n=>n.SenderId==store.Data.Profile.Id&&n.Recipients!=null))foreach(var peer in note.Recipients.Where(p=>note.DeliveredTo==null||!note.DeliveredTo.Contains(p)))if(!store.Data.Network.Outbox.Any(q=>q.Kind=="message"&&q.EntryId==note.Id&&q.PeerId==peer))store.Data.Network.Outbox.Add(new OutgoingEvent{Kind="message",ChatId=restored.Id,EntryId=note.Id,PeerId=peer});
    SafeSaveDraft(); Save(); undoSnapshot = null; undoButton.Visibility = Visibility.Collapsed; ReloadChats(chat.Id);
   }
   void ComposerKey(object sender, KeyEventArgs e) {
@@ -280,9 +271,9 @@ namespace Nota {
     if (editing==null && composer.Text.Length==0 && pending.Count==0) {
      string id=quickSend.Take(chat.Id,inputClock.ElapsedMilliseconds);
      var previous=chat.Entries.LastOrDefault();
-     if (id!=null && previous!=null && previous.Id==id) {var before=MessagePosition(previous); previous.IsLeft=true; Save(); Refresh(true);AnimateMessage(previous,before); }
+     if (!chat.IsNetwork && id!=null && previous!=null && previous.Id==id) {var before=MessagePosition(previous); previous.IsLeft=true; Save(); Refresh(true);AnimateMessage(previous,before); }
     } else {
-     quickSend.Clear(); var n=Submit(); if (n!=null) quickSend.Arm(chat.Id,n.Id,inputClock.ElapsedMilliseconds);
+     quickSend.Clear(); var n=Submit(); if (n!=null&&!chat.IsNetwork) quickSend.Arm(chat.Id,n.Id,inputClock.ElapsedMilliseconds);
     }
     return;
    }
@@ -376,7 +367,7 @@ namespace Nota {
   void Toggle() {if(desktopMode){FocusDesktop(true);return;} if (!chatLocked&&IsVisible && IsActive && WindowState!=WindowState.Minimized) HideWindow(); else ShowWindow(); }
   void Quit() {
    draftTimer.Stop(); if (editing != null && !CommitEdit()) return; if (!SafeSaveDraft()) return;
-   quitting = true;StopNearby();if(desktopFadeTimer!=null)desktopFadeTimer.Stop();ReleaseShareManager(); Microsoft.Win32.SystemEvents.UserPreferenceChanged -= SystemThemeChanged; if (hook != null) hook.Dispose(); UnregisterHotKey(handle,1); if (tray != null) tray.Dispose(); brandOnDarkIcon.Dispose(); brandOnLightIcon.Dispose();if(customLogoIcon!=null)customLogoIcon.Dispose(); Application.Current.Shutdown();
+   quitting = true;RememberConversation();Save();if(retentionTimer!=null)retentionTimer.Stop();store.ClearCache();StopNearby();if(desktopFadeTimer!=null)desktopFadeTimer.Stop();ReleaseShareManager(); Microsoft.Win32.SystemEvents.UserPreferenceChanged -= SystemThemeChanged; if (hook != null) hook.Dispose(); UnregisterHotKey(handle,1); if (tray != null) tray.Dispose(); brandOnDarkIcon.Dispose(); brandOnLightIcon.Dispose();if(customLogoIcon!=null)customLogoIcon.Dispose(); Application.Current.Shutdown();
   }
   [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr h,int id,uint modifiers,uint key);
   [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h,int id);
