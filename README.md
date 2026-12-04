@@ -1,4 +1,4 @@
-﻿# Nota
+# Nota
 
 App Windows leggera per appunti personali organizzati come chat: testo, immagini,
 citazioni, attività completate e condivisione. Interfaccia nativa WPF, dati locali,
@@ -35,9 +35,9 @@ ignorata da Git. Non aprono Teams, Codex o Claude e non inviano messaggi reali.
 - Maiusc+Invio: nuova riga. Ctrl+V o trascinamento: aggiungi immagini.
 - Chat rinominabili, riordinabili con trascinamento e fissabili in cima.
   Citazioni, modifica e azioni multiple sui messaggi.
-- Lucchetto: vista compatta e sempre in primo piano.
-- Modalità desktop, separata dal lucchetto: pulsante a quattro riquadri accanto
-  al lucchetto, chat trasparente nell'angolo inferiore destro sopra la taskbar.
+- Puntina: vista compatta e sempre in primo piano.
+- Modalità desktop, separata dalla vista compatta: pulsante con la mini finestra
+  accanto alla puntina, chat trasparente sopra la taskbar.
   A riposo resta il composer semitrasparente; hover o doppio Ctrl destro
   riattivano la chat. Il pulsante a sinistra dell'input torna alla finestra normale.
   Menu, citazioni, immagini, selezione e condivisione rimangono disponibili.
@@ -53,12 +53,13 @@ ignorata da Git. Non aprono Teams, Codex o Claude e non inviano messaggi reali.
   preferenza Windows e un'opzione Riduci animazioni nelle impostazioni avanzate.
 - Nuovi loghi vettoriali: trasparenti come predefiniti per app, icone Windows e
   area di notifica, con variante su sfondo opzionale e due colori personalizzabili.
-- Quattro temi con anteprima: **iMessage Blu, Verde, Grafite e Rosa**. Una sezione
+- Nove temi con anteprima: iMessage Blu, Verde, Grafite, Rosa, Ambra, Abisso,
+  Argilla, Gesso e Prisma. Una sezione
   avanzata permette di regolare 30 colori per area, separatamente in chiaro e scuro,
   oltre a carattere e logo. Le personalizzazioni esistenti restano disponibili.
-- Integrazioni facoltative: invio immediato a Codex e Claude, bozza nella chat
-  Teams aperta e pannello Windows per Outlook/altre app. Nessuna integrazione
-  viene abilitata automaticamente.
+- Condivisione: invio immediato a Codex e Claude, bozza nella chat Teams aperta
+  e pannello Windows per Outlook/altre app. Codex e Claude richiedono un
+  collegamento esplicito; Teams è disponibile direttamente.
 - Personalizza → Azioni: scegli e riordina i pulsanti della toolbar hover.
   Le azioni nascoste rimangono nel menu a tre puntini.
 
@@ -196,3 +197,33 @@ non vengono cercate né modificate dalla conservazione automatica.
 `tests/RetentionCheck.cs` verifica scadenze, eccezioni, riavvio, compressione,
 cifratura, manomissione e cache degli allegati. I test di rete comprendono anche
 il fissaggio condiviso e il suo recapito dopo una scadenza locale.
+
+## Barra, notifiche e rifiniture (4.0)
+
+- Il pulsante a sinistra del ritorno alla finestra comprime la barra in un cerchio
+  con il logo. Clic o doppio Ctrl destro espandono e riportano il focus all’input.
+- Badge nell’elenco chat, sul pulsante sidebar, nel cerchio, sui tre puntini e nel
+  selettore chat. L’anteprima passiva appare solo per la chat corrente, è
+  semitrasparente e non genera ricevute di lettura. Si disattiva in Personalizza → Barra.
+- La stessa sezione regola l’altezza fino all’area utile del monitor (minimo 360 DIP).
+  Il bordo superiore sfuma; i messaggi entrano con una breve traslazione verso l’alto.
+- Divisore Nuovi messaggi e pillola per raggiungere il fondo, senza interrompere chi
+  legge più in alto. Il divisore scompare dopo la lettura conservando la posizione.
+- Immagini prima della didascalia: griglia fino a quattro celle, +N e galleria di
+  miniature per tutti gli allegati. L’incolla supporta PNG, bitmap/DIB e immagini
+  incorporate nei frammenti HTML senza scaricare URL da Internet.
+- Nome e foto del mittente si aggiornano; gli alias locali restano invariati. I
+  messaggi ricevuti non sono modificabili. L’indicatore di scrittura usa eventi
+  cifrati transitori, senza contenuto, scadenza 6 secondi e nessuna coda persistente.
+- Personalizza → Azioni mostra la vera disposizione della toolbar e il menu verticale:
+  drag-and-drop e alternativa Alt + frecce. Le altre azioni rimangono tutte presenti,
+  tranne operazioni non pertinenti o integrazioni non collegate.
+- Teams prepara di default una bozza completa; Codex e Claude rimangono facoltativi.
+  Feedback e Annulla sono sopra il composer; errori di invio offrono Riprova.
+- Cinque nuovi preset con varianti chiare/scure e anteprima viva dei colori avanzati.
+  Icone vettoriali coerenti, animazioni brevi e rispetto di Riduci animazioni.
+
+`ExperienceCheck` verifica i nuovi stati e renderizza schermate sintetiche.
+`NetworkCheck` copre anche profili, alias e scrittura transitoria. Il test di focus
+nativo include compressione/espansione del cerchio su un desktop mai mostrato.
+Il clipboard del browser viene simulato: il test non legge o cambia quello dell’utente.

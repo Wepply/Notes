@@ -32,14 +32,14 @@ namespace Nota {
     chatLocked=false;Topmost=false;MinWidth=490;MinHeight=390;Width=Math.Max(490,normalWidth);Height=Math.Max(390,normalHeight);
     if(!double.IsNaN(normalLeft))Left=normalLeft;if(!double.IsNaN(normalTop))Top=normalTop;WindowState=normalState;
    }
-   ApplyLockVisuals();ApplySidebar();UpdateTitleFade();
+   ApplyLockVisuals();ApplySidebar();UpdateTitleFade();AnimateWindowEntry();
   }
   void ApplyLockVisuals() {
    foreach(string name in new[]{"ToggleSidebar","AppearanceButton","WindowButtons"})Find<FrameworkElement>(name).Visibility=chatLocked?Visibility.Collapsed:Visibility.Visible;
    Find<Image>("BrandLogo").Margin=new Thickness(14,0,10,0);
    Find<Grid>("ChatBody").Margin=chatLocked?new Thickness(12,0,12,12):new Thickness(20,4,20,16);
    root.RowDefinitions[0].Height=new GridLength(chatLocked?44:54);WindowChrome.GetWindowChrome(this).CaptionHeight=chatLocked?44:54;
-   Find<System.Windows.Shapes.Path>("LockIcon").Data=Geometry.Parse(chatLocked?"M7,11 V7 A5,5 0 0 1 17,7 V11 M5,11 H19 V22 H5 Z M12,15 V18":"M9,11 V7 A5,5 0 0 1 19,7 M5,11 H19 V22 H5 Z M12,15 V18");
+   Find<System.Windows.Shapes.Path>("LockIcon").Data=Geometry.Parse(chatLocked?"M8,3 H16 M9,3 V10 L6,14 V15 H18 V14 L15,10 V3 M12,15 V22":"M8,3 H16 M9,3 V10 L6,14 V15 H18 V14 L15,10 V3 M12,15 V22");
    var button=Find<Button>("LockChat");button.ToolTip=chatLocked?"Sblocca · torna alla finestra normale":"Blocca · compatta e sempre in primo piano";
    System.Windows.Automation.AutomationProperties.SetName(button,chatLocked?"Sblocca chat":"Blocca chat in primo piano");SetButtonActive(button,chatLocked);
   }
@@ -52,6 +52,7 @@ namespace Nota {
   }
   void UpdateTimelineFade() {
    var timeline=Find<Grid>("TimelineViewport");
+   if(desktopMode){double height=Math.Max(1,timeline.ActualHeight);var mask=new LinearGradientBrush();mask.StartPoint=new Point(0,0);mask.EndPoint=new Point(0,1);mask.GradientStops.Add(new GradientStop(Colors.Transparent,0));mask.GradientStops.Add(new GradientStop(Colors.Black,Math.Min(.3,64/height)));mask.GradientStops.Add(new GradientStop(Colors.Black,1));timeline.OpacityMask=mask;return;}
    if(!scrolled){timeline.OpacityMask=null;return;}
    if(timeline.OpacityMask==null){var fade=new LinearGradientBrush(Colors.Transparent,Colors.Black,new Point(0,0),new Point(0,20)){MappingMode=BrushMappingMode.Absolute};fade.Freeze();timeline.OpacityMask=fade;}
   }

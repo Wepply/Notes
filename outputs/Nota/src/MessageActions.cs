@@ -50,24 +50,17 @@ namespace Nota {
   void ShowEntryMenu(ButtonBase button,Entry n) {
    var menu=BuildEntryMenu(n);KeepActionsOpen(menu,n);menu.PlacementTarget=button;menu.IsOpen=true;
   }
-  ContextMenu BuildEntryMenu(Entry n) {
-   var menu=CreateMenu();
-   foreach(string key in new[]{"quote","share","codex","claude","edit","toggle"})if(!store.Data.Preferences.HoverActions.Contains(key)&&((key!="codex"&&key!="claude")||store.Data.Preferences.Connected(key))){string action=key;string label=key=="quote"?"Rispondi con citazione":key=="share"?"Condividi":key=="edit"?"Modifica":key=="toggle"?(n.Done?"Segna da fare":"Segna come fatto"):"Invia a "+IntegrationDiscovery.Name(key);var item=new MenuItem{Header=label,Icon=key=="codex"||key=="claude"?IntegrationIcon(key,16):MenuIcon(key)};item.Click+=delegate{ActOnEntry(action,n);};menu.Items.Add(item);}
-   if(menu.Items.Count>0)menu.Items.Add(new Separator());
-   foreach(var pair in new[]{new[]{n.Pinned?"Rimuovi dai fissati":"Fissa messaggio","pin"},new[]{n.SavedInChat?"Non salvare in chat":"Salva in chat","keep"},new[]{"Elimina","delete"},new[]{"Seleziona messaggi","select-start"},new[]{"Copia","copy"},new[]{n.IsLeft?"Sposta a destra":"Sposta a sinistra","side"}}) {
-    string action=pair[1];if(action=="side"&&chat.IsNetwork)continue;var item=new MenuItem {Header=pair[0],Icon=MenuIcon(action=="pin"&&n.Pinned?"unpin":action=="side"?(n.IsLeft?"right":"left"):action)};item.Click+=delegate{ActOnEntry(action,n);};menu.Items.Add(item);
-   }
-   return menu;
-  }
+  ContextMenu BuildEntryMenu(Entry n){var menu=CreateMenu();foreach(string key in store.Data.Preferences.ExtraActions){if((key=="codex"||key=="claude")&&!store.Data.Preferences.Connected(key))continue;if(key=="edit"&&chat.IsNetwork&&n.SenderId!=store.Data.Profile.Id)continue;if(key=="side"&&chat.IsNetwork)continue;string action=key;var item=new MenuItem{Header=ActionLabel(key,n),Icon=ActionIcon(key)};item.Click+=delegate{ActOnEntry(action,n);};menu.Items.Add(item);}if(n.HasReceipt&&n.Delivery=="pending"){var retry=new MenuItem{Header="Riprova invio",Icon=MenuIcon("share")};retry.Click+=delegate{ActOnEntry("retry",n);};menu.Items.Add(retry);}return menu;}
   UIElement MenuIcon(string action) {
    string data;
    switch(action) {
-    case "quote":data="M9,4 H3 V11 H8 C8,15 6,17 3,18 M20,4 H14 V11 H19 C19,15 17,17 14,18";break;
+    case "quote":data="M9,5 L3,11 L9,17 M3,11 H14 Q21,11 21,19";break;
     case "share":data="M13,3 L21,10 L13,17 V12 C7,12 4,14 2,19 C2,10 6,7 13,7 Z";break;
     case "toggle":data="M3,12 L9,18 L21,5";break;
     case "search":data="M17,10 A7,7 0 1 1 3,10 A7,7 0 1 1 17,10 M15,15 L21,21";break;
     case "person":data="M12,3 A4,4 0 1 1 12,11 A4,4 0 1 1 12,3 M4,21 V19 A8,7 0 0 1 20,19 V21 Z";break;
     case "people":data="M9,3 A4,4 0 1 1 9,11 A4,4 0 1 1 9,3 M1,21 V19 A8,7 0 0 1 17,19 V21 Z M17,4 A4,4 0 0 1 17,11 M20,15 Q23,16 23,21";break;
+    case "settings":data="M9,3 H15 L16,6 L19,7 L22,6 L24,11 L21,13 L21,16 L24,18 L21,23 L18,22 L15,24 H10 L9,21 L6,20 L3,21 L1,16 L4,14 V11 L1,9 L4,4 L7,5 Z M16,13 A4,4 0 1 1 8,13 A4,4 0 1 1 16,13";break;
     case "appearance":data="M12,3 A9,9 0 1 1 12,21 A9,9 0 1 1 12,3 Z M12,3 V21";break;
     case "integrations":data="M8,3 V8 M16,3 V8 M5,8 H19 V11 A7,7 0 0 1 5,11 Z M12,18 V22";break;
     case "folder":data="M3,7 V4 H10 L13,7 H21 V20 H3 Z M3,10 H21";break;
@@ -80,6 +73,7 @@ namespace Nota {
     case "delete":data="M3,6 H21 M9,6 V3 H15 V6 M6,6 L7,21 H17 L18,6 M10,10 V17 M14,10 V17";break;
     case "select-start":data="M4,4 H20 V20 H4 Z M8,12 L11,15 L17,9";break;
     case "copy":data="M8,8 H21 V21 H8 Z M16,8 V3 H3 V16 H8";break;
+    case "down":data="M12,3 V21 M5,14 L12,21 L19,14";break;
     case "left":data="M20,12 H4 M10,6 L4,12 L10,18";break;
     case "right":data="M4,12 H20 M14,6 L20,12 L14,18";break;
     case "tag":data="M3,3 H12 L22,13 L13,22 L3,12 Z M7,7 H7.1";break;

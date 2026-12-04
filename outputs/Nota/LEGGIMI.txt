@@ -23,7 +23,7 @@ disponibile. Per il backup copia l'intera cartella dati scelta.
 CHAT
 Trascina una chat sopra o sotto un'altra per riordinarla.
 Durante il trascinamento compare la zona per fissare: rilascia per fissare in cima.
-Tasto destro sulla chat oppure menu ...: fissa/rimuovi dalle fissate e rinomina.
+Tasto destro sulla chat: fissa/rimuovi dalle fissate, rinomina ed elimina.
 Le righe della sidebar sono compatte, con anteprima su una riga.
 Ordine e fissaggio vengono salvati in locale.
 Durante la sessione ogni chat ricorda il punto di lettura e il cursore nella bozza.
@@ -56,13 +56,13 @@ CONDIVISIONE
 Clic sulla freccia: scegli l'app per condividere quel messaggio.
 Passando sulla freccia compare sopra il pulsante con due frecce: premilo
 per selezionare più messaggi, poi usa Condividi nella barra di selezione.
-Prima collega le app desiderate in Impostazioni → Integrazioni.
-Nota cerca automaticamente Codex, Claude e Teams sul PC; se il rilevamento
+Per Codex e Claude, prima collega le app in Impostazioni → Integrazioni.
+Nota cerca automaticamente Codex e Claude sul PC; se il rilevamento
 non riesce puoi indicare il percorso completo dell'eseguibile.
-Le integrazioni partono disattivate. Il selettore mostra solo quelle collegate,
-oltre ad Altre app (pannello Windows). Codex e Claude inviano subito alla chat aperta.
+Queste due integrazioni partono disattivate. Il selettore mostra quelle collegate,
+Teams e Altre app (pannello Windows). Codex e Claude inviano subito alla chat aperta.
 In Personalizza → Azioni puoi mostrare/nascondere e riordinare i pulsanti hover.
-I tre puntini restano sempre disponibili, con le azioni nascoste dalla toolbar.
+I tre puntini restano sempre disponibili, con tutte le azioni riordinabili.
 Il blossom vettoriale ufficiale è bianco nel tema scuro e nero nel tema chiaro.
 Codex invia direttamente. Teams prepara una bozza nella chat aperta:
 apri prima la chat desiderata, condividi da Nota, controlla e premi Invio in Teams.
@@ -88,7 +88,7 @@ ASPETTO E FINESTRA
 L’ingranaggio nella barra superiore apre Impostazioni. Il logo è nell’angolo
 sinistro, seguito dal pulsante per aprire o chiudere la sidebar.
 Scegli Sistema, Chiaro o Scuro. I temi pronti con anteprima sono iMessage Blu,
-Verde, Grafite e Rosa. Scegli una scheda e premi Salva.
+Verde, Grafite, Rosa, Ambra, Abisso, Argilla, Gesso e Prisma. Scegli una scheda e premi Salva.
 Personalizza → Colori contiene 30 colori separati per chat, messaggi,
 sidebar, barra superiore, input e controlli. Ogni modalità chiara/scura ha
 la propria configurazione. Personalizza → Logo regola i due colori del marchio;
@@ -110,14 +110,14 @@ Riduci a icona mantiene Nota aperta nella barra delle applicazioni.
 Doppio Ctrl destro ripristina anche la finestra minimizzata.
 Trascina il bordo destro della sidebar per allargarla fino a 320 px.
 Il titolo lungo e i messaggi che scorrono in alto sfumano sul bordo.
-Il lucchetto attiva la vista compatta: sidebar nascosta, pochi comandi e
+La puntina attiva la vista compatta: sidebar nascosta, pochi comandi e
 finestra sempre in primo piano. Puoi trascinarla e ridimensionarla.
 Finché è bloccata, Esc, chiusura, riduzione e scorciatoia non la nascondono.
 Sblocca per ripristinare dimensioni, sidebar e comportamento normale.
 La modalità bloccata dura fino allo sblocco o all'uscita dall'app.
 
 MODALITÀ DESKTOP
-Il pulsante con quattro riquadri accanto al lucchetto attiva una modalità separata:
+Il pulsante con la mini finestra accanto alla puntina attiva una modalità separata:
 la chat si posiziona sopra la barra di Windows e senza sfondo.
 In Impostazioni → Personalizza → Barra scegli larghezza (320–720 px) e posizione
 orizzontale, anche sinistra o centro. Anteprima immediata; Salva mantiene la scelta
@@ -134,7 +134,7 @@ l'aspetto o aprire le opzioni della chat; Ctrl+B apre il selettore delle chat.
 Il pulsante con le frecce a sinistra dell'input ripristina la finestra normale.
 Esc lascia la modalità attiva e riporta il campo allo stato semitrasparente,
 dopo aver chiuso eventuali ricerca, modifica o selezione.
-La modalità desktop dura per la sessione e non modifica i dati o il lucchetto.
+La modalità desktop dura per la sessione e non modifica i dati o la vista compatta.
 
 SCORCIATOIE
 Doppio Ctrl destro: apri/nascondi Nota; se bloccata, la porta in primo piano.
@@ -223,3 +223,34 @@ su un altro PC e installare Nota non basta per leggerli. Conserva quindi anche
 l'accesso all'utente Windows originale. Un export trasferibile con password
 non è ancora presente. L'estensione da sola non è una misura di sicurezza.
 Le copie di backup esterne precedenti non vengono cancellate automaticamente.
+
+NOVITÀ 4.0 — BARRA E NOTIFICHE
+Il pulsante più a sinistra nella barra la comprime in un cerchio con il logo.
+Clicca il cerchio o premi due volte Ctrl destro per riaprire e scrivere subito.
+Un badge indica i messaggi non letti. Se arrivano in un’altra chat, segui il badge
+sui tre puntini, sul selettore chat e poi sul nome della conversazione.
+
+I nuovi messaggi della chat corrente possono comparire come anteprima discreta
+quando la barra è a riposo. Non vengono segnati come letti finché non li visualizzi
+nella chat attiva. In Impostazioni → Personalizza → Barra puoi disattivare queste
+anteprime e aumentare l’altezza della chat fino allo spazio disponibile sul monitor.
+La linea Nuovi messaggi separa la parte non letta; scompare dopo la lettura.
+
+IMMAGINI E CONVERSAZIONI
+Le immagini sono sopra il testo, in griglia. Oltre quattro, +N apre la galleria.
+Puoi incollare anche PNG e bitmap copiati dal browser. I collegamenti a immagini
+restano testo: Nota non scarica automaticamente contenuti da siti esterni.
+Nome e foto dei contatti si aggiornano; i nomi che hai personalizzato restano tuoi.
+Puoi modificare solo i tuoi messaggi. Tre puntini animati indicano chi sta scrivendo.
+L’indicatore scade automaticamente e non trasmette il testo della bozza.
+
+PERSONALIZZAZIONE
+Personalizza → Azioni: trascina le icone nella barra hover per riordinarle,
+o nell’area sotto per nasconderle. I tre puntini rimangono disponibili.
+Nella scheda Altre azioni puoi riordinare l’intero menu verticale, senza eliminarne
+le operazioni. Alternativa da tastiera: Alt + frecce sull’azione selezionata.
+I nuovi temi Ambra, Abisso, Argilla, Gesso e Prisma hanno varianti chiare e scure.
+La sezione Colori mostra un’anteprima viva di messaggi, immagini e toolbar.
+Teams è sempre disponibile in Condividi e prepara una bozza completa nella chat
+aperta. Codex e Claude richiedono ancora il collegamento in Integrazioni.
+Le conferme e Annulla eliminazione compaiono sopra l’input. Annulla resta per 10 secondi.

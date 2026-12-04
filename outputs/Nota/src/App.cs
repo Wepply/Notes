@@ -96,7 +96,7 @@ namespace Nota {
    draftTimer.Tick += delegate { draftTimer.Stop(); if (editing == null) SafeSaveDraft(); };
    composer.TextChanged += delegate { UpdateSendState();if (!loading) { quickSend.Clear(); draftTimer.Stop(); draftTimer.Start(); } };
    composer.LostKeyboardFocus += delegate { quickSend.Clear(); };
-   composer.PreviewKeyDown += ComposerKey;
+   composer.PreviewKeyDown += ComposerKey;DataObject.AddPastingHandler(composer,PasteMedia);
    root.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(EntryAction));
    PreviewKeyDown += WindowKey;
    AllowDrop = true;
@@ -105,14 +105,14 @@ namespace Nota {
    Closing += delegate(object sender, System.ComponentModel.CancelEventArgs e) { if (!quitting) { e.Cancel = true; HideWindow(); } };
    StateChanged += delegate { if(chatLocked&&WindowState==WindowState.Minimized){WindowState=WindowState.Normal;return;} if (WindowState != WindowState.Minimized) restoreState=WindowState; Find<Button>("Maximize").Content=WindowState==WindowState.Maximized ? "\uE923" : "\uE922"; };
    SourceInitialized += delegate { InitNative(); };
-   Loaded += delegate { composer.Focus(); if (s.Warning != null) Notice("Recupero archivio", s.Warning); };
+   Loaded += delegate { AnimateWindowEntry();composer.Focus(); if (s.Warning != null) Notice("Recupero archivio", s.Warning); };
    ReloadChats(store.Data.Selected); ApplySidebar();
    InitializeMessageActions();
    InitializeChatOrganization();
    InitializeLayout();
    InitializeMotion();
    InitializeConversationFlow();
-   InitializeDesktopMode();InitializeIntegrations();InitializeRetention();
+   InitializeDesktopMode();InitializeIntegrations();InitializeExperience();InitializeRetention();
    Microsoft.Win32.SystemEvents.UserPreferenceChanged += SystemThemeChanged;
   }
   T Find<T>(string name) where T : FrameworkElement { return (T)root.FindName(name); }
@@ -122,14 +122,14 @@ namespace Nota {
    using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Entry.xaml"))
    using(var reader=new StreamReader(stream)){
     var xml=new System.Xml.XmlDocument{XmlResolver=null};xml.LoadXml(reader.ReadToEnd().Replace("_ASSEMBLY_",Assembly.GetExecutingAssembly().GetName().Name));var ns=new System.Xml.XmlNamespaceManager(xml.NameTable);ns.AddNamespace("x","http://schemas.microsoft.com/winfx/2006/xaml");var panel=xml.SelectSingleNode("//*[@x:Name='HoverActions']",ns);
-    var children=panel.ChildNodes.Cast<System.Xml.XmlNode>().OfType<System.Xml.XmlElement>().ToDictionary(e=>e.GetAttribute("Tag"));foreach(string action in store.Data.Preferences.HoverActions.Concat(children.Keys.Except(store.Data.Preferences.HoverActions)).ToList()){System.Xml.XmlElement element;if(children.TryGetValue(action,out element)){element.SetAttribute("Visibility","{DynamicResource Action:"+action+"}");panel.AppendChild(element);}}return (DataTemplate)XamlReader.Parse(xml.OuterXml);
+    var children=panel.ChildNodes.Cast<System.Xml.XmlNode>().OfType<System.Xml.XmlElement>().ToDictionary(e=>e.GetAttribute("Tag"));foreach(string action in store.Data.Preferences.HoverActions.Concat(children.Keys.Except(store.Data.Preferences.HoverActions)).ToList()){System.Xml.XmlElement element;if(children.TryGetValue(action,out element)){element.SetAttribute("Visibility",action=="edit"&&store.Data.Preferences.HoverActions.Contains("edit")?"{Binding CanEdit,Converter={StaticResource BoolVisible}}":"{DynamicResource Action:"+action+"}");panel.AppendChild(element);}}return (DataTemplate)XamlReader.Parse(xml.OuterXml);
    }
   }
   void ReloadChats(string selected) {
    foreach(string id in readingPositions.Keys.Where(id=>!store.Data.Chats.Any(c=>c.Id==id)).ToList())readingPositions.Remove(id);
    EndSelection();
    loading = true; chats.ItemsSource = null; chats.ItemsSource = store.Data.Chats;
-   chat = store.Data.Chats.FirstOrDefault(c => c.Id == selected) ?? store.Data.Chats[0]; RefreshChatList();
+   chat = store.Data.Chats.FirstOrDefault(c => c.Id == selected) ?? store.Data.Chats[0];BeginUnreadVisit(); RefreshChatList();
    editing = null; composer.Text = chat.Draft ?? ""; pending = new List<string>(chat.DraftImages);
    loading = false; UpdateEditMode(); Refresh(false); RenderPending();
   }
@@ -138,7 +138,7 @@ namespace Nota {
    RememberConversation();
    EndSelection();
    if (chat != null) { if (editing != null) { if (!CommitEdit()) { loading = true; chats.SelectedItem = chat; loading = false; return; } } else if (!SafeSaveDraft()) return; }
-   chat = next; store.Data.Selected = chat.Id;
+   StopTyping();chat = next; store.Data.Selected = chat.Id;BeginUnreadVisit();
    loading = true; search.Text = ""; composer.Text = chat.Draft ?? ""; pending = new List<string>(chat.DraftImages); loading = false;
    UpdateEditMode(); Refresh(false); RenderPending(); Save(); composer.Focus();RestoreComposerSelection();
   }
@@ -198,6 +198,7 @@ namespace Nota {
    bool wasEditing=editing!=null;
    draftTimer.Stop();
    if (string.IsNullOrWhiteSpace(composer.Text) && pending.Count == 0) return null;
+   StopTyping();
    if (editing != null) { if (!CommitEdit()) return null; StopEditing(); }
    else {
     try { if(chat.IsNetwork&&(composer.Text.Length>100000||pending.Concat(chat.DraftQuote==null?new List<string>():chat.DraftQuote.Images).Distinct().Sum(f=>new FileInfo(store.ImagePath(f)).Length)>16*1024*1024))throw new IOException("Per una chat in rete usa al massimo 100.000 caratteri e 16 MB di immagini per messaggio.");created = store.AddEntry(chat, composer.Text, pending); }
@@ -210,6 +211,7 @@ namespace Nota {
   }
   bool CommitEdit() {
    if (editing == null) return true;
+   if(chat.IsNetwork&&editing.SenderId!=store.Data.Profile.Id){StopEditing();return false;}
    if (string.IsNullOrWhiteSpace(composer.Text) && pending.Count == 0) { Notice("Nota vuota","Aggiungi qualcosa oppure annulla la modifica."); return false; }
    editing.Text = composer.Text.Trim(); editing.Images = new List<string>(pending);
    if (!Save()) return false; StopEditing(); return true;
@@ -223,6 +225,7 @@ namespace Nota {
    var b = ev.OriginalSource as ButtonBase; if (b == null || b.Tag == null) return;
    string action = b.Tag as string;
    if (action == "image") { ViewImage((string)((Button)b).CommandParameter); return; }
+   if(action=="gallery"){ViewGallery((System.Collections.Generic.IList<string>)((Button)b).CommandParameter);return;}
    var n = b.DataContext as Entry; if (n == null) return;
    if(action=="more"){ShowEntryMenu(b,n);return;}
    ActOnEntry(action,n);
@@ -230,12 +233,14 @@ namespace Nota {
   void ActOnEntry(string action, Entry n) {
    quickSend.Clear();
    if(action=="side"&&chat.IsNetwork)return;
+   if(action=="edit"&&chat.IsNetwork&&n.SenderId!=store.Data.Profile.Id)return;
+   if(action=="retry"){foreach(var item in store.Data.Network.Outbox.Where(q=>q.EntryId==n.Id))item.RetryAfter=DateTime.MinValue;NetworkTick();ShowShareStatus("Nuovo tentativo di invio");return;}
    if(action=="quote"){QuoteEntry(n);return;}
    if(action=="codex"||action=="claude"){ShareEntries(new List<Entry>{n},action);return;}
    if(action=="share"){ShareEntries(new List<Entry>{n});return;}
    if(action=="share-many"){StartSelection(n);return;}
    if(action=="goquote"){if(n.Quote!=null)GoToEntry(n.Quote.EntryId);return;}
-   if(action=="keep"){n.SavedInChat=!n.SavedInChat;Save();Refresh(false);return;}
+   if(action=="keep"){n.SavedInChat=!n.SavedInChat;Save();Refresh(false);ShowShareStatus(n.SavedInChat?"Messaggio salvato in chat":"Protezione rimossa");return;}
    if(action=="pin"){if(chat.IsNetwork)SetSharedPin(n,!n.Pinned);else n.Pinned=!n.Pinned;Save();Refresh(false);AnimateMessage(n,null,false,true);return;}
    if(action=="select-start"){StartSelection(n);return;}
    if(action=="select"){n.IsSelected=!n.IsSelected;UpdateSelection();return;}
@@ -246,9 +251,9 @@ namespace Nota {
    } else if (action == "toggle") { n.Done = !n.Done; Save(); Refresh(false);AnimateMessage(n,null,false,true); }
    else if (action == "side") {var before=MessagePosition(n); n.IsLeft = !n.IsLeft; Save(); Refresh(false);AnimateMessage(n,before); }
    else if (action == "delete") { DeleteEntries(new List<Entry>{n}); }
-   else if (action == "copy") { try { if (n.Text.Length > 0) Clipboard.SetText(n.Text); else if (n.Images.Count > 0) Clipboard.SetImage(Thumbnail.Load(store.ImagePath(n.Images[0]),1600)); } catch(Exception e) { Error(e); } }
+   else if (action == "copy") { try { if (n.Text.Length > 0) Clipboard.SetText(n.Text); else if (n.Images.Count > 0) Clipboard.SetImage(Thumbnail.Load(store.ImagePath(n.Images[0]),1600));ShowShareStatus("Copiato"); } catch(Exception e) { Error(e); } }
   }
-  void RememberDelete() { undoSnapshot = store.Snapshot(); undoButton.Visibility = Visibility.Visible; }
+  void RememberDelete() { undoSnapshot = store.Snapshot();ScheduleUndoFeedback(); undoButton.Visibility = Visibility.Visible;if(MotionActive)UiMotion.Enter(undoButton,0,5,.98,140); }
   void UndoDelete() {
    if (undoSnapshot == null) return;
    if (editing != null && !CommitEdit()) return;
@@ -278,15 +283,11 @@ namespace Nota {
     return;
    }
    quickSend.Clear();
-   if (e.Key == Key.V && (Keyboard.Modifiers & ModifierKeys.Control) != 0) {
-    try {
-     if (Clipboard.ContainsImage()) { var image = Clipboard.GetImage(); string name = Guid.NewGuid().ToString("N") + ".png";
-      var enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(image)); using (var f = File.Create(store.ImagePath(name))) enc.Save(f);
-      pending.Add(name); RenderPending(); SafeSaveDraft(); e.Handled = true;
-     } else if (Clipboard.ContainsFileDropList()) { AddFiles(Clipboard.GetFileDropList().Cast<string>()); e.Handled = true; }
-    } catch(Exception ex) { Error(ex); e.Handled = true; }
-   }
+   if((e.Key==Key.V&&(Keyboard.Modifiers&ModifierKeys.Control)!=0)||(e.Key==Key.Insert&&(Keyboard.Modifiers&ModifierKeys.Shift)!=0)){try{if(TryPasteMedia(Clipboard.GetDataObject()))e.Handled=true;}catch(Exception error){ShowShareStatus("Impossibile incollare l’immagine: "+error.Message);e.Handled=true;}}
   }
+  bool TryPasteMedia(IDataObject data){if(data==null)return false;var image=ClipboardMedia.Read(data);if(image!=null){string name=Guid.NewGuid().ToString("N")+".png";var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(image));using(var file=File.Create(store.ImagePath(name)))encoder.Save(file);pending.Add(name);RenderPending();SafeSaveDraft();ShowShareStatus("Immagine allegata");return true;}if(data.GetDataPresent(DataFormats.FileDrop)){AddFiles((string[])data.GetData(DataFormats.FileDrop));return true;}return false;}
+  void PasteMedia(object sender,DataObjectPastingEventArgs e){try{if(TryPasteMedia(e.DataObject))e.CancelCommand();}catch(Exception error){ShowShareStatus("Impossibile incollare l’immagine: "+error.Message);e.CancelCommand();}}
+
   void WindowKey(object sender, KeyEventArgs e) {
    if (e.Key == Key.Escape) { if(selecting) EndSelection(); else if (editing != null) StopEditing(); else if (search.Visibility == Visibility.Visible) SetSearchVisible(false); else HideWindow(); e.Handled = true; }
    if ((Keyboard.Modifiers & ModifierKeys.Control) != 0) {
@@ -362,8 +363,8 @@ namespace Nota {
    if (Program.ShowMessage!=0 && msg == Program.ShowMessage) { ShowWindow(); handled = true; }
    return IntPtr.Zero;
   }
-  public void ShowWindow() {if(desktopMode){FocusDesktop(true);return;} var dialog=OwnedWindows.Cast<Window>().FirstOrDefault(w=>w.IsVisible);if(dialog!=null){WindowSupport.Foreground(dialog);return;} if(WindowState==WindowState.Minimized)WindowState=restoreState; Show(); WindowSupport.Foreground(this); composer.Focus(); }
-  void HideWindow() {if(desktopMode){RestDesktop();return;} if(chatLocked)return;draftTimer.Stop(); if (editing != null) { if (!CommitEdit()) return; StopEditing(); } if (!SafeSaveDraft()) return; Hide(); }
+  public void ShowWindow() {if(desktopMode){FocusDesktop(true);return;} var dialog=OwnedWindows.Cast<Window>().FirstOrDefault(w=>w.IsVisible);if(dialog!=null){WindowSupport.Foreground(dialog);return;} if(WindowState==WindowState.Minimized)WindowState=restoreState; bool entering=!IsVisible;Show();if(entering||root.Opacity<1)AnimateWindowEntry(); WindowSupport.Foreground(this); composer.Focus(); }
+  void HideWindow() {if(desktopMode){RestDesktop();return;} if(chatLocked)return;draftTimer.Stop(); if (editing != null) { if (!CommitEdit()) return; StopEditing(); } if (!SafeSaveDraft()) return;StopTyping();AnimateWindowExit(); }
   void Toggle() {if(desktopMode){FocusDesktop(true);return;} if (!chatLocked&&IsVisible && IsActive && WindowState!=WindowState.Minimized) HideWindow(); else ShowWindow(); }
   void Quit() {
    draftTimer.Stop(); if (editing != null && !CommitEdit()) return; if (!SafeSaveDraft()) return;

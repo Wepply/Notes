@@ -1,4 +1,4 @@
-﻿param([ValidateSet('MessageCheck','VisualCheck','LayoutCheck','SharePickerCheck','PolishCheck','ChatMenuCheck','MotionCheck','FlowCheck','DesktopCheck','RefinementCheck','PlatformCheck','SocialUiCheck','RetentionCheck')][string[]]$Checks=@('MessageCheck','VisualCheck','LayoutCheck','SharePickerCheck','PolishCheck','ChatMenuCheck','MotionCheck','FlowCheck','DesktopCheck','RefinementCheck','PlatformCheck','SocialUiCheck','RetentionCheck'))
+﻿param([ValidateSet('MessageCheck','VisualCheck','LayoutCheck','SharePickerCheck','PolishCheck','ChatMenuCheck','MotionCheck','FlowCheck','DesktopCheck','RefinementCheck','PlatformCheck','SocialUiCheck','RetentionCheck','ExperienceCheck')][string[]]$Checks=@('MessageCheck','VisualCheck','LayoutCheck','SharePickerCheck','PolishCheck','ChatMenuCheck','MotionCheck','FlowCheck','DesktopCheck','RefinementCheck','PlatformCheck','SocialUiCheck','RetentionCheck','ExperienceCheck'))
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
 $scratch=Join-Path $repo 'work'

@@ -8,14 +8,21 @@ namespace Nota {
   [ScriptIgnore]public bool IsPerson{get{return Kind=="direct";}}
   [ScriptIgnore]public bool IsGroup{get{return Kind=="group";}}
   [ScriptIgnore]public bool Online{get;set;}
-  [ScriptIgnore]public string Avatar{get;set;}
+  string avatar;[ScriptIgnore]public string Avatar{get{return avatar;}set{if(avatar==value)return;avatar=value;Changed("Avatar");}}
+  int unread;[ScriptIgnore]public int UnreadCount{get{return unread;}set{if(unread==value)return;unread=value;Changed("UnreadCount");Changed("HasUnread");Changed("UnreadLabel");}}
+  [ScriptIgnore]public bool HasUnread{get{return UnreadCount>0;}}[ScriptIgnore]public string UnreadLabel{get{return UnreadCount>99?"99+":UnreadCount.ToString();}}
  }
  public partial class Entry {
+  bool unreadStart;string senderAvatar;[ScriptIgnore]public bool UnreadStart{get{return unreadStart;}set{unreadStart=value;Changed("UnreadStart");}}
+  [ScriptIgnore]public bool CanEdit{get{return string.IsNullOrEmpty(SenderId)||!IsLeft;}}
+  [ScriptIgnore]public string SenderAvatar{get{return senderAvatar;}set{if(senderAvatar==value)return;senderAvatar=value;Changed("SenderAvatar");}}
+  public void RefreshAuthor(){Changed("SenderName");Changed("HasSender");Changed("CanEdit");}
   public long PinVersion{get;set;}public string PinActor{get;set;}public string SenderId{get;set;}public string SenderName{get;set;}public List<string> Recipients{get;set;}public List<string> DeliveredTo{get;set;}public List<string> SeenBy{get;set;}public bool SeenLocally{get;set;}
   [ScriptIgnore]public bool HasSender{get{return !string.IsNullOrEmpty(SenderName);}}
   [ScriptIgnore]public bool HasReceipt{get{return !string.IsNullOrEmpty(SenderId)&&Recipients!=null&&Recipients.Count>0;}}
   [ScriptIgnore]public string Delivery{get{return !HasReceipt?"":Recipients.All(p=>SeenBy!=null&&SeenBy.Contains(p))?"seen":Recipients.All(p=>DeliveredTo!=null&&DeliveredTo.Contains(p))?"sent":"pending";}}
-  [ScriptIgnore]public string DeliveryHint{get{return Delivery=="seen"?"Visualizzato da tutti":Delivery=="sent"?"Inviato · in attesa di lettura":"In attesa di invio";}}
+  [ScriptIgnore]public string DeliveryHint{get{return HasSendError?"Invio in attesa · "+SendError:Delivery=="seen"?"Visualizzato da tutti":Delivery=="sent"?"Inviato · in attesa di lettura":"In attesa di invio";}}
+  string sendError;[ScriptIgnore]public string SendError{get{return sendError;}set{sendError=value;Changed("SendError");Changed("HasSendError");Changed("DeliveryHint");}}[ScriptIgnore]public bool HasSendError{get{return !string.IsNullOrEmpty(SendError);}}
   public void RefreshDelivery(){Changed("Delivery");Changed("DeliveryHint");Changed("HasReceipt");}
  }
  public sealed class UserProfile {public string Id{get;set;}public string Name{get;set;}public string Avatar{get;set;}public UserProfile(){Id=Guid.NewGuid().ToString("N");Name=Environment.UserName;Avatar="";}}

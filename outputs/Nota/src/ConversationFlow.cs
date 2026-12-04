@@ -78,6 +78,7 @@ namespace Nota {
   }
   void UpdateLatestButton(){
    var scroll=TimelineScroll;var button=Find<Button>("LatestMessage");if(button==null)return;
+   int unread=chat==null?0:chat.UnreadCount;if(!Equals(button.Tag,unread)){button.Tag=unread;if(unread>0){button.Width=double.NaN;button.Padding=new Thickness(12,7,12,7);button.Content=new TextBlock{Text=unread+" nuovi ↓",FontSize=11};}else{button.Width=32;button.Padding=new Thickness(8);button.Content=MenuIcon("down");}}
    bool show=scroll!=null&&scroll.ScrollableHeight-scroll.VerticalOffset>Math.Max(80,scroll.ViewportHeight*.2);
    if(show==(button.Visibility==Visibility.Visible))return;
    button.Visibility=show?Visibility.Visible:Visibility.Collapsed;

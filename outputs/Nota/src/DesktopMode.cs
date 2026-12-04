@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -49,34 +49,34 @@ namespace Nota {
    Content=null;desktopWindow.Content=root;ApplyDesktopLayout();ApplyDesktopAppearance();
    if(show){Hide();desktopWindow.Show();PositionDesktop();}
    QueueReadingPosition(position.Bottom?new ReadingPosition{Bottom=true}:position);
-   SetDesktopRevealed(true);ScheduleDesktopFade();
+   SetDesktopRevealed(true);if(MotionActive)UiMotion.Enter(Find<Border>("ComposerArea"),0,16,.97,200);ScheduleDesktopFade();
   }
   void ExitDesktopMode(bool show){
    if(!desktopMode)return;var position=CaptureReadingPosition();desktopFadeTimer.Stop();ReleaseShareManager();
-   var previous=desktopWindow;desktopMode=false;desktopWindow=null;desktopHover=false;desktopFocus=false;desktopInteractions=0;
+   ResetDesktopOrb();var previous=desktopWindow;desktopMode=false;desktopWindow=null;desktopHover=false;desktopFocus=false;desktopInteractions=0;
    previous.Content=null;Content=root;
    root.SetResourceReference(Panel.BackgroundProperty,"AppBg");Find<Grid>("WindowHeader").Visibility=Visibility.Visible;
    Find<Grid>("ChatBody").Background=null;
-   Find<Button>("RestoreDesktop").Visibility=Visibility.Collapsed;Find<Button>("DesktopOptions").Visibility=Visibility.Collapsed;
+   Find<Button>("CollapseDesktop").Visibility=Visibility.Collapsed;Find<Button>("RestoreDesktop").Visibility=Visibility.Collapsed;Find<Button>("DesktopOptions").Visibility=Visibility.Collapsed;
    composer.MaxHeight=145;Find<ScrollViewer>("PendingImagesViewport").MaxHeight=144;
    entries.VerticalAlignment=VerticalAlignment.Stretch;
    Grid.SetRow(Find<Border>("SelectionArea"),4);
-   foreach(string name in DesktopFadingParts){var element=Find<FrameworkElement>(name);UiMotion.Settle(element);element.IsHitTestVisible=true;}
+   foreach(string name in DesktopFadingParts){var element=Find<FrameworkElement>(name);UiMotion.Settle(element);element.IsHitTestVisible=true;if(name=="FeedbackArea")element.Visibility=Visibility.Visible;}
    UiMotion.Settle(Find<Border>("ComposerArea"));Find<Border>("ComposerArea").SetResourceReference(Border.BackgroundProperty,"ComposerBg");
    Find<Border>("ComposerArea").Visibility=selecting?Visibility.Collapsed:Visibility.Visible;
-   ApplyLockVisuals();ApplySidebar();previous.Close();
+   Find<Grid>("TimelineViewport").OpacityMask=null;ApplyLockVisuals();ApplySidebar();UpdateTimelineFade();previous.Close();
    QueueReadingPosition(position);
    if(show)ShowWindow();
   }
-  static readonly string[] DesktopFadingParts={"TimelineViewport","PinnedMessages","Search","SelectionArea","Undo"};
+  static readonly string[] DesktopFadingParts={"TimelineViewport","PinnedMessages","Search","SelectionArea","FeedbackArea"};
   void ApplyDesktopLayout(){
    if(!desktopMode)return;
    root.Background=null;root.RowDefinitions[0].Height=new GridLength(0);Find<Grid>("WindowHeader").Visibility=Visibility.Collapsed;
    Find<Grid>("ChatBody").Margin=new Thickness(8,0,8,2);
-   Find<Button>("RestoreDesktop").Visibility=Visibility.Visible;Find<Button>("DesktopOptions").Visibility=Visibility.Visible;
+   Find<Button>("CollapseDesktop").Visibility=Visibility.Visible;Find<Button>("RestoreDesktop").Visibility=Visibility.Visible;Find<Button>("DesktopOptions").Visibility=Visibility.Visible;
    composer.MaxHeight=90;Find<ScrollViewer>("PendingImagesViewport").MaxHeight=60;
    entries.VerticalAlignment=VerticalAlignment.Bottom;
-   Grid.SetRow(Find<Border>("SelectionArea"),3);Find<Border>("ComposerArea").Visibility=Visibility.Visible;
+   Grid.SetRow(Find<Border>("SelectionArea"),4);Find<Border>("ComposerArea").Visibility=Visibility.Visible;
    ApplySidebar();
   }
   void ApplyDesktopAppearance(){
@@ -86,21 +86,23 @@ namespace Nota {
    Find<Border>("ComposerArea").Background=new SolidColorBrush(color);
    PositionDesktop();
   }
-  void PositionDesktop(){if(desktopMode&&desktopWindow!=null&&new WindowInteropHelper(desktopWindow).Handle!=IntPtr.Zero)WindowSupport.DockAboveTaskbar(desktopWindow,this,store.Data.Appearance.DesktopWidth,store.Data.Appearance.DesktopPosition);}
-  void SetDesktopHover(bool over){if(!desktopMode)return;desktopHover=over;if(over)SetDesktopRevealed(true);else ScheduleDesktopFade();}
-  void ScheduleDesktopFade(){if(!desktopMode)return;desktopFadeTimer.Stop();desktopFadeTimer.Start();}
+  void PositionDesktop(){if(desktopMode&&desktopWindow!=null&&new WindowInteropHelper(desktopWindow).Handle!=IntPtr.Zero)WindowSupport.DockAboveTaskbar(desktopWindow,this,store.Data.Appearance.DesktopWidth,store.Data.Appearance.DesktopPosition,store.Data.Appearance.DesktopHeight);}
+  void SetDesktopHover(bool over){if(!desktopMode||desktopCollapsed)return;desktopHover=over;if(over)SetDesktopRevealed(true);else ScheduleDesktopFade();}
+  void ScheduleDesktopFade(){if(!desktopMode||desktopCollapsed)return;desktopFadeTimer.Stop();desktopFadeTimer.Start();}
   void EvaluateDesktopVisibility(){if(desktopMode)SetDesktopRevealed(desktopHover||desktopFocus||desktopInteractions>0);}
   void SetDesktopRevealed(bool reveal){
-   if(!desktopMode)return;desktopFadeTimer.Stop();
+   if(!desktopMode||desktopCollapsed)return;bool changed=desktopRevealed!=reveal;desktopRevealed=reveal;desktopFadeTimer.Stop();if(reveal&&passivePreview!=null){previewRevision++;previewTimer.Stop();passivePreview.Visibility=Visibility.Collapsed;}
    // Alpha 1 keeps the gaps between bubbles hoverable while revealed. At rest
    // those pixels become fully transparent and let clicks reach the desktop.
    Find<Grid>("ChatBody").Background=reveal?new SolidColorBrush(Color.FromArgb(1,0,0,0)):null;
-   foreach(string name in DesktopFadingParts){var element=Find<FrameworkElement>(name);element.IsHitTestVisible=reveal;DesktopOpacity(element,reveal?1:0);}
+   foreach(string name in DesktopFadingParts){var element=Find<FrameworkElement>(name);element.IsHitTestVisible=reveal;if(name=="FeedbackArea")element.Visibility=reveal?Visibility.Visible:Visibility.Collapsed;DesktopOpacity(element,reveal?1:0);}
    DesktopOpacity(Find<Border>("ComposerArea"),reveal?1:.68);
+   if(changed){var timeline=Find<Grid>("TimelineViewport");var move=new TranslateTransform();timeline.RenderTransform=move;if(MotionActive)UiMotion.Animate(move,TranslateTransform.YProperty,reveal?36:0,reveal?0:14,reveal?240:120);else move.Y=0;}
+   UpdateTimelineFade();
   }
   void DesktopOpacity(FrameworkElement element,double opacity){if(MotionActive)UiMotion.Animate(element,UIElement.OpacityProperty,element.Opacity,opacity,100);else{UiMotion.Stop(element,UIElement.OpacityProperty);element.Opacity=opacity;}}
   void FocusDesktop(bool activate){
-   if(!desktopMode)return;desktopFocus=true;SetDesktopRevealed(true);
+   if(!desktopMode)return;if(desktopCollapsed){ExpandDesktopOrb(false);}desktopFocus=true;SetDesktopRevealed(true);
    var dialog=desktopWindow.OwnedWindows.Cast<Window>().FirstOrDefault(w=>w.IsVisible);
    if(activate)ActivateDesktopWindow(dialog??desktopWindow);
   }
@@ -118,17 +120,17 @@ namespace Nota {
   void OpenDesktopMenu(ContextMenu menu){menu.PlacementTarget=Find<Button>("DesktopOptions");menu.Placement=PlacementMode.Top;menu.IsOpen=true;}
   ContextMenu BuildDesktopMenu(){
    var menu=CreateMenu();
-   AddDesktopAction(menu,"Chat · "+chat.Name,"select-start",delegate{OpenDesktopMenu(BuildDesktopChats());});
+   AddDesktopAction(menu,"Chat · "+chat.Name,"chat",delegate{OpenDesktopMenu(BuildDesktopChats());});
    AddDesktopAction(menu,"Cerca nella chat","search",delegate{SetSearchVisible(true);});
-   AddDesktopAction(menu,"Impostazioni","appearance",ShowAppearance);
+   AddDesktopAction(menu,"Impostazioni","settings",ShowAppearance);
    AddDesktopAction(menu,"Opzioni chat","more",delegate{OpenDesktopMenu(BuildChatMenu());});
    menu.Items.Add(new Separator());AddDesktopAction(menu,"Torna alla finestra","restore",delegate{ExitDesktopMode(true);});
    return menu;
   }
   ContextMenu BuildDesktopChats(){
-   var menu=CreateMenu();foreach(var c in store.Data.Chats.OrderByDescending(c=>c.Pinned)){var target=c;AddDesktopAction(menu,(c==chat?"✓  ":"")+c.Name,c.Pinned?"pin":"chat",delegate{Switch(target);});}
+   var menu=CreateMenu();foreach(var c in store.Data.Chats.Where(c=>!store.Data.Preferences.OnlyOnlineChats||!c.IsPerson||c.Online).OrderByDescending(c=>c.Pinned)){var target=c;AddDesktopAction(menu,(c==chat?"✓  ":"")+c.Name,c.Pinned?"pin":"chat",delegate{Switch(target);});((MenuItem)menu.Items[menu.Items.Count-1]).Header=NotificationHeader((c==chat?"✓  ":"")+c.Name,c.UnreadCount);}
    menu.Items.Add(new Separator());AddDesktopAction(menu,"Nuova chat…","edit",NewChat);return menu;
   }
-  void AddDesktopAction(ContextMenu menu,string label,string icon,Action action){var item=new MenuItem{Header=new TextBlock{Text=label,MaxWidth=270,TextTrimming=TextTrimming.CharacterEllipsis},ToolTip=label,Icon=MenuIcon(icon)};item.Click+=delegate{action();};menu.Items.Add(item);}
+  void AddDesktopAction(ContextMenu menu,string label,string icon,Action action){var item=new MenuItem{Header=NotificationHeader(label,icon=="chat"?store.Data.Chats.Where(c=>c!=chat).Sum(c=>c.UnreadCount):0),ToolTip=label,Icon=MenuIcon(icon)};item.Click+=delegate{action();};menu.Items.Add(item);}
  }
 }

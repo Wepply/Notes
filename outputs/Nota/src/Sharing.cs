@@ -79,13 +79,13 @@ namespace Nota {
    var panel=new StackPanel {Margin=new Thickness(22,10,22,22)};w.Body=panel;
    var summary=new TextBlock {Text=count==1?"1 messaggio":""+count+" messaggi",FontSize=12,Margin=new Thickness(0,0,0,16)};summary.SetResourceReference(TextBlock.ForegroundProperty,"Muted");panel.Children.Add(summary);
    foreach(string id in new[]{"codex","claude","teams"})if(store.Data.Preferences.Connected(id)){string key=id;var button=ShareChoice(IntegrationDiscovery.Name(id),id=="teams"?"Prepara nella chat aperta":"Invia alla chat aperta",IntegrationIcon(id,32),id);button.Click+=delegate{w.Accept(key);};panel.Children.Add(button);}
-   w.Height=210+store.Data.Preferences.Integrations.Count(p=>p.Value.Enabled)*78;
+   w.Height=210+new[]{"codex","claude","teams"}.Count(store.Data.Preferences.Connected)*78;
    var symbol=new TextBlock {Text="\uE72D",FontFamily=new FontFamily("Segoe MDL2 Assets"),FontSize=23,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center};symbol.SetResourceReference(TextBlock.ForegroundProperty,"Text");
    var apps=ShareChoice("Altre app","Outlook e altre",symbol,"windows");apps.Click+=delegate{w.Accept("windows");};panel.Children.Add(apps);
    return w;
   }
   System.Windows.Threading.DispatcherTimer shareStatusTimer;
-  void ShowShareStatus(string text){var status=Find<TextBlock>("ShareStatus");status.Text=text;status.Visibility=Visibility.Visible;if(shareStatusTimer==null){shareStatusTimer=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromSeconds(4)};shareStatusTimer.Tick+=delegate{shareStatusTimer.Stop();status.Visibility=Visibility.Collapsed;};}shareStatusTimer.Stop();shareStatusTimer.Start();}
+  void ShowShareStatus(string text){var status=Find<TextBlock>("ShareStatus");status.Text=text;status.Visibility=Visibility.Visible;if(MotionActive)UiMotion.Enter(status,0,4,1,130);if(shareStatusTimer==null){shareStatusTimer=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromSeconds(4)};shareStatusTimer.Tick+=delegate{shareStatusTimer.Stop();status.Visibility=Visibility.Collapsed;};}shareStatusTimer.Stop();shareStatusTimer.Start();}
   Button ShareChoice(string title,string detail,UIElement icon,string destination) {
    var button=new Button {Tag=destination,Padding=new Thickness(14,12,14,12),Margin=new Thickness(0,0,0,8),HorizontalContentAlignment=HorizontalAlignment.Stretch};button.SetResourceReference(Button.BackgroundProperty,"Surface");
    System.Windows.Automation.AutomationProperties.SetName(button,title);

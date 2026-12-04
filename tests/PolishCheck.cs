@@ -1,4 +1,4 @@
-using System;using System.IO;using System.Linq;using System.Reflection;using System.Collections.Generic;using System.Windows;using System.Windows.Controls;using System.Windows.Media;using System.Windows.Media.Imaging;using System.Windows.Threading;using Nota;
+﻿using System;using System.IO;using System.Linq;using System.Reflection;using System.Collections.Generic;using System.Windows;using System.Windows.Controls;using System.Windows.Media;using System.Windows.Media.Imaging;using System.Windows.Threading;using Nota;
 class PolishCheck {
  static object Call(MainWindow w,string name,params object[] args){return typeof(MainWindow).GetMethod(name,BindingFlags.NonPublic|BindingFlags.Instance).Invoke(w,args);}
  static IEnumerable<DependencyObject> Nodes(DependencyObject p){for(int i=0;i<VisualTreeHelper.GetChildrenCount(p);i++){var c=VisualTreeHelper.GetChild(p,i);yield return c;foreach(var n in Nodes(c))yield return n;}}
@@ -12,7 +12,7 @@ class PolishCheck {
   var w=new MainWindow(s);var root=(Grid)w.Content;Layout(root,900,680);
   var composer=(TextBox)root.FindName("Composer");var send=(Button)root.FindName("Send");Check(!send.IsEnabled,"Invio disabilitato quando non ci sono testo o immagini");composer.Text="Una bozza";Check(send.IsEnabled,"Invio si attiva appena il contenuto è valido");composer.Clear();
   var settings=(NotaDialog)Call(w,"BuildAppearanceWindow");var frame=(Grid)settings.Content;Layout(frame,700,650);
-  Check(Nodes(frame).OfType<Button>().Count(x=>Convert.ToString(x.Tag).StartsWith("theme:"))==4,"Quattro temi pronti con anteprima");
+  Check(Nodes(frame).OfType<Button>().Count(x=>Convert.ToString(x.Tag).StartsWith("theme:"))==9,"Nove temi pronti con anteprima");
   Check(!Nodes(frame).OfType<TextBox>().Any(),"I colori avanzati sono nascosti all'apertura");
   Click(Tagged(frame,"theme:blue"));Layout(frame,700,650);Check(s.Data.Appearance.ThemeId=="blue","Tema iMessage Blu applicato immediatamente");Capture(frame,"settings");Capture(root,"blue-dark");
   Click(Tagged(frame,"appearance-advanced"));Layout(frame,700,650);Check(Nodes(frame).OfType<TextBox>().Count()>=30,"Colori separati per trenta parti dell'interfaccia");

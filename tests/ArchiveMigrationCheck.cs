@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -6,7 +6,7 @@ using System.Linq;
 using System.Web.Script.Serialization;
 using Nota;
 
-// Compare a preserved v2 archive with a v3 migration. Never print note contents.
+// Compare a preserved v2/v3 archive with an updated store. Never print note contents.
 class ArchiveMigrationCheck {
  static readonly JavaScriptSerializer Json=new JavaScriptSerializer{MaxJsonLength=64000000};
  static void Same(object before,object after,string field){
@@ -17,10 +17,10 @@ class ArchiveMigrationCheck {
   if(before==null&&after==null)return;
   if(!object.Equals(before,after))throw new Exception("Valore diverso: "+field);
  }
- static object Read(string path){return Json.DeserializeObject(File.ReadAllText(path));}
+ static object Read(string path){if(!File.Exists(path)&&path.EndsWith(".json")&&File.Exists(Path.ChangeExtension(path,".nota")))return Json.DeserializeObject(System.Text.Encoding.UTF8.GetString(ArchiveCodec.Unpack(File.ReadAllBytes(Path.ChangeExtension(path,".nota")))));return Json.DeserializeObject(File.ReadAllText(path));}
  static object Shape(object value){return Json.DeserializeObject(Json.Serialize(value));}
  static int Main(string[] args){try{
-  if(args.Length!=2||LocationTransfer.Same(args[0],args[1]))throw new Exception("Indicare backup v2 e destinazione separata");
+  if(args.Length!=2||LocationTransfer.Same(args[0],args[1]))throw new Exception("Indicare backup e destinazione separata");
   var store=new Store(args[1]);store.Save();
   Same(Read(Path.Combine(args[0],"archivio.json")),Read(Path.Combine(args[1],"archivio.json")),"indice");
   Same(Read(Path.Combine(args[0],"impostazioni.json")),Read(Path.Combine(args[1],"impostazioni.json")),"impostazioni");
@@ -29,7 +29,7 @@ class ArchiveMigrationCheck {
    Same(Read(Path.Combine(args[0],"chat",chat.Id+".json")),Shape(new StoredChat{Id=chat.Id,Entries=chat.Entries}),"messaggi");
    Same(Read(Path.Combine(args[0],"bozze",chat.Id+".json")),Shape(new StoredDraft{Text=chat.Draft,Images=chat.DraftImages,Quote=chat.DraftQuote,Reading=chat.Reading}),"bozze");notes+=chat.Entries.Count;
   }
-  foreach(string file in Directory.GetFiles(Path.Combine(args[0],"immagini"))){string name=Path.GetFileName(file);if(!new[]{".png",".jpg",".jpeg",".gif",".bmp",".webp",".tif",".tiff"}.Contains(Path.GetExtension(name).ToLowerInvariant()))continue;if(!File.ReadAllBytes(file).SequenceEqual(File.ReadAllBytes(store.ImagePath(name))))throw new Exception("Immagine differente");if(File.Exists(Path.Combine(args[1],"immagini",name)))throw new Exception("Immagine non cifrata");images++;}
+  foreach(string file in Directory.GetFiles(Path.Combine(args[0],"immagini"))){string name=Path.GetFileName(file);bool protectedImage=name.EndsWith(".nimg");if(protectedImage)name=name.Substring(0,name.Length-5);if(!new[]{".png",".jpg",".jpeg",".gif",".bmp",".webp",".tif",".tiff"}.Contains(Path.GetExtension(name).ToLowerInvariant()))continue;if(!(protectedImage?ArchiveCodec.Unpack(File.ReadAllBytes(file)):File.ReadAllBytes(file)).SequenceEqual(File.ReadAllBytes(store.ImagePath(name))))throw new Exception("Immagine differente");if(File.Exists(Path.Combine(args[1],"immagini",name)))throw new Exception("Immagine non cifrata");images++;}
   if(Directory.GetFiles(Path.Combine(args[1],"chat"),"*.json").Length>0||Directory.GetFiles(Path.Combine(args[1],"bozze"),"*.json").Length>0)throw new Exception("Messaggi in chiaro rimasti");
   store.ClearCache();Console.WriteLine("MIGRATION PASSED: "+store.Data.Chats.Count+" chat, "+notes+" messaggi, "+images+" immagini; bozze e configurazione preservate.");return 0;
  }catch(Exception e){Console.Error.WriteLine(e.Message);return 1;}}

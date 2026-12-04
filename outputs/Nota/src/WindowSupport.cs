@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
@@ -43,9 +43,9 @@ namespace Nota {
    if(h!=IntPtr.Zero){if(GetActiveWindow()!=h)SetActiveWindow(h);if(GetFocus()!=h)SetFocus(h);}
   }
   public static System.Windows.Rect DesktopBounds(System.Windows.Rect work,double scale){return DesktopBounds(work,scale,400,1);}
-  public static System.Windows.Rect DesktopBounds(System.Windows.Rect work,double scale,double desiredWidth,double position){
+  public static System.Windows.Rect DesktopBounds(System.Windows.Rect work,double scale,double desiredWidth,double position,double desiredHeight=360){
    double gap=Math.Min(12*scale,Math.Min(work.Width,work.Height)/4);
-   double width=Math.Min(Math.Max(320,Math.Min(720,desiredWidth))*scale,work.Width-gap*2),height=Math.Min(360*scale,work.Height-gap*2);
+   double width=Math.Min(Math.Max(320,Math.Min(720,desiredWidth))*scale,work.Width-gap*2),height=Math.Min(Math.Max(360,desiredHeight)*scale,work.Height-gap*2);
    return new System.Windows.Rect(work.Left+gap+(work.Width-gap*2-width)*Math.Max(0,Math.Min(1,position)),work.Bottom-gap-height,width,height);
   }
   static System.Windows.Rect WorkArea(Window reference,out double scale){
@@ -54,8 +54,9 @@ namespace Nota {
    if(GetMonitorInfo(monitor,ref info))return new System.Windows.Rect(info.Work.Left,info.Work.Top,info.Work.Right-info.Work.Left,info.Work.Bottom-info.Work.Top);
    return SystemParameters.WorkArea;
   }
-  public static void DockAboveTaskbar(Window window,Window reference,double width=400,double position=1){
-   double scale;var work=WorkArea(reference,out scale);var bounds=DesktopBounds(work,scale,width,position);
+  public static double AvailableDesktopHeight(Window reference){double scale;return WorkArea(reference,out scale).Height/scale;}
+  public static void DockAboveTaskbar(Window window,Window reference,double width=400,double position=1,double height=360){
+   double scale;var work=WorkArea(reference,out scale);var bounds=DesktopBounds(work,scale,width,position,height);
    SetWindowPos(new WindowInteropHelper(window).Handle,new IntPtr(-1),(int)Math.Round(bounds.X),(int)Math.Round(bounds.Y),(int)Math.Round(bounds.Width),(int)Math.Round(bounds.Height),0x10);
   }
   public static void CenterWithinWorkArea(Window window,Window owner){

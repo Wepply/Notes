@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -36,7 +36,7 @@ namespace Nota {
   }
   void BuildIntegrationSettings(Panel body,Action rebuild){
    SettingsHeading(body,"Integrazioni","Collega solo le app che vuoi usare per condividere.");
-   foreach(string id in new[]{"codex","claude","teams"}){
+   foreach(string id in new[]{"codex","claude"}){
     string key=id;var option=store.Data.Preferences.Integrations[key];var card=new StackPanel();var top=new Grid();top.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(36)});top.ColumnDefinitions.Add(new ColumnDefinition());top.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});top.Children.Add(IntegrationIcon(key,24));var title=SettingsText(IntegrationDiscovery.Name(key),14);title.FontWeight=FontWeights.SemiBold;title.VerticalAlignment=VerticalAlignment.Center;Grid.SetColumn(title,1);top.Children.Add(title);card.Children.Add(top);
     var status=SettingsText(option.Enabled?"Collegata · "+(key=="teams"?"prepara una bozza":"invio immediato"):(detectedApps.ContainsKey(key)?(detectedApps[key].Found?"Installazione trovata":"Non trovata su questo PC"):"Non collegata"),11,true);status.Margin=new Thickness(0,8,0,0);card.Children.Add(status);
     var connect=new Button{Content=option.Enabled?"Scollega":"Collega",Tag="integration:"+key,FontSize=12,Padding=new Thickness(10,6,10,6)};connect.SetResourceReference(Button.ForegroundProperty,"Accent");Grid.SetColumn(connect,2);top.Children.Add(connect);
@@ -44,7 +44,7 @@ namespace Nota {
     var manual=new TextBox{Text=option.LaunchTarget??"",FontSize=11,Margin=new Thickness(0,10,0,0),ToolTip="Percorso completo dell'eseguibile, se il rilevamento automatico non riesce",Visibility=detectedApps.ContainsKey(key)&&!detectedApps[key].Found?Visibility.Visible:Visibility.Collapsed};System.Windows.Automation.AutomationProperties.SetName(manual,"Percorso "+IntegrationDiscovery.Name(key));card.Children.Add(manual);manual.TextChanged+=delegate{if(IntegrationDiscovery.ValidTarget(manual.Text)){option.LaunchTarget=manual.Text;option.Enabled=true;ApplyPreferences();status.Text="Collegata · percorso personalizzato";connect.Content="Scollega";}};
     body.Children.Add(SettingsCard(card));
    }
-   body.Children.Add(SettingsText("Outlook e le altre destinazioni restano disponibili tramite Condividi → Altre app.",11,true));
+   body.Children.Add(SettingsText("Teams è sempre disponibile in Condividi: prepara testo, citazioni e immagini nella chat aperta. Outlook e altre app usano il pannello Windows.",11,true));
    BuildNearbySettings(body);
   }
   void InitializeIntegrations(){foreach(string name in new[]{"Claude","Teams"})using(var stream=System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream(name+".png")){var icon=new BitmapImage();icon.BeginInit();icon.CacheOption=BitmapCacheOption.OnLoad;icon.StreamSource=stream;icon.EndInit();icon.Freeze();root.Resources[name+"Icon"]=icon;}ApplyPreferences();}
@@ -56,14 +56,6 @@ namespace Nota {
    // Templates are replaced only when settings change; normal edits keep their containers.
    if(entries!=null){entries.ItemTemplate=MakeEntryTemplate();}
   }
-  void BuildHoverSettings(Panel body,Action rebuild){
-   body.Children.Add(SettingsText("Scegli le azioni e il loro ordine. I tre puntini restano sempre disponibili.",12,true));
-   var prefs=store.Data.Preferences;foreach(string id in prefs.HoverActions.Concat(new[]{"quote","share","codex","claude","edit","toggle","more"}.Except(prefs.HoverActions)).ToList()){
-    string key=id;var row=new Grid{Margin=new Thickness(0,10,0,0)};row.ColumnDefinitions.Add(new ColumnDefinition());row.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});row.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});row.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});bool on=prefs.HoverActions.Contains(key);string label=key=="quote"?"Citazione":key=="share"?"Condividi":key=="codex"?"Codex":key=="claude"?"Claude":key=="edit"?"Modifica":key=="toggle"?"Fatto / da fare":"Altre azioni";
-    var toggle=SettingsToggle(label,on,v=>{if(v)prefs.HoverActions.Add(key);else prefs.HoverActions.Remove(key);ApplyPreferences();rebuild();});toggle.IsEnabled=key!="more";row.Children.Add(toggle);
-    for(int dir=-1;dir<=1;dir+=2){int delta=dir;var button=new Button{Content=dir<0?"↑":"↓",FontSize=13,Padding=new Thickness(7,4,7,4),IsEnabled=on&&(dir<0?prefs.HoverActions.IndexOf(key)>0:prefs.HoverActions.IndexOf(key)<prefs.HoverActions.Count-1),ToolTip=dir<0?"Sposta prima":"Sposta dopo"};Grid.SetColumn(button,dir<0?1:2);button.Click+=delegate{int at=prefs.HoverActions.IndexOf(key);prefs.HoverActions.RemoveAt(at);prefs.HoverActions.Insert(at+delta,key);ApplyPreferences();rebuild();};row.Children.Add(button);}body.Children.Add(row);
-   }
-   var note=SettingsText("Codex e Claude compaiono solo dopo averli collegati in Integrazioni.",11,true);note.Margin=new Thickness(0,18,0,0);body.Children.Add(note);
-  }
+  void BuildHoverSettings(Panel body,Action rebuild){BuildActionDesigner(body,rebuild);}
  }
 }

@@ -19,6 +19,7 @@ namespace Nota {
         public string Id { get; set; }
         string text;bool done,isLeft,pinned,showDay,showTime,startsGroup;Quote quote;List<string> images;
         public string Text { get{return text;} set{if(text==value)return;text=value;Changed("Text");Changed("Preview");} }
+        [ScriptIgnore] public bool HasImages{get{return Images!=null&&Images.Count>0;}}
         public DateTime? CompletedAt{get;set;}public bool SavedInChat{get;set;}
         public bool Done { get{return done;} set{if(done==value)return;done=value;if(!value)CompletedAt=null;else if(!CompletedAt.HasValue)CompletedAt=DateTime.UtcNow;Changed("Done");} }
         public bool IsLeft { get{return isLeft;} set{if(isLeft==value)return;isLeft=value;Changed("IsLeft");} }
@@ -32,7 +33,7 @@ namespace Nota {
         public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
         void Changed(string property){var handler=PropertyChanged;if(handler!=null)handler(this,new System.ComponentModel.PropertyChangedEventArgs(property));}
         public DateTime Created { get; set; }
-        public List<string> Images { get{return images;} set{if(images==value)return;images=value;Changed("Images");} }
+        public List<string> Images { get{return images;} set{if(images==value)return;images=value;Changed("Images");Changed("HasImages");} }
         [ScriptIgnore] public bool ShowDay { get{return showDay;} set{if(showDay==value)return;showDay=value;Changed("ShowDay");} }
         [ScriptIgnore] public bool ShowTime { get{return showTime;} set{if(showTime==value)return;showTime=value;Changed("ShowTime");} }
         [ScriptIgnore] public bool StartsGroup { get{return startsGroup;} set{if(startsGroup==value)return;startsGroup=value;Changed("StartsGroup");} }
@@ -203,10 +204,13 @@ namespace Nota {
         public string LogoColor { get; set; }
         public string LogoSecondaryColor { get; set; }
         public bool LogoBackground { get; set; }
+        public double DesktopHeight {get;set;}
+        public bool DesktopPreview {get;set;}
         public double DesktopWidth {get;set;}
         public double DesktopPosition {get;set;}
-        public Appearance() { Mode="Dark"; Font="Segoe UI"; Dark=Palette.Dark(); Light=Palette.Light(); LogoMode="Original";LogoColor="#A8BBA4";DesktopWidth=400;DesktopPosition=1; }
+        public Appearance() { Mode="Dark"; Font="Segoe UI"; Dark=Palette.Dark(); Light=Palette.Light(); LogoMode="Original";LogoColor="#A8BBA4";DesktopWidth=400;DesktopPosition=1;DesktopHeight=360;DesktopPreview=true; }
         public void Normalize() {
+            if(double.IsNaN(DesktopHeight)||double.IsInfinity(DesktopHeight))DesktopHeight=360;DesktopHeight=Math.Max(360,Math.Min(4320,DesktopHeight));
             if(double.IsNaN(DesktopWidth)||double.IsInfinity(DesktopWidth))DesktopWidth=400;
             if(double.IsNaN(DesktopPosition)||double.IsInfinity(DesktopPosition))DesktopPosition=1;
             DesktopWidth=Math.Max(320,Math.Min(720,DesktopWidth));DesktopPosition=Math.Max(0,Math.Min(1,DesktopPosition));
@@ -227,6 +231,11 @@ namespace Nota {
             new ThemePreset("blue","iMessage Blu",P("#1C1C1E","#F2F2F7","#006DDB","#006DDB","#303034","#242426","#29292D"),P("#FFFFFF","#1D1D1F","#0069D9","#0069D9","#E8E8ED","#F3F3F6","#F8F8FA")),
             new ThemePreset("green","Verde",P("#1B1E1C","#F1F6F2","#197D42","#197D42","#303632","#242925","#2A302B"),P("#FEFFFE","#1D2520","#16753B","#16753B","#E8EEE9","#F2F6F2","#F7FAF7")),
             new ThemePreset("graphite","Grafite",P("#1B1B1E","#F0F0F4","#68686F","#45454D","#2E2E34","#232327","#29292E"),P("#FBFBFD","#232329","#60616A","#DADAE2","#EDEDF2","#F0F0F5","#F5F5F9")),
+            new ThemePreset("amber","Ambra",P("#23211B","#F6F2E6","#E7B83D","#D9A92F","#39362C","#2B2921","#302E26"),P("#FFFCF3","#302B1B","#AA7800","#F3CC60","#EDE7D5","#F7F1DE","#FBF6E8")),
+            new ThemePreset("navy","Abisso",P("#101B2A","#ECF2F9","#75A7E5","#254C79","#223347","#142235","#1B2C40"),P("#F4F7FC","#182A40","#204E83","#204E83","#E1E9F3","#EAF0F8","#EFF4FA")),
+            new ThemePreset("clay","Argilla",P("#242320","#F2EDE4","#D49A7E","#735044","#34332F","#2C2B27","#36342F"),P("#FAF8F1","#3B3630","#A65F42","#EEDDD1","#EFEBE2","#F1EDE4","#F6F2EA")),
+            new ThemePreset("chalk","Gesso",P("#1D1F21","#F0F1F1","#C6D0CC","#3C4542","#2C2F31","#242628","#2E3133"),P("#FAFBFA","#252A28","#4B6358","#DFE8E2","#ECEFED","#F0F3F1","#F5F7F5")),
+            new ThemePreset("sky","Prisma",P("#1B2030","#EDF1FC","#A5B5F8","#3E4F87","#2E354A","#22293B","#2B3246"),P("#F7F9FF","#24334D","#5466BA","#DAE3FC","#ECE9FA","#EEF2FC","#F3F5FD")),
             new ThemePreset("rose","Rosa",P("#211B20","#F8EFF4","#A23A6B","#A23A6B","#3A3037","#2B2329","#332A31"),P("#FFFBFD","#30232B","#A93668","#A93668","#F0E5EC","#F7EFF4","#FBF5F8"))};}
     }
     public class QuickSend {
