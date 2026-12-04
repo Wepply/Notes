@@ -1,5 +1,13 @@
 ﻿NOTA
 
+AGGIORNAMENTO 4.0.1
+Il cerchio segue l'allineamento della barra: sinistra, centro, destra o una
+posizione intermedia. Anche l'animazione usa lo stesso punto di ancoraggio.
+Nuovi messaggi mantiene il separatore senza un fondino dietro la scritta.
+Corretto il trascinamento delle azioni durante i salvataggi in background:
+premi Salva nelle impostazioni per conservarne l'ordine.
+I pulsanti momentanei non conservano l'hover dopo il clic; le selezioni reali sì.
+
 Avvia Nota-Setup.exe per installare, oppure Nota.exe per scegliere al primo avvio.
 Le cartelle predefinite, modificabili, sono:
   App:  %LOCALAPPDATA%\Programs\Nota

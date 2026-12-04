@@ -4,6 +4,13 @@ App Windows leggera per appunti personali organizzati come chat: testo, immagini
 citazioni, attività completate e condivisione. Interfaccia nativa WPF, dati locali,
 nessun account richiesto per l'uso personale.
 
+La versione 4.0.1 corregge l'allineamento del cerchio nella barra, rimuove il
+fondino dei nuovi messaggi e rende stabile il riordino delle azioni anche durante
+i salvataggi in background. Gli hover temporanei vengono ripristinati al clic
+e alla chiusura dei menu, mantenendo le selezioni effettive.
+`tests/Verifica-Interazioni.ps1` controlla queste interazioni con eventi sintetici
+su un desktop Win32 isolato, mai mostrato all'utente.
+
 ## Sorgenti e compilazione
 
 Il progetto è in `outputs/Nota/`. Richiede Windows, .NET Framework 4.8 e il Windows

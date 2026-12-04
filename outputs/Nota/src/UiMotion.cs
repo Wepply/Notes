@@ -40,8 +40,9 @@ namespace Nota {
    EventManager.RegisterClassHandler(typeof(ButtonBase),Mouse.MouseLeaveEvent,new MouseEventHandler(delegate(object sender,MouseEventArgs e){Hover(sender as ButtonBase,false);}));
    EventManager.RegisterClassHandler(typeof(ButtonBase),UIElement.PreviewMouseLeftButtonDownEvent,new MouseButtonEventHandler(delegate(object sender,MouseButtonEventArgs e){Press(sender as ButtonBase,.96,65);}),true);
    EventManager.RegisterClassHandler(typeof(ButtonBase),UIElement.PreviewMouseLeftButtonUpEvent,new MouseButtonEventHandler(delegate(object sender,MouseButtonEventArgs e){Press(sender as ButtonBase,1,120);}),true);
-   EventManager.RegisterClassHandler(typeof(ButtonBase),Mouse.LostMouseCaptureEvent,new MouseEventHandler(delegate(object sender,MouseEventArgs e){Press(sender as ButtonBase,1,120);}),true);
-   EventManager.RegisterClassHandler(typeof(ButtonBase),ButtonBase.ClickEvent,new RoutedEventHandler(delegate(object sender,RoutedEventArgs e){var b=sender as ButtonBase;if(b==null||!b.IsVisible||!Allowed(b))return;var current=b.RenderTransform as ScaleTransform;if(current!=null&&current.HasAnimatedProperties)return;var scale=new ScaleTransform(1,1);b.RenderTransformOrigin=new Point(.5,.5);b.RenderTransform=scale;Animate(scale,ScaleTransform.ScaleXProperty,.95,1,140);Animate(scale,ScaleTransform.ScaleYProperty,.95,1,140);}),true);
+   EventManager.RegisterClassHandler(typeof(ButtonBase),Mouse.LostMouseCaptureEvent,new MouseEventHandler(delegate(object sender,MouseEventArgs e){Press(sender as ButtonBase,1,120);ResetHover(sender as ButtonBase);}),true);
+   EventManager.RegisterClassHandler(typeof(ButtonBase),FrameworkElement.UnloadedEvent,new RoutedEventHandler(delegate(object sender,RoutedEventArgs e){ResetHover(sender as ButtonBase);}),true);
+   EventManager.RegisterClassHandler(typeof(ButtonBase),ButtonBase.ClickEvent,new RoutedEventHandler(delegate(object sender,RoutedEventArgs e){var b=sender as ButtonBase;if(b!=null)b.Dispatcher.BeginInvoke(new Action(()=>ResetHover(b)),System.Windows.Threading.DispatcherPriority.Input);if(b==null||!b.IsVisible||!Allowed(b))return;var current=b.RenderTransform as ScaleTransform;if(current!=null&&current.HasAnimatedProperties)return;var scale=new ScaleTransform(1,1);b.RenderTransformOrigin=new Point(.5,.5);b.RenderTransform=scale;Animate(scale,ScaleTransform.ScaleXProperty,.95,1,140);Animate(scale,ScaleTransform.ScaleYProperty,.95,1,140);}),true);
   }
   static void Press(ButtonBase b,double target,int milliseconds){if(b==null||!b.IsVisible||!b.IsEnabled||!Allowed(b))return;var scale=b.RenderTransform as ScaleTransform;if(scale==null){scale=new ScaleTransform(1,1);b.RenderTransformOrigin=new Point(.5,.5);b.RenderTransform=scale;}Animate(scale,ScaleTransform.ScaleXProperty,scale.ScaleX,target,milliseconds);Animate(scale,ScaleTransform.ScaleYProperty,scale.ScaleY,target,milliseconds);}
   static void SidebarState(ListBoxItem row){
@@ -52,7 +53,13 @@ namespace Nota {
    var animation=ColorTransition(brush.Color,target.Color,130);
    animation.Completed+=delegate{if(ReferenceEquals(border.Background,brush))border.ClearValue(Border.BackgroundProperty);};brush.BeginAnimation(SolidColorBrush.ColorProperty,animation);
   }
-  static void Hover(ButtonBase button,bool over){if(button==null||!button.IsVisible||!button.IsEnabled)return;var template=button.Template;if(template==null)return;var border=(template.FindName("B",button)??template.FindName("Round",button)??template.FindName("ButtonBody",button)) as Border;if(border==null)return;var background=button.Background as SolidColorBrush;Color baseColor=background==null?Colors.Transparent:background.Color;var current=border.Background as SolidColorBrush;Color from=current==null?baseColor:current.Color;
+  public static void ResetHover(ButtonBase button){
+   if(button==null||button.Template==null)return;
+   var border=(button.Template.FindName("B",button)??button.Template.FindName("Round",button)??button.Template.FindName("ButtonBody",button)) as Border;
+   // Remove only the temporary paint; the template keeps the actual selected state.
+   if(border!=null)border.ClearValue(Border.BackgroundProperty);
+  }
+  static void Hover(ButtonBase button,bool over){if(button==null)return;if(!button.IsVisible||!button.IsEnabled){if(!over)ResetHover(button);return;}var template=button.Template;if(template==null)return;var border=(template.FindName("B",button)??template.FindName("Round",button)??template.FindName("ButtonBody",button)) as Border;if(border==null)return;var background=button.Background as SolidColorBrush;Color baseColor=background==null?Colors.Transparent:background.Color;var current=border.Background as SolidColorBrush;Color from=current==null?baseColor:current.Color;
    if(Equals(button.Tag,"image")||Equals(button.Tag,"goquote"))return;
    var hover=button.TryFindResource("Hover") as SolidColorBrush;Color to=over?(baseColor.A==0?(hover==null?baseColor:hover.Color):Blend(baseColor,(button.Foreground as SolidColorBrush??Brushes.White).Color,.045)):baseColor;
    if(!Allowed(button)){border.Background=new SolidColorBrush(to);if(!over)border.SetBinding(Border.BackgroundProperty,new Binding("Background"){Source=button});return;}

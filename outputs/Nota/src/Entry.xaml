@@ -8,7 +8,13 @@
  </DataTemplate.Resources>
  <StackPanel>
   <TextBlock Text="{Binding DayLabel}" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Muted}" Margin="0,20,0,16"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding ShowDay}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
-  <Grid x:Name="UnreadDivider" Margin="0,14,0,10"><Grid.Style><Style TargetType="Grid"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding UnreadStart}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></Grid.Style><Border Height="1" Background="{DynamicResource Accent}" VerticalAlignment="Center" Opacity=".6"/><Border HorizontalAlignment="Center" Background="{DynamicResource AppBg}" Padding="10,0"><TextBlock Text="Nuovi messaggi" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/></Border></Grid>
+  <Grid x:Name="UnreadDivider" Margin="0,14,0,10" IsHitTestVisible="False">
+   <Grid.Style><Style TargetType="Grid"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding UnreadStart}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></Grid.Style>
+   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+   <Border Height="1" Background="{DynamicResource Accent}" VerticalAlignment="Center" Opacity=".6"/>
+   <Border Grid.Column="1" Padding="10,0"><TextBlock Text="Nuovi messaggi" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/></Border>
+   <Border Grid.Column="2" Height="1" Background="{DynamicResource Accent}" VerticalAlignment="Center" Opacity=".6"/>
+  </Grid>
   <Grid x:Name="MessageRow" Background="Transparent"><Grid.Style><Style TargetType="Grid"><Setter Property="Margin" Value="0,0,0,0"/><Style.Triggers><DataTrigger Binding="{Binding StartsGroup}" Value="True"><Setter Property="Margin" Value="0,9,0,0"/></DataTrigger></Style.Triggers></Style></Grid.Style>
    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
    <CheckBox Tag="select" IsChecked="{Binding IsSelected,Mode=OneWay}" Margin="0,12,10,0" VerticalAlignment="Top" ToolTip="Seleziona messaggio" AutomationProperties.Name="Seleziona messaggio"><CheckBox.Style><Style TargetType="CheckBox" BasedOn="{StaticResource SelectMessage}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsSelecting}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></CheckBox.Style></CheckBox>

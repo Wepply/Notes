@@ -86,7 +86,7 @@ namespace Nota {
    Find<Border>("ComposerArea").Background=new SolidColorBrush(color);
    PositionDesktop();
   }
-  void PositionDesktop(){if(desktopMode&&desktopWindow!=null&&new WindowInteropHelper(desktopWindow).Handle!=IntPtr.Zero)WindowSupport.DockAboveTaskbar(desktopWindow,this,store.Data.Appearance.DesktopWidth,store.Data.Appearance.DesktopPosition,store.Data.Appearance.DesktopHeight);}
+  void PositionDesktop(){PositionDesktopOrb();if(desktopMode&&desktopWindow!=null&&new WindowInteropHelper(desktopWindow).Handle!=IntPtr.Zero)WindowSupport.DockAboveTaskbar(desktopWindow,this,store.Data.Appearance.DesktopWidth,store.Data.Appearance.DesktopPosition,store.Data.Appearance.DesktopHeight);}
   void SetDesktopHover(bool over){if(!desktopMode||desktopCollapsed)return;desktopHover=over;if(over)SetDesktopRevealed(true);else ScheduleDesktopFade();}
   void ScheduleDesktopFade(){if(!desktopMode||desktopCollapsed)return;desktopFadeTimer.Stop();desktopFadeTimer.Start();}
   void EvaluateDesktopVisibility(){if(desktopMode)SetDesktopRevealed(desktopHover||desktopFocus||desktopInteractions>0);}

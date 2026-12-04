@@ -178,6 +178,7 @@ namespace Nota {
   void SetButtonActive(Button button,bool active) {
    if(active) {button.SetResourceReference(Button.BackgroundProperty,"Selection");button.SetResourceReference(Button.ForegroundProperty,"Text");}
    else {button.ClearValue(Button.BackgroundProperty);button.ClearValue(Button.ForegroundProperty);}
+   UiMotion.ResetHover(button);
   }
   ContextMenu BuildChatMenu(){return BuildSidebarChatMenu(chat);}
   void DeleteChat(Chat target){if(!Confirm("Elimina chat","Eliminare «"+target.Name+"» e i messaggi su questo PC? Puoi annullare l'ultima eliminazione.","Elimina"))return;if(editing!=null&&!CommitEdit())return;if(!SafeSaveDraft())return;RememberDelete();store.Data.Chats.Remove(target);store.Data.Network.Outbox.RemoveAll(p=>p.ChatId==target.Id);if(target.IsPerson){foreach(var peer in store.Data.Network.Peers.Where(p=>target.Members.Contains(p.Id)))peer.Hidden=true;}if(store.Data.Chats.Count==0)store.Data.Chats.Add(new Chat());store.Data.Selected=chat==target?store.Data.Chats[0].Id:chat.Id;Save();ReloadChats(store.Data.Selected);}
