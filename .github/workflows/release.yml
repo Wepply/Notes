@@ -1,0 +1,48 @@
+name: Pacchetti Nota
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.release.id }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: ${{ !github.event.release.prerelease && !github.event.release.draft }}
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          fetch-depth: 0
+      - name: Verifica provenienza da main
+        shell: pwsh
+        run: |
+          git fetch origin main
+          if ($LASTEXITCODE -ne 0) { throw 'Impossibile leggere main' }
+          git merge-base --is-ancestor HEAD origin/main
+          if ($LASTEXITCODE -ne 0) { throw 'Il tag della release deve appartenere alla cronologia di main' }
+      - name: Compila e prepara i pacchetti
+        shell: pwsh
+        env:
+          NOTA_RELEASE_NAME: ${{ github.event.release.name }}
+        run: |
+          ./outputs/Nota/Pacchetto.ps1 -ReleaseName $env:NOTA_RELEASE_NAME
+      - name: Verifica aggiornamenti e rollback
+        shell: pwsh
+        run: |
+          ./tests/Verifica-Aggiornamenti.ps1 -CandidatePath ./outputs/Nota/dist/Nota.exe
+      - name: Allega i pacchetti alla release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTA_TAG: ${{ github.event.release.tag_name }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release upload $env:NOTA_TAG ./outputs/Nota/dist/Nota-Setup.exe ./outputs/Nota/dist/Nota-portatile.zip ./outputs/Nota/dist/Nota-update.zip ./outputs/Nota/dist/SHA256SUMS.txt --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Caricamento dei pacchetti non riuscito' }

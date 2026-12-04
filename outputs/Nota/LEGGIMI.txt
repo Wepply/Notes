@@ -1,5 +1,18 @@
 ﻿NOTA
 
+AGGIORNAMENTI AUTOMATICI
+A ogni avvio Nota controlla l'ultima release pubblica della repo GitHub Notes.
+Solo le release definitive da main attivano l'aggiornamento: i commit non bastano.
+Il numero è nel nome della release, per esempio 4.1.0 o Nota 4.1.0.
+La versione installata è in basso a sinistra nella sidebar: clic per controllare.
+Se trova un aggiornamento, Nota mostra il download, salva le bozze e si riavvia
+nella modalità corrente. Se hai le impostazioni aperte, aspetta che le chiudi.
+Se qualcosa non riesce, usa Aggiorna Nota in fondo alla sidebar; il tasto destro
+permette anche di aprire la pagina GitHub e scaricare l'installer manualmente.
+L'app resta utilizzabile senza rete. Nessun token è incluso nell'app.
+L'updater conserva i file precedenti e li ripristina se la nuova build non parte.
+Note, immagini, preferenze e percorso dei dati non vengono sostituiti.
+
 AGGIORNAMENTO 4.0.2
 In Impostazioni → Personalizza → Barra puoi attivare le anteprime anche quando
 la barra è chiusa nel logo. L'opzione è separata dalle anteprime a barra aperta

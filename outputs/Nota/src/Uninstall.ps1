@@ -42,11 +42,32 @@ if($PurgeData){
         foreach($cache in Get-ChildItem -LiteralPath $cacheBase -Directory){if($cache.Name -match ('^'+$hash+'-[0-9]+$')){Assert-DirectPath $cache.FullName;foreach($child in Get-ChildItem -LiteralPath $cache.FullName -Recurse -Force){if($child.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Cache con collegamenti: rimozione interrotta'}};$plan.Add($cache.FullName)}}
     }
 }
+$updates=Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Nota\Updates'
+if(Test-Path -LiteralPath $updates){
+    Assert-DirectPath $updates
+    $targetExe=Join-Path $folder 'Nota.exe'
+    foreach($stage in Get-ChildItem -LiteralPath $updates -Directory){
+        if($stage.Name -notmatch '^[a-f0-9]{32}$'){continue}
+        Assert-DirectPath $stage.FullName
+        $jobFile=Join-Path $stage.FullName 'job.json'
+        if(-not (Test-Path -LiteralPath $jobFile) -or (Get-Item -LiteralPath $jobFile).Length -gt 32768){continue}
+        try{$job=Get-Content -LiteralPath $jobFile -Raw | ConvertFrom-Json}catch{continue}
+        if($job.Target -ne $targetExe){continue}
+        if(-not $PlanOnly -and @(Get-Process UpdateHost -ErrorAction SilentlyContinue | Where-Object Path -eq (Join-Path $stage.FullName 'UpdateHost.exe')).Count){throw 'Attendi la fine degli aggiornamenti prima di disinstallare.'}
+        foreach($child in Get-ChildItem -LiteralPath $stage.FullName -Recurse -Force){if($child.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Cache aggiornamenti con collegamenti: rimozione interrotta'}}
+        $plan.Add($stage.FullName)
+    }
+    $sha=[Security.Cryptography.SHA256]::Create()
+    $resultName=[BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($targetExe.ToUpperInvariant()))).Replace('-','')+'.json'
+    $sha.Dispose()
+    $resultPath=Join-Path $updates $resultName
+    if(Test-Path -LiteralPath $resultPath){$plan.Add($resultPath)}
+}
 if($PlanOnly){$plan.ToArray() | ConvertTo-Json;exit 0}
 $exe=Join-Path $folder 'Nota.exe'
 $shortcut=Join-Path ([Environment]::GetFolderPath('Programs')) 'Nota.lnk'
 if(Test-Path -LiteralPath $shortcut){$shell=New-Object -ComObject WScript.Shell;$link=$shell.CreateShortcut($shortcut);if($link.TargetPath -eq $exe){Remove-Item -LiteralPath $shortcut};[Runtime.InteropServices.Marshal]::FinalReleaseComObject($link)|Out-Null;[Runtime.InteropServices.Marshal]::FinalReleaseComObject($shell)|Out-Null}
 foreach($target in $plan){if(Test-Path -LiteralPath $target){Remove-Item -LiteralPath $target -Recurse -Force}}
 Remove-Item -LiteralPath $registration
-foreach($directory in @($data,$folder)){if($directory -and (Test-Path -LiteralPath $directory) -and @(Get-ChildItem -LiteralPath $directory -Force).Count -eq 0){Remove-Item -LiteralPath $directory}}
+foreach($directory in @($data,$folder,$updates)){if($directory -and (Test-Path -LiteralPath $directory) -and @(Get-ChildItem -LiteralPath $directory -Force).Count -eq 0){Remove-Item -LiteralPath $directory}}
 if($PurgeData){$parent=Split-Path -Parent $data;if($parent -eq (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Nota') -and @(Get-ChildItem -LiteralPath $parent -Force).Count -eq 0){Remove-Item -LiteralPath $parent}}

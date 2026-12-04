@@ -112,7 +112,7 @@ namespace Nota {
    InitializeLayout();
    InitializeMotion();
    InitializeConversationFlow();
-   InitializeDesktopMode();InitializeIntegrations();InitializeExperience();InitializeRetention();
+   InitializeDesktopMode();InitializeIntegrations();InitializeExperience();InitializeRetention();InitializeUpdates();
    Microsoft.Win32.SystemEvents.UserPreferenceChanged += SystemThemeChanged;
   }
   T Find<T>(string name) where T : FrameworkElement { return (T)root.FindName(name); }
@@ -369,7 +369,11 @@ namespace Nota {
   void Toggle() {if(desktopMode){FocusDesktop(true);return;} if (!chatLocked&&IsVisible && IsActive && WindowState!=WindowState.Minimized) HideWindow(); else ShowWindow(); }
   void Quit() {
    draftTimer.Stop(); if (editing != null && !CommitEdit()) return; if (!SafeSaveDraft()) return;
-   quitting = true;RememberConversation();Save();if(retentionTimer!=null)retentionTimer.Stop();store.ClearCache();StopNearby();if(desktopFadeTimer!=null)desktopFadeTimer.Stop();ReleaseShareManager(); Microsoft.Win32.SystemEvents.UserPreferenceChanged -= SystemThemeChanged; if (hook != null) hook.Dispose(); UnregisterHotKey(handle,1); if (tray != null) tray.Dispose(); brandOnDarkIcon.Dispose(); brandOnLightIcon.Dispose();if(customLogoIcon!=null)customLogoIcon.Dispose(); Application.Current.Shutdown();
+   RememberConversation();if(!Save())return;FinishQuit();
+  }
+  void FinishQuit(bool updating=false) {
+   if(!updating)CancelUpdateRestart();
+   quitting = true;updateCancellation.Cancel();if(updateRestartTimer!=null)updateRestartTimer.Stop();if(retentionTimer!=null)retentionTimer.Stop();store.ClearCache();StopNearby();if(desktopFadeTimer!=null)desktopFadeTimer.Stop();ReleaseShareManager(); Microsoft.Win32.SystemEvents.UserPreferenceChanged -= SystemThemeChanged; if (hook != null) hook.Dispose(); UnregisterHotKey(handle,1); if (tray != null) tray.Dispose(); brandOnDarkIcon.Dispose(); brandOnLightIcon.Dispose();if(customLogoIcon!=null)customLogoIcon.Dispose(); Application.Current.Shutdown();
   }
   [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr h,int id,uint modifiers,uint key);
   [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h,int id);
@@ -424,6 +428,7 @@ namespace Nota {
   static Mutex instance;
   [STAThread] public static void Main(string[] args) {
    try {
+    if(UpdateInstaller.Handle(args))return;
     if(Installation.Handle(args))return;
     int wait=Array.IndexOf(args,"--wait-for");int previous;
     if(wait>=0&&wait+1<args.Length&&int.TryParse(args[wait+1],out previous)) {
@@ -433,18 +438,22 @@ namespace Nota {
     int at = Array.IndexOf(args,"--data"); if (at >= 0 && at + 1 < args.Length) root = Path.GetFullPath(args[at+1]);
     string hash; using(var sha = System.Security.Cryptography.SHA256.Create()) hash = BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(LocationTransfer.Full(root).ToUpperInvariant()))).Replace("-","").Substring(0,24);
     ShowMessage=RegisterWindowMessage("Nota.Show.2026."+hash);
-    bool created; instance = new Mutex(true,"Local\\Nota-" + hash,out created);
+    bool created; instance = new Mutex(false,"Local\\Nota-" + hash);
+    try{created=instance.WaitOne(0,false);}catch(AbandonedMutexException){created=true;}
     if (!created) { AllowSetForegroundWindow(-1);PostMessage(new IntPtr(0xffff),ShowMessage,IntPtr.Zero,IntPtr.Zero);instance.Dispose();return; }
     RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
     var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
     var store = new Store(root); var window = new MainWindow(store); app.MainWindow = window;
     app.SessionEnding += delegate { store.Save(); };
     app.Exit += delegate { instance.ReleaseMutex(); instance.Dispose(); };
-    if(Array.IndexOf(args,"--background")>=0)new WindowInteropHelper(window).EnsureHandle();else window.Show();
+    int resume=Array.IndexOf(args,"--resume-mode");bool desktopResume=resume>=0&&resume+1<args.Length&&(args[resume+1]=="bar"||args[resume+1]=="orb");
+    if(Array.IndexOf(args,"--background")>=0||desktopResume)new WindowInteropHelper(window).EnsureHandle();else window.Show();
+    window.RestoreUpdateMode(args);
+    window.Dispatcher.BeginInvoke(new Action(()=>window.StartUpdates(args)),DispatcherPriority.ApplicationIdle);
     app.Run();
    } catch(Exception e) {
     try { File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"errore-avvio.txt"),e.ToString()); } catch { }
-    if(args.Contains("--install-silent")){Environment.ExitCode=1;return;}
+    if(args.Contains("--install-silent")||args.Contains("--after-update")){Environment.ExitCode=1;return;}
     StartupNotice.Show("Nota non riesce ad avviarsi.\n" + e.Message);
    }
   }

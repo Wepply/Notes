@@ -4,6 +4,12 @@ App Windows leggera per appunti personali organizzati come chat: testo, immagini
 citazioni, attività completate e condivisione. Interfaccia nativa WPF, dati locali,
 nessun account richiesto per l'uso personale.
 
+**Aggiornamenti automatici:** a ogni avvio Nota controlla l'ultima release pubblica
+su GitHub, scarica e verifica il pacchetto, salva la bozza e si riavvia. Versione,
+avanzamento e pulsante per riprovare sono in fondo alla sidebar. I semplici commit
+non attivano aggiornamenti. Il nome della release determina la versione del
+binario; il tag deve appartenere a main. [Guida alle release](docs/aggiornamenti.md).
+
 La versione 4.0.2 aggiunge anteprime facoltative sopra il logo della barra chiusa:
 il clic apre la chat di origine e mette il focus sulla scrittura. Il marchio è
 senza fondino e dispone di contrasto automatico, bianco, nero o due colori propri.
@@ -22,7 +28,7 @@ su un desktop Win32 isolato, mai mostrato all'utente.
 ## Sorgenti e compilazione
 
 Il progetto è in `outputs/Nota/`. Richiede Windows, .NET Framework 4.8 e il Windows
-SDK 10.0.19041.0 per l'integrazione con il pannello di condivisione.
+SDK 10 per l'integrazione con il pannello di condivisione.
 
 ```powershell
 .\outputs\Nota\Compila.ps1
