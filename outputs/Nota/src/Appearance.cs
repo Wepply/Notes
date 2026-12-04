@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -93,13 +93,13 @@ namespace Nota {
    var row=new Grid();row.ColumnDefinitions.Add(new ColumnDefinition());row.ColumnDefinitions.Add(new ColumnDefinition {Width=GridLength.Auto});row.ColumnDefinitions.Add(new ColumnDefinition {Width=new GridLength(92)});border.Child=row;
    row.Children.Add(new TextBlock {Text=label,FontSize=12,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,8,0),VerticalAlignment=VerticalAlignment.Center});
    var swatch=new Border {Width=16,Height=16,CornerRadius=new CornerRadius(8),Background=new SolidColorBrush(ParseColor(initial))};
-   var picker=new Button {Content=swatch,Padding=new Thickness(9,5,9,5),ToolTip="Scegli colore"};Grid.SetColumn(picker,1);row.Children.Add(picker);
+   var picker=new Button {Content=swatch,Padding=new Thickness(9,5,9,5),ToolTip=L.T("Choose color")};Grid.SetColumn(picker,1);row.Children.Add(picker);
    var hex=new TextBox {Text=initial,MaxLength=7,FontSize=12,Padding=new Thickness(7,6,7,6),BorderThickness=new Thickness(1),VerticalContentAlignment=VerticalAlignment.Center};hex.SetResourceReference(TextBox.BorderBrushProperty,"Line");System.Windows.Automation.AutomationProperties.SetName(hex,label);Grid.SetColumn(hex,2);row.Children.Add(hex);
    Action commit=delegate {
     var value=hex.Text.Trim().ToUpperInvariant(); var invalid=(System.Collections.Generic.HashSet<TextBox>)validation.Tag;
     if(!Palette.Valid(value)) invalid.Add(hex);
     else {invalid.Remove(hex);set(value);swatch.Background=new SolidColorBrush(ParseColor(value));ApplyAppearance();}
-    validation.Text=invalid.Count>0?"Usa un colore esadecimale, per esempio #5482FF.":"";
+    validation.Text=invalid.Count>0?L.T("Use a hex color, such as #5482FF."):"";
    };
    hex.TextChanged+=delegate {commit();};
    picker.Click+=delegate {

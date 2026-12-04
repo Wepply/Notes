@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -77,10 +77,10 @@ namespace Nota {
   void ShowOrbPreview(Chat target,Entry note){
    var content=new StackPanel();var sender=new TextBlock{Text=target.IsGroup?target.Name+" · "+note.SenderName:target.Name,FontSize=11,FontWeight=FontWeights.SemiBold,TextTrimming=TextTrimming.CharacterEllipsis,Margin=new Thickness(0,0,0,4)};sender.SetResourceReference(TextBlock.ForegroundProperty,"LeftText");content.Children.Add(sender);
    if(note.Images.Count>0)content.Children.Add(new Image{Source=GalleryThumbnail(note.Images[0],280),Height=82,Stretch=Stretch.UniformToFill,Margin=new Thickness(0,0,0,6)});
-   string text=string.IsNullOrEmpty(note.Text)?(note.Quote!=null?note.Quote.Text:note.Images.Count>0?"Immagine":"Messaggio"):note.Text;
+   string text=string.IsNullOrEmpty(note.Text)?(note.Quote!=null?note.Quote.Text:note.Images.Count>0?L.T("Image"):L.T("Message")):note.Text;
    var caption=new TextBlock{Text=(note.Done?"FATTO | ":"")+(text??""),FontSize=13,TextWrapping=TextWrapping.Wrap,TextTrimming=TextTrimming.CharacterEllipsis,MaxHeight=55};caption.SetResourceReference(TextBlock.ForegroundProperty,"LeftText");content.Children.Add(caption);
    orbPreviewRevision++;orbPreviewChatId=target.Id;orbPreview.Child=content;orbPreview.Visibility=Visibility.Visible;orbPreview.Opacity=.78;PositionOrbPreview();
-   System.Windows.Automation.AutomationProperties.SetName(orbPreview,"Apri chat "+target.Name);orbPreview.ToolTip="Apri chat "+target.Name;
+   System.Windows.Automation.AutomationProperties.SetName(orbPreview,L.T("Open chat ")+target.Name);orbPreview.ToolTip=L.T("Open chat ")+target.Name;
    orbPreview.RenderTransform=new TranslateTransform();if(MotionActive){UiMotion.Animate((TranslateTransform)orbPreview.RenderTransform,TranslateTransform.YProperty,12,0,180);UiMotion.Animate(orbPreview,UIElement.OpacityProperty,0,.78,150);}
    orbPreviewTimer.Stop();orbPreviewTimer.Start();
   }
@@ -93,12 +93,12 @@ namespace Nota {
    orbPreviewTimer.Stop();int version=orbPreviewRevision;if(MotionActive)UiMotion.Exit(orbPreview,delegate{if(version==orbPreviewRevision)HideOrbPreview();});else HideOrbPreview();
   }
   void BuildCollapsedPreviewSettings(Panel body,Window owner,TextBlock validation,Action rebuild){
-   body.Children.Add(SettingsToggle("Anteprima dei messaggi con barra chiusa nel logo",store.Data.Appearance.DesktopCollapsedPreview,v=>{store.Data.Appearance.DesktopCollapsedPreview=v;if(!v)HideOrbPreview();}));
-   var heading=SettingsText("Logo della barra chiusa",13);heading.Margin=new Thickness(0,20,0,8);body.Children.Add(heading);
-   body.Children.Add(SettingsSegments(new[]{"Automatico","Bianco","Nero","Due colori"},new[]{"Auto","White","Black","Custom"},store.Data.Appearance.DesktopLogoMode,"orb-logo:",value=>{if(validation.Text.Length>0)return;store.Data.Appearance.DesktopLogoMode=value;ApplyDesktopOrbAppearance();UpdateAutomaticDesktopLogo();rebuild();}));
+   body.Children.Add(SettingsToggle(L.T("Preview incoming messages when collapsed to the logo"),store.Data.Appearance.DesktopCollapsedPreview,v=>{store.Data.Appearance.DesktopCollapsedPreview=v;if(!v)HideOrbPreview();}));
+   var heading=SettingsText(L.T("Collapsed bar logo"),13);heading.Margin=new Thickness(0,20,0,8);body.Children.Add(heading);
+   body.Children.Add(SettingsSegments(new[]{L.T("Automatic"),L.T("White"),L.T("Black"),L.T("Two colors")},new[]{"Auto","White","Black","Custom"},store.Data.Appearance.DesktopLogoMode,"orb-logo:",value=>{if(validation.Text.Length>0)return;store.Data.Appearance.DesktopLogoMode=value;ApplyDesktopOrbAppearance();UpdateAutomaticDesktopLogo();rebuild();}));
    if(store.Data.Appearance.DesktopLogoMode=="Custom"){
-    var colors=new StackPanel();AddColorRow(colors,owner,"Logo barra · colore 1",store.Data.Appearance.DesktopLogoColor,v=>store.Data.Appearance.DesktopLogoColor=v,validation);AddColorRow(colors,owner,"Logo barra · colore 2",store.Data.Appearance.DesktopLogoSecondaryColor,v=>store.Data.Appearance.DesktopLogoSecondaryColor=v,validation);body.Children.Add(SettingsCard(colors));
-   }else body.Children.Add(SettingsText("Senza sfondo. Automatico adatta il logo alla luminosità delle finestre sottostanti.",11,true));
+    var colors=new StackPanel();AddColorRow(colors,owner,L.T("Bar logo · color 1"),store.Data.Appearance.DesktopLogoColor,v=>store.Data.Appearance.DesktopLogoColor=v,validation);AddColorRow(colors,owner,L.T("Bar logo · color 2"),store.Data.Appearance.DesktopLogoSecondaryColor,v=>store.Data.Appearance.DesktopLogoSecondaryColor=v,validation);body.Children.Add(SettingsCard(colors));
+   }else body.Children.Add(SettingsText(L.T("No background. Automatic adjusts the logo to the brightness of the windows underneath."),11,true));
   }
  }
 }

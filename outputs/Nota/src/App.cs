@@ -61,7 +61,7 @@ namespace Nota {
   readonly QuickSend quickSend = new QuickSend();
   readonly Stopwatch inputClock = Stopwatch.StartNew();
   public MainWindow(Store s) {
-   store = s; Thumbnail.Store = s;
+   store = s; Thumbnail.Store = s; L.Language=s.Data.Preferences.Language;
    Title = "Nota"; Width = 800; Height = 640; MinWidth = 490; MinHeight = 390;
    WindowStartupLocation = WindowStartupLocation.CenterScreen;
    WindowStyle = WindowStyle.None;
@@ -69,7 +69,7 @@ namespace Nota {
    WindowSupport.Attach(this);
    FontFamily = new FontFamily("Segoe UI"); FontSize = 13;
    using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml"))
-   using (var reader = new StreamReader(stream)) root = (Grid)XamlReader.Parse(reader.ReadToEnd().Replace("_ASSEMBLY_",Assembly.GetExecutingAssembly().GetName().Name));
+   using (var reader = new StreamReader(stream)) root = (Grid)XamlReader.Parse(L.Xaml(reader.ReadToEnd().Replace("_ASSEMBLY_",Assembly.GetExecutingAssembly().GetName().Name)));
    Content = root;
    using(var brand=Assembly.GetExecutingAssembly().GetManifestResourceStream("Brand.xaml")) root.Resources.MergedDictionaries.Add((ResourceDictionary)XamlReader.Load(brand));
    brandOnDarkIcon=LoadBrandIcon("Nota.ico"); brandOnLightIcon=LoadBrandIcon("Nota-light.ico");
@@ -105,7 +105,7 @@ namespace Nota {
    Closing += delegate(object sender, System.ComponentModel.CancelEventArgs e) { if (!quitting) { e.Cancel = true; HideWindow(); } };
    StateChanged += delegate { if(chatLocked&&WindowState==WindowState.Minimized){WindowState=WindowState.Normal;return;} if (WindowState != WindowState.Minimized) restoreState=WindowState; Find<Button>("Maximize").Content=WindowState==WindowState.Maximized ? "\uE923" : "\uE922"; };
    SourceInitialized += delegate { InitNative(); };
-   Loaded += delegate { AnimateWindowEntry();composer.Focus(); if (s.Warning != null) Notice("Recupero archivio", s.Warning); };
+   Loaded += delegate { AnimateWindowEntry();composer.Focus(); if (s.Warning != null) Notice(L.T("Archive recovery"), s.Warning); };
    ReloadChats(store.Data.Selected); ApplySidebar();
    InitializeMessageActions();
    InitializeChatOrganization();
@@ -121,7 +121,7 @@ namespace Nota {
   DataTemplate MakeEntryTemplate() {
    using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Entry.xaml"))
    using(var reader=new StreamReader(stream)){
-    var xml=new System.Xml.XmlDocument{XmlResolver=null};xml.LoadXml(reader.ReadToEnd().Replace("_ASSEMBLY_",Assembly.GetExecutingAssembly().GetName().Name));var ns=new System.Xml.XmlNamespaceManager(xml.NameTable);ns.AddNamespace("x","http://schemas.microsoft.com/winfx/2006/xaml");var panel=xml.SelectSingleNode("//*[@x:Name='HoverActions']",ns);
+    var xml=new System.Xml.XmlDocument{XmlResolver=null};xml.LoadXml(L.Xaml(reader.ReadToEnd().Replace("_ASSEMBLY_",Assembly.GetExecutingAssembly().GetName().Name)));var ns=new System.Xml.XmlNamespaceManager(xml.NameTable);ns.AddNamespace("x","http://schemas.microsoft.com/winfx/2006/xaml");var panel=xml.SelectSingleNode("//*[@x:Name='HoverActions']",ns);
     var children=panel.ChildNodes.Cast<System.Xml.XmlNode>().OfType<System.Xml.XmlElement>().ToDictionary(e=>e.GetAttribute("Tag"));foreach(string action in store.Data.Preferences.HoverActions.Concat(children.Keys.Except(store.Data.Preferences.HoverActions)).ToList()){System.Xml.XmlElement element;if(children.TryGetValue(action,out element)){element.SetAttribute("Visibility",action=="edit"&&store.Data.Preferences.HoverActions.Contains("edit")?"{Binding CanEdit,Converter={StaticResource BoolVisible}}":"{DynamicResource Action:"+action+"}");panel.AppendChild(element);}}return (DataTemplate)XamlReader.Parse(xml.OuterXml);
    }
   }
@@ -144,7 +144,7 @@ namespace Nota {
   }
   bool Save() {
    try { store.Save(); return true; }
-   catch (Exception e) { Notice("Salvataggio non riuscito", "Non riesco a salvare: " + e.Message + "\nI dati sono ancora aperti: non uscire dall'app."); return false; }
+   catch (Exception e) { Notice(L.T("Could not save"), L.T("Could not save: ") + e.Message + L.T("\nYour data is still open. Do not quit the app.")); return false; }
   }
   bool SafeSaveDraft() {
    if (loading || chat == null || editing != null) return true;
@@ -159,10 +159,10 @@ namespace Nota {
    string q = search.Text.Trim();
    var view = chat.Entries.Where(n => q.Length == 0 || n.Text.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0).ToList();
    ReconcileEntries(view,q,bottom);Find<StackPanel>("Empty").Visibility = view.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-   Find<TextBlock>("EmptyCaption").Text = chat.Entries.Count == 0 ? "Nessuna nota." : "Nessun risultato.";
+   Find<TextBlock>("EmptyCaption").Text = chat.Entries.Count == 0 ? L.T("No notes yet.") : L.T("No results.");
   }
   void NewChat() {
-   var name = Ask("Nuova chat", "Come vuoi chiamare questo spazio?", ""); if (name == null) return;
+   var name = Ask(L.T("New chat"), L.T("What would you like to call this space?"), ""); if (name == null) return;
    if (editing != null && !CommitEdit()) return; if (!SafeSaveDraft()) return;
    try { var c = store.AddChat(name); ReloadChats(c.Id); composer.Focus(); } catch (Exception e) { Error(e); }
   }
@@ -181,15 +181,15 @@ namespace Nota {
    UiMotion.ResetHover(button);
   }
   ContextMenu BuildChatMenu(){return BuildSidebarChatMenu(chat);}
-  void DeleteChat(Chat target){if(!Confirm("Elimina chat","Eliminare «"+target.Name+"» e i messaggi su questo PC? Puoi annullare l'ultima eliminazione.","Elimina"))return;if(editing!=null&&!CommitEdit())return;if(!SafeSaveDraft())return;RememberDelete();store.Data.Chats.Remove(target);store.Data.Network.Outbox.RemoveAll(p=>p.ChatId==target.Id);if(target.IsPerson){foreach(var peer in store.Data.Network.Peers.Where(p=>target.Members.Contains(p.Id)))peer.Hidden=true;}if(store.Data.Chats.Count==0)store.Data.Chats.Add(new Chat());store.Data.Selected=chat==target?store.Data.Chats[0].Id:chat.Id;Save();ReloadChats(store.Data.Selected);}
+  void DeleteChat(Chat target){if(!Confirm(L.T("Delete chat"),L.T("Delete “")+target.Name+L.T("” and its messages on this PC? You can undo the last deletion."),L.T("Delete")))return;if(editing!=null&&!CommitEdit())return;if(!SafeSaveDraft())return;RememberDelete();store.Data.Chats.Remove(target);store.Data.Network.Outbox.RemoveAll(p=>p.ChatId==target.Id);if(target.IsPerson){foreach(var peer in store.Data.Network.Peers.Where(p=>target.Members.Contains(p.Id)))peer.Hidden=true;}if(store.Data.Chats.Count==0)store.Data.Chats.Add(new Chat());store.Data.Selected=chat==target?store.Data.Chats[0].Id:chat.Id;Save();ReloadChats(store.Data.Selected);}
   string Ask(string heading, string caption, string initial) {
    var w=CreateDialog(heading,390,235);
    var panel=new StackPanel {Margin=new Thickness(23,12,23,23)};w.Body=panel;
    panel.Children.Add(new TextBlock {Text=caption,Margin=new Thickness(0,0,0,12)});
    var box=new TextBox {Text=initial,Padding=new Thickness(9),MaxLength=70};panel.Children.Add(box);
    var actions=new StackPanel {Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(0,20,0,0)};panel.Children.Add(actions);
-   var cancel=DialogButton("Annulla");cancel.IsCancel=true;cancel.Click+=delegate{w.Close();};actions.Children.Add(cancel);
-   var save=DialogButton("Salva",true);save.IsDefault=true;save.IsEnabled=!string.IsNullOrWhiteSpace(initial);actions.Children.Add(save);
+   var cancel=DialogButton(L.T("Cancel"));cancel.IsCancel=true;cancel.Click+=delegate{w.Close();};actions.Children.Add(cancel);
+   var save=DialogButton(L.T("Save"),true);save.IsDefault=true;save.IsEnabled=!string.IsNullOrWhiteSpace(initial);actions.Children.Add(save);
    box.TextChanged+=delegate{save.IsEnabled=!string.IsNullOrWhiteSpace(box.Text);};save.Click+=delegate{if(save.IsEnabled)w.Accept(box.Text.Trim());};
    w.Loaded+=delegate{box.Focus();box.SelectAll();};return OpenDialog(w)?(string)w.Result:null;
   }
@@ -202,7 +202,7 @@ namespace Nota {
    StopTyping();
    if (editing != null) { if (!CommitEdit()) return null; StopEditing(); }
    else {
-    try { if(chat.IsNetwork&&(composer.Text.Length>100000||pending.Concat(chat.DraftQuote==null?new List<string>():chat.DraftQuote.Images).Distinct().Sum(f=>new FileInfo(store.ImagePath(f)).Length)>16*1024*1024))throw new IOException("Per una chat in rete usa al massimo 100.000 caratteri e 16 MB di immagini per messaggio.");created = store.AddEntry(chat, composer.Text, pending); }
+    try { if(chat.IsNetwork&&(composer.Text.Length>100000||pending.Concat(chat.DraftQuote==null?new List<string>():chat.DraftQuote.Images).Distinct().Sum(f=>new FileInfo(store.ImagePath(f)).Length)>16*1024*1024))throw new IOException(L.T("Local chats support up to 100,000 characters and 16 MB of images per message."));created = store.AddEntry(chat, composer.Text, pending); }
     catch(Exception e) { Error(e); return null; }
     loading = true; composer.Clear(); pending.Clear(); loading = false; RenderPending();
    }
@@ -213,7 +213,7 @@ namespace Nota {
   bool CommitEdit() {
    if (editing == null) return true;
    if(chat.IsNetwork&&editing.SenderId!=store.Data.Profile.Id){StopEditing();return false;}
-   if (string.IsNullOrWhiteSpace(composer.Text) && pending.Count == 0) { Notice("Nota vuota","Aggiungi qualcosa oppure annulla la modifica."); return false; }
+   if (string.IsNullOrWhiteSpace(composer.Text) && pending.Count == 0) { Notice(L.T("Empty note"),L.T("Add something or cancel editing.")); return false; }
    editing.Text = composer.Text.Trim(); editing.Images = new List<string>(pending);
    if (!Save()) return false; StopEditing(); return true;
   }
@@ -235,13 +235,13 @@ namespace Nota {
    quickSend.Clear();
    if(action=="side"&&chat.IsNetwork)return;
    if(action=="edit"&&chat.IsNetwork&&n.SenderId!=store.Data.Profile.Id)return;
-   if(action=="retry"){foreach(var item in store.Data.Network.Outbox.Where(q=>q.EntryId==n.Id))item.RetryAfter=DateTime.MinValue;NetworkTick();ShowShareStatus("Nuovo tentativo di invio");return;}
+   if(action=="retry"){foreach(var item in store.Data.Network.Outbox.Where(q=>q.EntryId==n.Id))item.RetryAfter=DateTime.MinValue;NetworkTick();ShowShareStatus(L.T("Retrying delivery"));return;}
    if(action=="quote"){QuoteEntry(n);return;}
    if(action=="codex"||action=="claude"){ShareEntries(new List<Entry>{n},action);return;}
    if(action=="share"){ShareEntries(new List<Entry>{n});return;}
    if(action=="share-many"){StartSelection(n);return;}
    if(action=="goquote"){if(n.Quote!=null)GoToEntry(n.Quote.EntryId);return;}
-   if(action=="keep"){n.SavedInChat=!n.SavedInChat;Save();Refresh(false);ShowShareStatus(n.SavedInChat?"Messaggio salvato in chat":"Protezione rimossa");return;}
+   if(action=="keep"){n.SavedInChat=!n.SavedInChat;Save();Refresh(false);ShowShareStatus(n.SavedInChat?L.T("Message kept in chat"):L.T("Protection removed"));return;}
    if(action=="pin"){if(chat.IsNetwork)SetSharedPin(n,!n.Pinned);else n.Pinned=!n.Pinned;Save();Refresh(false);AnimateMessage(n,null,false,true);return;}
    if(action=="select-start"){StartSelection(n);return;}
    if(action=="select"){n.IsSelected=!n.IsSelected;UpdateSelection();return;}
@@ -284,10 +284,10 @@ namespace Nota {
     return;
    }
    quickSend.Clear();
-   if((e.Key==Key.V&&(Keyboard.Modifiers&ModifierKeys.Control)!=0)||(e.Key==Key.Insert&&(Keyboard.Modifiers&ModifierKeys.Shift)!=0)){try{if(TryPasteMedia(Clipboard.GetDataObject()))e.Handled=true;}catch(Exception error){ShowShareStatus("Impossibile incollare l’immagine: "+error.Message);e.Handled=true;}}
+   if((e.Key==Key.V&&(Keyboard.Modifiers&ModifierKeys.Control)!=0)||(e.Key==Key.Insert&&(Keyboard.Modifiers&ModifierKeys.Shift)!=0)){try{if(TryPasteMedia(Clipboard.GetDataObject()))e.Handled=true;}catch(Exception error){ShowShareStatus(L.T("Could not paste the image: ")+error.Message);e.Handled=true;}}
   }
-  bool TryPasteMedia(IDataObject data){if(data==null)return false;var image=ClipboardMedia.Read(data);if(image!=null){string name=Guid.NewGuid().ToString("N")+".png";var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(image));using(var file=File.Create(store.ImagePath(name)))encoder.Save(file);pending.Add(name);RenderPending();SafeSaveDraft();ShowShareStatus("Immagine allegata");return true;}if(data.GetDataPresent(DataFormats.FileDrop)){AddFiles((string[])data.GetData(DataFormats.FileDrop));return true;}return false;}
-  void PasteMedia(object sender,DataObjectPastingEventArgs e){try{if(TryPasteMedia(e.DataObject))e.CancelCommand();}catch(Exception error){ShowShareStatus("Impossibile incollare l’immagine: "+error.Message);e.CancelCommand();}}
+  bool TryPasteMedia(IDataObject data){if(data==null)return false;var image=ClipboardMedia.Read(data);if(image!=null){string name=Guid.NewGuid().ToString("N")+".png";var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(image));using(var file=File.Create(store.ImagePath(name)))encoder.Save(file);pending.Add(name);RenderPending();SafeSaveDraft();ShowShareStatus(L.T("Image attached"));return true;}if(data.GetDataPresent(DataFormats.FileDrop)){AddFiles((string[])data.GetData(DataFormats.FileDrop));return true;}return false;}
+  void PasteMedia(object sender,DataObjectPastingEventArgs e){try{if(TryPasteMedia(e.DataObject))e.CancelCommand();}catch(Exception error){ShowShareStatus(L.T("Could not paste the image: ")+error.Message);e.CancelCommand();}}
 
   void WindowKey(object sender, KeyEventArgs e) {
    if (e.Key == Key.Escape) { if(selecting) EndSelection(); else if (editing != null) StopEditing(); else if (search.Visibility == Visibility.Visible) SetSearchVisible(false); else HideWindow(); e.Handled = true; }
@@ -308,9 +308,9 @@ namespace Nota {
    foreach (var path in paths) {
     try {
      if (!File.Exists(path)) continue;
-     if (new FileInfo(path).Length > 25L * 1024 * 1024) throw new IOException("L'immagine supera 25 MB: " + Path.GetFileName(path));
+     if (new FileInfo(path).Length > 25L * 1024 * 1024) throw new IOException(L.T("Image exceeds 25 MB: ") + Path.GetFileName(path));
      string ext = Path.GetExtension(path).ToLowerInvariant();
-     if (!new[] { ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff" }.Contains(ext)) throw new IOException("Formato non supportato: " + Path.GetFileName(path));
+     if (!new[] { ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff" }.Contains(ext)) throw new IOException(L.T("Unsupported format: ") + Path.GetFileName(path));
      Thumbnail.Load(Path.GetFullPath(path), 100);
      string name = Guid.NewGuid().ToString("N") + ext; File.Copy(path, store.ImagePath(name)); pending.Add(name);
     } catch(Exception e) { Error(e); }
@@ -322,41 +322,41 @@ namespace Nota {
    pendingPanel.Children.Clear();
    foreach (string item in pending.ToList()) {
     var panel = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0,0,8,4) };
-    try { panel.Children.Add(new Image { Source = Thumbnail.Load(store.ImagePath(item),100), Width = 48, Height = 38, Stretch = Stretch.UniformToFill }); } catch { panel.Children.Add(new TextBlock { Text = "Immagine mancante" }); }
-    var remove = new Button { Content = "×", ToolTip = "Rimuovi allegato", Padding = new Thickness(7,0,7,0), BorderThickness = new Thickness(0) };
+    try { panel.Children.Add(new Image { Source = Thumbnail.Load(store.ImagePath(item),100), Width = 48, Height = 38, Stretch = Stretch.UniformToFill }); } catch { panel.Children.Add(new TextBlock { Text = L.T("Missing image") }); }
+    var remove = new Button { Content = "×", ToolTip = L.T("Remove attachment"), Padding = new Thickness(7,0,7,0), BorderThickness = new Thickness(0) };
     string name = item; remove.Click += delegate { pending.Remove(name); RenderPending(); SafeSaveDraft(); }; panel.Children.Add(remove); pendingPanel.Children.Add(panel);
    }
   }
   void UpdateSendState(){if(send==null||composer==null)return;bool enabled=!string.IsNullOrWhiteSpace(composer.Text)||pending.Count>0;if(send.IsEnabled==enabled&&Math.Abs(send.Opacity-(enabled?1:.35))<.01)return;send.IsEnabled=enabled;if(MotionActive)UiMotion.Animate(send,UIElement.OpacityProperty,send.Opacity,enabled?1:.35,110);else send.Opacity=enabled?1:.35;}
   void ViewImage(string name) {
    try {
-    var w=CreateDialog("Immagine",800,610,true);
+    var w=CreateDialog(L.T("Image"),800,610,true);
     w.Body=new Image {Source=Thumbnail.Load(store.ImagePath(name),1600),Stretch=Stretch.Uniform,Margin=new Thickness(16)};
     OpenDialog(w);
    } catch(Exception e) { Error(e); }
   }
   void ShowSettings() {
-   var w=CreateDialog("Scorciatoie e dati",470,435);
+   var w=CreateDialog(L.T("Shortcuts and data"),470,435);
    var panel=new StackPanel {Margin=new Thickness(24,10,24,24)};w.Body=panel;
-   panel.Children.Add(new TextBlock { Text = "Apri / nascondi: doppio Ctrl destro\nAlternativa: Ctrl + Alt + Spazio\nInvio: destra · doppio Invio: sinistra\nMaiusc+Invio: a capo · Ctrl+B: sidebar\nCtrl+N: nuova chat · Ctrl+F: cerca\nCtrl+V: incolla testo o immagini\nEsc / ×: nascondi nell'area di notifica", FontSize = 13, LineHeight = 22 });
-   var data = new Button { Content = "Apri cartella dati", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0,20,0,10), Padding = new Thickness(10,7,10,7) };
+   panel.Children.Add(new TextBlock { Text = L.T("Show / hide: double-tap right Ctrl\nAlternative: Ctrl + Alt + Space\nEnter: right · double Enter: left\nShift+Enter: new line · Ctrl+B: sidebar\nCtrl+N: new chat · Ctrl+F: search\nCtrl+V: paste text or images\nEsc / ×: hide in the notification area"), FontSize = 13, LineHeight = 22 });
+   var data = new Button { Content = L.T("Open data folder"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0,20,0,10), Padding = new Thickness(10,7,10,7) };
    data.Click += delegate { Process.Start("explorer.exe", "\"" + store.Root + "\""); }; panel.Children.Add(data);
-   var locations=new Button {Content="Cartelle e dati…",HorizontalAlignment=HorizontalAlignment.Left,Margin=new Thickness(0,0,0,12)};locations.Click+=delegate{ShowLocations();};panel.Children.Add(locations);
-   panel.Children.Add(new TextBlock { Text = "Tutto locale. Per un backup, copia l'intera cartella Dati.\nPer uscire: tasto destro sull'icona di Nota → Esci.", FontSize = 11, Foreground = Brushes.Gray });
+   var locations=new Button {Content=L.T("Folders and data…"),HorizontalAlignment=HorizontalAlignment.Left,Margin=new Thickness(0,0,0,12)};locations.Click+=delegate{ShowLocations();};panel.Children.Add(locations);
+   panel.Children.Add(new TextBlock { Text = L.T("Everything stays local. Back up the entire data folder.\nTo quit: right-click the Nota tray icon → Quit."), FontSize = 11, Foreground = Brushes.Gray });
    OpenDialog(w);
   }
-  void Error(Exception e) { Notice("Operazione non riuscita", e.Message); }
+  void Error(Exception e) { Notice(L.T("Operation failed"), e.Message); }
   void InitNative() {
    handle = new WindowInteropHelper(this).Handle; source = HwndSource.FromHwnd(handle); source.AddHook(WndProc);
    int dark = IsLightMode()?0:1; try { DwmSetWindowAttribute(handle,20,ref dark,4); } catch { }
    bool altHotkey = RegisterHotKey(handle,1,0x4000 | 0x2 | 0x1,0x20);
-   ApplyNearbyPreference();
+   InitializeNetworkRecovery();ApplyNearbyPreference();
    hook = new KeyboardHook(() => Dispatcher.BeginInvoke(new Action(Toggle)));
-   tray = new Forms.NotifyIcon { Text = "Nota · doppio Ctrl destro", Icon = customLogoIcon, Visible = true };
+   tray = new Forms.NotifyIcon { Text = L.T("Nota · double-tap right Ctrl"), Icon = customLogoIcon, Visible = true };
    tray.MouseUp+=delegate(object sender,Forms.MouseEventArgs e){if(e.Button==Forms.MouseButtons.Right)Dispatcher.BeginInvoke(new Action(ShowTrayMenu));};
    tray.DoubleClick += delegate { ShowWindow(); };
-   if (!hook.Active) Dispatcher.BeginInvoke(new Action(()=>Notice("Scorciatoia non disponibile","Usa l'icona vicino all'orologio o Ctrl+Alt+Spazio.")),DispatcherPriority.Loaded);
-   else if (!altHotkey) tray.Text = "Nota · doppio Ctrl destro (alternativa occupata)";
+   if (!hook.Active) Dispatcher.BeginInvoke(new Action(()=>Notice(L.T("Shortcut unavailable"),L.T("Use the tray icon or Ctrl+Alt+Space."))),DispatcherPriority.Loaded);
+   else if (!altHotkey) tray.Text = L.T("Nota · double-tap right Ctrl (alternative unavailable)");
   }
   IntPtr WndProc(IntPtr hwnd,int msg,IntPtr w,IntPtr l,ref bool handled) {
    if(chatLocked&&msg==0x112&&(w.ToInt64()&0xfff0)==0xf020){handled=true;return IntPtr.Zero;}
@@ -373,7 +373,7 @@ namespace Nota {
   }
   void FinishQuit(bool updating=false) {
    if(!updating)CancelUpdateRestart();
-   quitting = true;updateCancellation.Cancel();if(updateRestartTimer!=null)updateRestartTimer.Stop();if(retentionTimer!=null)retentionTimer.Stop();store.ClearCache();StopNearby();if(desktopFadeTimer!=null)desktopFadeTimer.Stop();ReleaseShareManager(); Microsoft.Win32.SystemEvents.UserPreferenceChanged -= SystemThemeChanged; if (hook != null) hook.Dispose(); UnregisterHotKey(handle,1); if (tray != null) tray.Dispose(); brandOnDarkIcon.Dispose(); brandOnLightIcon.Dispose();if(customLogoIcon!=null)customLogoIcon.Dispose(); Application.Current.Shutdown();
+   quitting = true;StopNetworkRecovery();if(shareCancellation!=null)shareCancellation.Cancel();updateCancellation.Cancel();if(updateRestartTimer!=null)updateRestartTimer.Stop();if(retentionTimer!=null)retentionTimer.Stop();store.ClearCache();StopNearby();if(desktopFadeTimer!=null)desktopFadeTimer.Stop();ReleaseShareManager(); Microsoft.Win32.SystemEvents.UserPreferenceChanged -= SystemThemeChanged; if (hook != null) hook.Dispose(); UnregisterHotKey(handle,1); if (tray != null) tray.Dispose(); brandOnDarkIcon.Dispose(); brandOnLightIcon.Dispose();if(customLogoIcon!=null)customLogoIcon.Dispose(); Application.Current.Shutdown();
   }
   [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr h,int id,uint modifiers,uint key);
   [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h,int id);
@@ -432,7 +432,7 @@ namespace Nota {
     if(Installation.Handle(args))return;
     int wait=Array.IndexOf(args,"--wait-for");int previous;
     if(wait>=0&&wait+1<args.Length&&int.TryParse(args[wait+1],out previous)) {
-     try {using(var process=Process.GetProcessById(previous))if(!process.WaitForExit(10000))throw new IOException("La precedente istanza di Nota è ancora aperta.");}catch(ArgumentException){}
+     try {using(var process=Process.GetProcessById(previous))if(!process.WaitForExit(10000))throw new IOException(L.T("The previous Nota instance is still running."));}catch(ArgumentException){}
     }
     string root = AppLocationSettings.DataPath(AppDomain.CurrentDomain.BaseDirectory);
     int at = Array.IndexOf(args,"--data"); if (at >= 0 && at + 1 < args.Length) root = Path.GetFullPath(args[at+1]);
@@ -454,7 +454,7 @@ namespace Nota {
    } catch(Exception e) {
     try { File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"errore-avvio.txt"),e.ToString()); } catch { }
     if(args.Contains("--install-silent")||args.Contains("--after-update")){Environment.ExitCode=1;return;}
-    StartupNotice.Show("Nota non riesce ad avviarsi.\n" + e.Message);
+    StartupNotice.Show(L.T("Nota could not start.\n") + e.Message);
    }
   }
   [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int RegisterWindowMessage(string s);

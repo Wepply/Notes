@@ -40,8 +40,8 @@ namespace Nota {
    Find<Grid>("ChatBody").Margin=chatLocked?new Thickness(12,0,12,12):new Thickness(20,4,20,16);
    root.RowDefinitions[0].Height=new GridLength(chatLocked?44:54);WindowChrome.GetWindowChrome(this).CaptionHeight=chatLocked?44:54;
    Find<System.Windows.Shapes.Path>("LockIcon").Data=Geometry.Parse(chatLocked?"M8,3 H16 M9,3 V10 L6,14 V15 H18 V14 L15,10 V3 M12,15 V22":"M8,3 H16 M9,3 V10 L6,14 V15 H18 V14 L15,10 V3 M12,15 V22");
-   var button=Find<Button>("LockChat");button.ToolTip=chatLocked?"Sblocca · torna alla finestra normale":"Blocca · compatta e sempre in primo piano";
-   System.Windows.Automation.AutomationProperties.SetName(button,chatLocked?"Sblocca chat":"Blocca chat in primo piano");SetButtonActive(button,chatLocked);
+   var button=Find<Button>("LockChat");button.ToolTip=chatLocked?L.T("Unpin · return to normal window"):L.T("Pin · compact and always on top");
+   System.Windows.Automation.AutomationProperties.SetName(button,chatLocked?L.T("Unpin chat window"):L.T("Keep chat on top"));SetButtonActive(button,chatLocked);
   }
   void UpdateTitleFade() {
    if(title==null)return;var view=Find<Border>("TitleViewport");double width=view.ActualWidth;

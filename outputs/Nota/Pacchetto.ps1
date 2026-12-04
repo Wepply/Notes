@@ -1,10 +1,10 @@
-param([string]$Destination = (Join-Path $PSScriptRoot 'dist'), [string]$ReleaseName = '4.0.2', [string]$CandidatePath)
+﻿param([string]$Destination = (Join-Path $PSScriptRoot 'dist'), [string]$ReleaseName = '1.1.0', [string]$CandidatePath)
 $ErrorActionPreference='Stop'
 New-Item -ItemType Directory -Force -Path $Destination | Out-Null
 $exe=Join-Path $Destination 'Nota.exe'
 if($CandidatePath){
     $info=[Diagnostics.FileVersionInfo]::GetVersionInfo((Resolve-Path -LiteralPath $CandidatePath).Path)
-    if($info.ProductName -ne 'Nota' -or $info.ProductVersion -cne $ReleaseName){throw 'Il candidato non corrisponde al nome della release'}
+    if($info.ProductName -ne 'Nota' -or $info.ProductVersion -cne $ReleaseName){throw 'The candidate does not match the release name'}
     if([IO.Path]::GetFullPath($CandidatePath) -ne [IO.Path]::GetFullPath($exe)){Copy-Item -LiteralPath $CandidatePath -Destination $exe -Force}
 }else{& (Join-Path $PSScriptRoot 'Compila.ps1') -OutputPath $exe -ReleaseName $ReleaseName}
 Copy-Item -LiteralPath $exe -Destination (Join-Path $Destination 'Nota-Setup.exe') -Force

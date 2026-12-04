@@ -1,250 +1,154 @@
 # Nota
 
-App Windows leggera per appunti personali organizzati come chat: testo, immagini,
-citazioni, attività completate e condivisione. Interfaccia nativa WPF, dati locali,
-nessun account richiesto per l'uso personale.
+A small native Windows app for thoughts, images and tasks, organized as personal
+chats. Built with WPF and .NET Framework 4.8, with local storage and no embedded
+browser. Personal notes require neither an account nor an internet connection.
 
-**Aggiornamenti automatici:** a ogni avvio Nota controlla l'ultima release pubblica
-su GitHub, scarica e verifica il pacchetto, salva la bozza e si riavvia. Versione,
-avanzamento e pulsante per riprovare sono in fondo alla sidebar. I semplici commit
-non attivano aggiornamenti. Il nome della release determina la versione del
-binario; il tag deve appartenere a main. [Guida alle release](docs/aggiornamenti.md).
+[Download the latest release](https://github.com/sean-pegoraro-sorgetech/Notes/releases/latest)
+· [Release notes](CHANGELOG.md) · [User guide](outputs/Nota/LEGGIMI.txt)
 
-La versione 4.0.2 aggiunge anteprime facoltative sopra il logo della barra chiusa:
-il clic apre la chat di origine e mette il focus sulla scrittura. Il marchio è
-senza fondino e dispone di contrasto automatico, bianco, nero o due colori propri.
-Il contrasto campiona otto pixel circostanti una volta al secondo, in background,
-solo mentre il logo automatico è visibile; non salva immagini.
-`tests/Verifica-LogoBarra.ps1` controlla il cambio di contrasto e l'apertura della
-chat con sfondi sintetici su un desktop isolato.
+## Everyday use
 
-La versione 4.0.1 corregge l'allineamento del cerchio nella barra, rimuove il
-fondino dei nuovi messaggi e rende stabile il riordino delle azioni anche durante
-i salvataggi in background. Gli hover temporanei vengono ripristinati al clic
-e alla chiusura dei menu, mantenendo le selezioni effettive.
-`tests/Verifica-Interazioni.ps1` controlla queste interazioni con eventi sintetici
-su un desktop Win32 isolato, mai mostrato all'utente.
+- Double-tap **right Ctrl** to show or hide Nota. **Ctrl+Alt+Space** is the fallback.
+- **Enter** saves a note; a quick second Enter moves it left. **Shift+Enter** adds
+  a line. Personal conversations remember drafts and reading positions.
+- Paste or drop images, or use **+** to browse folders with thumbnails and multiple
+  selection. Images appear before the caption, in a four-cell grid with a gallery.
+- Hover over a message to quote, share, edit, complete or open more actions.
+  Select several messages to share, delete or change their completion state.
+- Drag chats to reorder or pin them. Right-click a chat to rename or delete it.
+  Pinned, Chat and Groups sections can collapse independently.
+- The pin button opens a compact, always-on-top window. The separate desktop bar
+  floats above the taskbar, fades when idle and can collapse to the Nota logo.
+- Badges follow unread messages through the sidebar, bar, logo and chat picker.
+  Optional incoming previews open the corresponding conversation when clicked.
 
-## Sorgenti e compilazione
+The interface uses grouped message bubbles, subtle focus states and short native
+animations. **Settings → Appearance** offers Italian/English, light/dark/system
+mode, nine themes, fonts, reduced motion and chat opening behavior. Changing the
+language restarts Nota after saving drafts. **Customize** exposes 30 separate
+colors, both logo colors, bar geometry and draggable message actions. Settings
+preview immediately; Cancel restores previous preferences.
 
-Il progetto è in `outputs/Nota/`. Richiede Windows, .NET Framework 4.8 e il Windows
-SDK 10 per l'integrazione con il pannello di condivisione.
+## Install or use a portable copy
 
-```powershell
-.\outputs\Nota\Compila.ps1
-```
+Run **Nota-Setup.exe** to install for the current Windows user, without elevation.
+The setup offers language and folder choices. Defaults:
 
-La compilazione rigenera logo e icone, esegue i test del modello e produce
-`outputs/Nota/Nota.exe`. Tenere `Nota.exe.config` accanto all'eseguibile.
-La guida d'uso è in [LEGGIMI.txt](outputs/Nota/LEGGIMI.txt).
-
-I controlli UI creano dati sintetici e renderizzano le finestre fuori schermo:
-
-```powershell
-.\tests\Verifica-UI.ps1
-```
-
-Verificano selezione, citazioni, condivisione simulata, layout stretto, modalità
-compatta, temi, pulsanti hover, continuità del punto di lettura, transizioni del
-composer e modalità desktop trasparente. Immagini e archivi di test finiscono in `work/`,
-ignorata da Git. Non aprono Teams, Codex o Claude e non inviano messaggi reali.
-
-## Utilizzo
-
-- Doppio Ctrl destro: mostra/nasconde Nota; Ctrl+Alt+Spazio è l'alternativa.
-- Invio: salva una nota. Doppio Invio rapido: sposta la nota a sinistra.
-- Maiusc+Invio: nuova riga. Ctrl+V o trascinamento: aggiungi immagini.
-- Chat rinominabili, riordinabili con trascinamento e fissabili in cima.
-  Citazioni, modifica e azioni multiple sui messaggi.
-- Puntina: vista compatta e sempre in primo piano.
-- Modalità desktop, separata dalla vista compatta: pulsante con la mini finestra
-  accanto alla puntina, chat trasparente sopra la taskbar.
-  A riposo resta il composer semitrasparente; hover o doppio Ctrl destro
-  riattivano la chat. Il pulsante a sinistra dell'input torna alla finestra normale.
-  Menu, citazioni, immagini, selezione e condivisione rimangono disponibili.
-- Layout ispirato a Messaggi: bubble raggruppate con angoli raccordati,
-  sidebar compatta, input a pillola e stato di focus discreto.
-- Ogni chat conserva il punto di lettura anche al riavvio e il cursore nella bozza durante la sessione;
-  chiudere una ricerca riporta al punto precedente. Una freccia discreta consente
-  di tornare all'ultimo messaggio quando si legge più in alto.
-- Spunte e modifiche aggiornano le bubble esistenti senza ricostruire l'elenco.
-  Il composer cresce dolcemente e le azioni hover tollerano il passaggio del mouse.
-- Transizioni di sidebar, invio, spostamento e completamento dei messaggi,
-  riordino delle chat e dialoghi. Animazioni native WPF brevi, con rispetto della
-  preferenza Windows e un'opzione Riduci animazioni nelle impostazioni avanzate.
-- Nuovi loghi vettoriali: trasparenti come predefiniti per app, icone Windows e
-  area di notifica, con variante su sfondo opzionale e due colori personalizzabili.
-- Nove temi con anteprima: iMessage Blu, Verde, Grafite, Rosa, Ambra, Abisso,
-  Argilla, Gesso e Prisma. Una sezione
-  avanzata permette di regolare 30 colori per area, separatamente in chiaro e scuro,
-  oltre a carattere e logo. Le personalizzazioni esistenti restano disponibili.
-- Condivisione: invio immediato a Codex e Claude, bozza nella chat Teams aperta
-  e pannello Windows per Outlook/altre app. Codex e Claude richiedono un
-  collegamento esplicito; Teams è disponibile direttamente.
-- Personalizza → Azioni: scegli e riordina i pulsanti della toolbar hover.
-  Le azioni nascoste rimangono nel menu a tre puntini.
-
-Appunti, allegati, impostazioni personali, backup e file di lavoro restano fuori
-dal repository. I loghi inclusi appartengono ai rispettivi titolari.
-
-## Installazione e pacchetti
-
-```powershell
-.\outputs\Nota\Pacchetto.ps1
-```
-
-Produce in `outputs/Nota/dist/` **Nota-Setup.exe** e **Nota-portatile.zip**.
-Il setup usa lo stesso piccolo eseguibile nativo, con procedura iniziale integrata:
-nessun servizio, browser incorporato o runtime aggiuntivo. Default per utente:
-
-- programma: `%LOCALAPPDATA%\Programs\Nota`;
-- dati: `%LOCALAPPDATA%\Nota\Dati`;
-- collegamento nel menu Start e voce di disinstallazione nelle app di Windows.
-
-Il setup permette di cambiare cartelle. La disinstallazione conserva i dati.
-La versione portatile propone anche l'uso con `Dati` accanto all'eseguibile.
-Il percorso dei sorgenti usato per lo sviluppo è `Documents/repos/nota`.
-
-## Archivio locale v2
-
-| Percorso | Contenuto |
+| Item | Location |
 | --- | --- |
-| `archivio.json` | Indice, ordine e fissaggio delle chat |
-| `impostazioni.json` | Aspetto, finestra, integrazioni e preferenze |
-| `chat/<id>.nota` | Messaggi compressi e cifrati di una singola chat |
-| `bozze/<id>.nota` | Bozza compressa e cifrata |
-| `immagini/*.nimg` | Allegati cifrati, senza ricompressione distruttiva |
-| `profilo.json` | Nome, immagine e ID del profilo locale |
-| `rete.json` | Persone conosciute, gruppi e coda di invio |
-| `identita.bin` | Certificato privato protetto da Windows DPAPI |
+| App | `%LOCALAPPDATA%\Programs\Nota` |
+| Data | `%LOCALAPPDATA%\Nota\Dati` |
+| Source checkout | `Documents/repos/nota` |
 
-I salvataggi scrivono solo i file cambiati, con journal di recupero per operazioni
-interrotte e copia `.bak` del contenuto confermato. La migrazione conserva il vecchio
-`note.json` come copie di sicurezza cifrate `.nota-backup`. L'archivio attivo
-è ancora caricato in memoria: questa versione riduce soprattutto le riscritture
-su disco. Per un backup completo copia l'intera cartella dati a Nota chiusa.
-La pulizia di conservazione rimuove anche file orfani e allegati non più usati, preservando immagini ancora presenti in citazioni e bozze.
+The portable ZIP contains `Nota.exe`, `Nota.exe.config` and `LEGGIMI.txt`. Run the
+executable and choose **Use portable version** to keep `Dati` next to it. Keep the
+.NET configuration beside the executable. Folder changes copy and verify data
+and retain the original archive. The destination data folder must be empty.
 
-## Integrazioni e dispositivi vicini
+Normal Windows uninstallation keeps data. **Settings → Data and folders →
+Uninstall and delete data** also removes Nota's configured archive, profile,
+private keys and associated caches after confirmation. External backups are
+never searched for or deleted.
 
-Impostazioni → Integrazioni rileva installazioni Store ed eseguibili nelle cartelle
-usuali. Se necessario si può indicare il percorso dell'exe. Codex e Claude usano
-l'accessibilità dell'app desktop e provano l'invio una sola volta dopo aver
-verificato la bozza. Dopo l'azione Invio, un editor sostituito dall'app non genera
-un falso errore né un reinvio. “Invio richiesto” non è una ricevuta di consegna.
-Una bozza già presente non viene sovrascritta. La compatibilità dipende anche
-dall'interfaccia esposta dalla versione dell'app esterna.
+## Updates
 
-Le chat in rete sono **spente inizialmente**. Attivale in Impostazioni →
-Integrazioni su entrambi i PC; in Profilo scegli nome e immagine. Nota crea una
-conversazione per ogni persona rilevata. Il nome dato alla chat resta locale.
-Le sezioni Fissate, Chat e Gruppi si comprimono; puoi scegliere se mostrare le
-persone sempre oppure soltanto quando online. “Nuova chat” offre appunti personali
-o un gruppo di 3–16 partecipanti, con elenco fissato alla creazione.
+Nota checks the latest public GitHub release at startup. The **release title**
+sets the version; a commit or tag alone does not publish an update. Stable releases
+must point to a commit in `main`. Downloads are checked against GitHub's SHA-256
+digest, extracted into staging and applied by a separate helper. Failed startup
+restores the previous binaries. Notes, images and settings remain in place.
 
-Il rilevamento usa multicast UDP `239.255.78.79:47832`, TTL 1, con annunci ogni
-60 secondi e scadenza dopo 150 secondi. Il trasporto è diretto su TCP `47833`,
-TLS 1.2 con certificati reciproci e impronte memorizzate al primo contatto.
-Le impronte sono consultabili in Profilo e nel menu della persona: il primo
-contatto usa fiducia al primo utilizzo, non una verifica fuori banda automatica.
-La chiave privata è protetta da DPAPI per questo utente Windows; non è un account
-cloud trasferibile copiando i file su un altro PC. La rete deve permettere
-multicast e TCP locale; Nota non modifica automaticamente il firewall.
+The sidebar footer shows the installed version, release-note info button,
+progress, update status and retry action. Clicking the version checks again.
+The app stays usable offline. No GitHub token is embedded in the app.
+See the [release workflow](docs/aggiornamenti.md).
 
-Ogni destinatario ha una coda su disco. La ricezione è idempotente e viene
-confermata dopo il salvataggio, con ritentativi quando la persona torna online.
-Testo, citazioni e immagini viaggiano nella stessa connessione cifrata; limite
-per messaggio: 100.000 caratteri e 16 MB di immagini. I gruppi inviano una copia
-direttamente a ciascun partecipante, senza server o relay. Gli appunti personali
-non vengono trasmessi. Modifiche ed eliminazioni di messaggi già condivisi
-restano locali in questa versione.
+## Sharing and integrations
 
-I messaggi propri sono sempre a destra, i ricevuti a sinistra. Solo quelli propri
-mostrano lo stato accanto all'orario: orologio grigio (in coda), aereo grigio
-(salvato da tutti i destinatari), occhio nel colore accento (visto da tutti).
-Le ricevute partono soltanto per contenuti visibili nella finestra attiva.
+Connect Codex and Claude explicitly in **Settings → Integrations**. Nota detects
+Store packages and common installation paths; a manual executable path is also
+available. Both integrations request an immediate send to the open chat. Teams
+is always offered and prepares a complete **draft** in the open Teams chat.
+Outlook and other apps use the Windows share panel.
 
-In Aspetto scegli se aprire le chat sull'ultimo messaggio o sull'ultima posizione
-letta, ora salvata anche su disco. L'elenco viene rivelato dopo il posizionamento,
-senza mostrare lo scorrimento iniziale. Dati e cartelle offre una disinstallazione
-completa con conferma esplicita: programma, archivio, allegati, profilo e chiavi.
-La rimozione standard di Windows conserva i dati; la scelta completa rimuove i
-file di Nota nel percorso configurato, senza seguire copie di backup esterne.
+Sharing includes text, quoted content, completed-note markers and images. Existing
+drafts are preserved. Automation runs on a separate STA thread, with visible
+progress, cancellation and a bounded wait. Nota verifies the draft before sending
+and invokes Send at most once. “Send requested” is not a delivery receipt from the
+external app. Accessibility support depends on that app's installed version.
 
-`tests/Verifica-Rete.ps1` prova tre nodi TLS su loopback: coda offline e riavvio,
-immagini, deduplicazione, gruppi, alias locali, ricevute e rifiuto di chiavi diverse.
-`tests/Verifica-Disinstallazione.ps1` controlla il piano di rimozione senza eseguirlo.
+## Local conversations
 
-Verifica aggiuntiva del focus: `tests/Verifica-Focus.ps1` usa un desktop Win32
-isolato mai mostrato all'utente. `tests/Verifica-Discovery.ps1` legge i pacchetti
-installati e prova il protocollo su loopback, senza messaggi sulla LAN.
+Local chat discovery starts **off**. Enable it on both PCs and choose a profile
+name and picture. Nota creates conversations for discovered users on the same
+private subnet. Personal chat names are local aliases. Groups contain 3–16 people,
+with membership fixed at creation; each participant receives a direct copy.
 
-Le icone di Claude e Teams sono le risorse pubbliche dei rispettivi pacchetti
-Windows installati; il blossom OpenAI è quello ufficiale fornito dall'utente.
-Tutti i marchi appartengono ai rispettivi titolari.
+UDP multicast discovers peers. Messages use mutually authenticated TLS 1.2 with
+identity fingerprints remembered at first contact. The fingerprint can be
+compared in Profile and the contact menu. Offline messages stay in a persistent
+per-recipient queue. Retries reuse stable message IDs and do not duplicate content.
 
-## Conservazione e protezione degli archivi
+Only your messages show receipts: gray clock (queued), gray paper plane (saved by
+all recipients), accent-colored eye (seen by all). Read receipts require visible
+messages in the active window. Other people's messages are always on the left and
+cannot be edited. Editing or deleting a previously shared message remains local
+in this version; pin/unpin is synchronized. Typing indicators send no draft text.
 
-Valori iniziali: messaggi nelle conversazioni tra persone **7 giorni dalla creazione**;
-appunti personali **14 giorni dal completamento**, soltanto se fatti. Per gli
-appunti già completati prima di questo aggiornamento il conto parte dalla
-migrazione, perché la vecchia versione non registrava la data di completamento.
-Dati e cartelle offre i preset 1, 3, 7, 14, 30, 60 e 90 giorni; non permette di
-cambiare le condizioni di eliminazione o disattivare la regola.
+See [local chat architecture and limitations](docs/chat-locali.md).
 
-Il menu del messaggio offre **Salva in chat / Non salvare in chat**, una protezione
-locale. I fissati sono sempre protetti; nelle conversazioni il fissaggio e la sua
-rimozione vengono inviati a tutti i partecipanti, anche con una coda offline.
-Un fissaggio arrivato in ritardo può ripristinare il messaggio scaduto, verificando
-il contenuto contro l'impronta registrata alla ricezione. Rimuovere una protezione
-non azzera il tempo: se la scadenza è passata, la pulizia successiva elimina il
-messaggio. La pulizia gira all'avvio e ogni minuto; non cancella una modifica aperta.
+## Data and retention
 
-I `.nota` usano GZip e Windows DPAPI (utente corrente), non una chiave nascosta
-nell'eseguibile. Anche gli allegati `.nimg` sono protetti da DPAPI. Le immagini
-vengono decifrate temporaneamente in `%TEMP%/Nota-Cache` per visualizzazione e
-condivisione; la cache viene pulita alla chiusura e dopo un avvio che segue un crash.
-La disinstallazione completa comprende le cache associate all'archivio.
+| Path within the data folder | Contents |
+| --- | --- |
+| `archivio.json` | Chat index, order and pins |
+| `impostazioni.json` | Appearance, language, integrations and preferences |
+| `chat/<id>.nota` | Compressed, encrypted messages for one chat |
+| `bozze/<id>.nota` | Separate compressed, encrypted draft |
+| `immagini/*.nimg` | Encrypted attachments without lossy recompression |
+| `profilo.json` | Local profile name, image and ID |
+| `rete.json` | Known peers, groups and outgoing queue |
+| `identita.bin` | DPAPI-protected certificate and private key |
 
-Copiare questi file su un altro account/PC non consente di leggerli semplicemente
-installando Nota. La lettura richiede le chiavi dell'utente Windows originale.
-Questa versione non offre ancora un'esportazione trasferibile con password o
-chiave di recupero. L'estensione personalizzata non è la protezione: qualsiasi
-software autorizzato ad accedere alla chiave dell'utente può decifrare i dati.
-Indice, impostazioni, nome/foto del profilo e metadati di consegna restano JSON;
-non contengono il testo dei messaggi. Le copie di backup esterne fatte in passato
-non vengono cercate né modificate dalla conservazione automatica.
+Only changed files are rewritten, with transactional recovery and .bak copies.
+Legacy archives migrate automatically. The active archive is still loaded into
+memory. Back up the entire data folder while Nota is closed.
 
-`tests/RetentionCheck.cs` verifica scadenze, eccezioni, riavvio, compressione,
-cifratura, manomissione e cache degli allegati. I test di rete comprendono anche
-il fissaggio condiviso e il suo recapito dopo una scadenza locale.
+Conversations expire **7 days after creation**. Personal notes expire **14 days
+after completion**, only when marked done. Presets are 1/3/7/14/30/60/90 days;
+the deletion rules cannot be disabled. **Keep in chat** protects a local message;
+pinned messages are protected for all participants. Removing protection does not
+reset the age. Cleanup runs at startup and every minute, including orphan images
+and internal backups, while preserving images referenced by drafts or quotes.
 
-## Barra, notifiche e rifiniture (4.0)
+.nota files use GZip and Windows DPAPI for the current user. .nimg attachments
+also use DPAPI; temporary decrypted images are cleaned at exit or after a crash.
+The protection comes from Windows keys, not a custom extension or a secret in the
+executable. Copying an archive to another PC does not make it readable by installing
+Nota. A transferable password-protected export is not implemented. Indexes,
+preferences and public profile/delivery metadata remain JSON without message text.
 
-- Il pulsante a sinistra del ritorno alla finestra comprime la barra in un cerchio
-  con il logo. Clic o doppio Ctrl destro espandono e riportano il focus all’input.
-- Badge nell’elenco chat, sul pulsante sidebar, nel cerchio, sui tre puntini e nel
-  selettore chat. L’anteprima passiva appare solo per la chat corrente, è
-  semitrasparente e non genera ricevute di lettura. Si disattiva in Personalizza → Barra.
-- La stessa sezione regola l’altezza fino all’area utile del monitor (minimo 360 DIP).
-  Il bordo superiore sfuma; i messaggi entrano con una breve traslazione verso l’alto.
-- Divisore Nuovi messaggi e pillola per raggiungere il fondo, senza interrompere chi
-  legge più in alto. Il divisore scompare dopo la lettura conservando la posizione.
-- Immagini prima della didascalia: griglia fino a quattro celle, +N e galleria di
-  miniature per tutti gli allegati. L’incolla supporta PNG, bitmap/DIB e immagini
-  incorporate nei frammenti HTML senza scaricare URL da Internet.
-- Nome e foto del mittente si aggiornano; gli alias locali restano invariati. I
-  messaggi ricevuti non sono modificabili. L’indicatore di scrittura usa eventi
-  cifrati transitori, senza contenuto, scadenza 6 secondi e nessuna coda persistente.
-- Personalizza → Azioni mostra la vera disposizione della toolbar e il menu verticale:
-  drag-and-drop e alternativa Alt + frecce. Le altre azioni rimangono tutte presenti,
-  tranne operazioni non pertinenti o integrazioni non collegate.
-- Teams prepara di default una bozza completa; Codex e Claude rimangono facoltativi.
-  Feedback e Annulla sono sopra il composer; errori di invio offrono Riprova.
-- Cinque nuovi preset con varianti chiare/scure e anteprima viva dei colori avanzati.
-  Icone vettoriali coerenti, animazioni brevi e rispetto di Riduci animazioni.
+## Build and verification
 
-`ExperienceCheck` verifica i nuovi stati e renderizza schermate sintetiche.
-`NetworkCheck` copre anche profili, alias e scrittura transitoria. Il test di focus
-nativo include compressione/espansione del cerchio su un desktop mai mostrato.
-Il clipboard del browser viene simulato: il test non legge o cambia quello dell’utente.
+Requires Windows, .NET Framework 4.8 and Windows SDK 10 metadata.
+
+```powershell
+./outputs/Nota/Compila.ps1 -ReleaseName '1.1.0'
+./outputs/Nota/Pacchetto.ps1 -ReleaseName '1.1.0'
+./tests/Verifica-UI.ps1
+./tests/Verifica-Release110.ps1
+./tests/Verifica-Rete.ps1
+./tests/Verifica-Aggiornamenti.ps1
+./tests/Verifica-RiavvioAggiornamento.ps1
+```
+
+Builds regenerate icons and run model tests. Packaging creates setup, portable
+and update assets in outputs/Nota/dist. UI tests render synthetic WPF content
+offscreen. Native focus, tray and restart tests use a separate Win32 desktop that
+is never displayed. Network tests use loopback TLS. Tests do not send real messages
+to Codex, Claude, Teams or another user's PC. A physical Full HD/4K mode switch and
+two-PC LAN behavior still require hardware validation.
+
+work/, binaries, personal archives, drafts and images are ignored by Git.
+Bundled OpenAI, Claude and Teams marks belong to their respective owners.

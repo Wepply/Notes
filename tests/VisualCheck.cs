@@ -77,10 +77,10 @@ class VisualCheck {
    var colorText=Descendants((Grid)colors.Content).OfType<TextBox>().Single();var use=Descendants((Grid)colors.Content).OfType<Button>().First(b=>Convert.ToString(b.Content)=="Usa colore");
    colorText.Text="#ZZZZZZ";Check(!use.IsEnabled,"Colore non valido blocca la conferma");colorText.Text="#69BAB4";use.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Check(colors.Accepted&&(string)colors.Result=="#69BAB4","Selettore colore restituisce il valore scelto");
    var fixtureDir=Path.Combine(dir,"selezione");Directory.CreateDirectory(fixtureDir);File.Copy(s.ImagePath("fixture.png"),Path.Combine(fixtureDir,"fixture.png"));File.Copy(Path.Combine(fixtureDir,"fixture.png"),Path.Combine(fixtureDir,"seconda.png"));File.WriteAllText(Path.Combine(fixtureDir,"non-immagine.txt"),"fixture");Directory.CreateDirectory(Path.Combine(fixtureDir,"Cartella"));
-   var files=w.BuildImagePicker(fixtureDir);Render((Grid)files.Content,650,510,"image-picker");
+   var files=w.BuildImagePicker(fixtureDir);for(int wait=0;wait<50&&DescendantsAfterLayout(files).OfType<ListBox>().Single().Items.Count==0;wait++){System.Threading.Thread.Sleep(20);files.Dispatcher.Invoke(new Action(()=>{}),System.Windows.Threading.DispatcherPriority.Background);}Render((Grid)files.Content,650,510,"image-picker");
    var fileList=Descendants((Grid)files.Content).OfType<ListBox>().Single();Check(fileList.Items.Count==3,"Selettore immagini mostra cartelle e immagini, esclude altri file");
    foreach(var item in fileList.Items.Cast<object>().Where(x=>!(bool)x.GetType().GetProperty("Folder").GetValue(x,null)))fileList.SelectedItems.Add(item);
-   Descendants((Grid)files.Content).OfType<Button>().First(b=>Convert.ToString(b.Content)=="Aggiungi").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   Descendants((Grid)files.Content).OfType<Button>().First(b=>Convert.ToString(b.Content)=="Aggiungi immagini (2)").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
    Check(files.Accepted&&((string[])files.Result).Length==2,"Selettore immagini mantiene la selezione multipla");
    s.Data.Appearance.LogoMode="Custom";s.Data.Appearance.LogoColor="#5482FF";s.Data.Appearance.LogoSecondaryColor="#F2C879";s.Data.Appearance.LogoBackground=true;
    typeof(MainWindow).GetMethod("ApplyAppearance",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(w,null);

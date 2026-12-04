@@ -22,13 +22,13 @@ namespace Nota {
    var content=new ShareContent {Title="Nota · "+chat.Name,Files=new List<string>()};var text=new StringBuilder();var html=new StringBuilder();
    foreach(var entry in entries) {
     if(text.Length>0){text.AppendLine().AppendLine("——").AppendLine();html.Append("<hr>");}
-    if(entry.Done){text.Append("FATTO | ");html.Append("<p><strong>FATTO |</strong></p>");}
+    if(entry.Done){text.Append(L.T("DONE | "));html.Append("<p><strong>").Append(L.T("DONE |")).Append("</strong></p>");}
     if(entry.Done&&entry.Quote!=null)text.AppendLine();
     if(entries.Count>1){var stamp=entry.Created.ToLocalTime().ToString("dd/MM/yyyy HH:mm");text.AppendLine(stamp);html.Append("<p>").Append(stamp).Append("</p>");}
-    if(entry.Quote!=null){string quote=(entry.Quote.Done?"FATTO | ":"")+entry.Quote.Preview;text.AppendLine("> "+quote.Replace("\n","\n> ")).AppendLine();html.Append("<blockquote>").Append(HtmlText(quote)).Append("</blockquote>");}
+    if(entry.Quote!=null){string quote=(entry.Quote.Done?L.T("DONE | "):"")+entry.Quote.Preview;text.AppendLine("> "+quote.Replace("\n","\n> ")).AppendLine();html.Append("<blockquote>").Append(HtmlText(quote)).Append("</blockquote>");}
     text.Append(entry.Text);
     html.Append("<p>").Append(HtmlText(entry.Text)).Append("</p>");
-    foreach(var file in (entry.Quote==null?new List<string>():entry.Quote.Images).Concat(entry.Images)) {string path=store.ImagePath(file);if(!File.Exists(path))throw new IOException("Immagine non trovata: "+file);if(!content.Files.Contains(path))content.Files.Add(path);}
+    foreach(var file in (entry.Quote==null?new List<string>():entry.Quote.Images).Concat(entry.Images)) {string path=store.ImagePath(file);if(!File.Exists(path))throw new IOException(L.T("Image not found: ")+file);if(!content.Files.Contains(path))content.Files.Add(path);}
    }
    content.Text=text.ToString();content.Html=html.ToString();return content;
   }
@@ -41,21 +41,24 @@ namespace Nota {
   void OnShareDataRequested(DataTransferManager sender,DataRequestedEventArgs e){try{FillSharePackage(e.Request.Data);}catch(Exception ex){e.Request.FailWithDisplayText(ex.Message);}}
   ShareContent shareContent;
   List<IStorageItem> shareFiles;
-  bool sharing;
+  bool sharing,shareUserCancelled;System.Threading.CancellationTokenSource shareCancellation;
+  static void ObserveShareCompletion(System.Threading.Tasks.Task operation){operation.ContinueWith(t=>{var ignored=t.Exception;},System.Threading.Tasks.TaskContinuationOptions.OnlyOnFaulted);}
+  async System.Threading.Tasks.Task ShareWithDeadline(System.Threading.Tasks.Task operation){var wait=System.Threading.Tasks.Task.Delay(15000,shareCancellation.Token);if(await System.Threading.Tasks.Task.WhenAny(operation,wait)!=operation){shareCancellation.Cancel();ObserveShareCompletion(operation);if(shareUserCancelled)throw new OperationCanceledException();throw new TimeoutException(L.T("The destination app is not responding. Check its draft before trying again."));}await operation;}
   async void ShareEntries(List<Entry> selected,string destination=null) {
-   if(selected.Count==0||sharing)return;sharing=true;
+   if(selected.Count==0||sharing)return;sharing=true;string originalChat=chat.Id;shareUserCancelled=false;shareCancellation=new System.Threading.CancellationTokenSource();
    try {
     var content=ShareContent.From(store,chat,selected);
     if(destination==null) {
      destination=PickShareDestination(selected.Count);if(destination==null)return;
     }
-    if(new[]{"codex","claude","teams"}.Contains(destination)&&!store.Data.Preferences.Connected(destination)){Notice("Integrazione non collegata","Collega "+IntegrationDiscovery.Name(destination)+" da Impostazioni → Integrazioni.");return;}
+    if(new[]{"codex","claude","teams"}.Contains(destination)&&!store.Data.Preferences.Connected(destination)){Notice(L.T("Integration not connected"),L.T("Connect ")+IntegrationDiscovery.Name(destination)+L.T(" from Settings → Integrations."));return;}
+    if(destination!="windows"){Find<TextBlock>("ShareActivityText").Text=L.T("Sharing with ")+IntegrationDiscovery.Name(destination)+"…";Find<Grid>("ShareActivity").Visibility=Visibility.Visible;}
     if(destination=="codex") {
-     await SendToCodex(content);EndSelection();ShowShareStatus("Invio richiesto a Codex");
+     await ShareWithDeadline(SendToCodex(content));if(chat.Id==originalChat)EndSelection();ShowShareStatus(L.T("Send requested in Codex"));
     } else if(destination=="claude") {
-     await SendToClaude(content);EndSelection();ShowShareStatus("Invio richiesto a Claude");
+     await ShareWithDeadline(SendToClaude(content));if(chat.Id==originalChat)EndSelection();ShowShareStatus(L.T("Send requested in Claude"));
     } else if(destination=="teams") {
-     await PrepareTeams(content);EndSelection();
+     await ShareWithDeadline(PrepareTeams(content));if(chat.Id==originalChat)EndSelection();ShowShareStatus(L.T("Draft ready in Teams · check the recipient and press Send"));
     } else if(destination=="windows") {
      shareContent=content;
      shareFiles=new List<IStorageItem>();foreach(var path in shareContent.Files)shareFiles.Add(await StorageFile.GetFileFromPathAsync(path));
@@ -68,20 +71,20 @@ namespace Nota {
      }
      ((IDataTransferManagerInterop)WindowsRuntimeMarshal.GetActivationFactory(typeof(DataTransferManager))).ShowShareUIForWindow(ownerHandle);
     }
-   }catch(Exception e){Notice(destination=="codex"||destination=="claude"?"Condivisione con "+IntegrationDiscovery.Name(destination):"Condivisione",e.Message);}finally{sharing=false;}
+   }catch(OperationCanceledException){ShowShareStatus(L.T("Sharing cancelled · check the destination draft"));}catch(Exception e){ShowShareStatus(e.Message);}finally{Find<Grid>("ShareActivity").Visibility=Visibility.Collapsed;sharing=false;shareCancellation.Dispose();shareCancellation=null;}
   }
   protected virtual string PickShareDestination(int count) {var picker=BuildSharePicker(count);return OpenDialog(picker)?(string)picker.Result:null;}
-  protected virtual System.Threading.Tasks.Task SendToCodex(ShareContent content) {return CodexSharing.SendAsync(content,store.Data.Preferences.Integrations["codex"].LaunchTarget);}
-  protected virtual System.Threading.Tasks.Task SendToClaude(ShareContent content){return new AssistantSession("claude",store.Data.Preferences.Integrations["claude"].LaunchTarget).SendAsync(content);}
-  protected virtual System.Threading.Tasks.Task PrepareTeams(ShareContent content) {return TeamsSharing.PrepareAsync(content);}
+  protected virtual System.Threading.Tasks.Task SendToCodex(ShareContent content) {return CodexSharing.SendAsync(content,store.Data.Preferences.Integrations["codex"].LaunchTarget,shareCancellation.Token);}
+  protected virtual System.Threading.Tasks.Task SendToClaude(ShareContent content){return new AssistantSession("claude",store.Data.Preferences.Integrations["claude"].LaunchTarget).SendAsync(content,shareCancellation.Token);}
+  protected virtual System.Threading.Tasks.Task PrepareTeams(ShareContent content) {return TeamsSharing.PrepareAsync(content,shareCancellation.Token);}
   public NotaDialog BuildSharePicker(int count) {
-   var w=CreateDialog("Condividi",420,330);
+   var w=CreateDialog(L.T("Share"),420,330);
    var panel=new StackPanel {Margin=new Thickness(22,10,22,22)};w.Body=panel;
-   var summary=new TextBlock {Text=count==1?"1 messaggio":""+count+" messaggi",FontSize=12,Margin=new Thickness(0,0,0,16)};summary.SetResourceReference(TextBlock.ForegroundProperty,"Muted");panel.Children.Add(summary);
-   foreach(string id in new[]{"codex","claude","teams"})if(store.Data.Preferences.Connected(id)){string key=id;var button=ShareChoice(IntegrationDiscovery.Name(id),id=="teams"?"Prepara nella chat aperta":"Invia alla chat aperta",IntegrationIcon(id,32),id);button.Click+=delegate{w.Accept(key);};panel.Children.Add(button);}
+   var summary=new TextBlock {Text=count==1?L.T("1 message"):""+count+L.T(" messages"),FontSize=12,Margin=new Thickness(0,0,0,16)};summary.SetResourceReference(TextBlock.ForegroundProperty,"Muted");panel.Children.Add(summary);
+   foreach(string id in new[]{"codex","claude","teams"})if(store.Data.Preferences.Connected(id)){string key=id;var button=ShareChoice(IntegrationDiscovery.Name(id),id=="teams"?L.T("Prepare in the open chat"):L.T("Send to the open chat"),IntegrationIcon(id,32),id);button.Click+=delegate{w.Accept(key);};panel.Children.Add(button);}
    w.Height=210+new[]{"codex","claude","teams"}.Count(store.Data.Preferences.Connected)*78;
    var symbol=new TextBlock {Text="\uE72D",FontFamily=new FontFamily("Segoe MDL2 Assets"),FontSize=23,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center};symbol.SetResourceReference(TextBlock.ForegroundProperty,"Text");
-   var apps=ShareChoice("Altre app","Outlook e altre",symbol,"windows");apps.Click+=delegate{w.Accept("windows");};panel.Children.Add(apps);
+   var apps=ShareChoice(L.T("Other apps"),L.T("Outlook and others"),symbol,"windows");apps.Click+=delegate{w.Accept("windows");};panel.Children.Add(apps);
    return w;
   }
   System.Windows.Threading.DispatcherTimer shareStatusTimer;

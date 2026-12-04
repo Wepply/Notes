@@ -121,15 +121,15 @@ namespace Nota {
   ContextMenu BuildDesktopMenu(){
    var menu=CreateMenu();
    AddDesktopAction(menu,"Chat · "+chat.Name,"chat",delegate{OpenDesktopMenu(BuildDesktopChats());});
-   AddDesktopAction(menu,"Cerca nella chat","search",delegate{SetSearchVisible(true);});
-   AddDesktopAction(menu,"Impostazioni","settings",ShowAppearance);
-   AddDesktopAction(menu,"Opzioni chat","more",delegate{OpenDesktopMenu(BuildChatMenu());});
-   menu.Items.Add(new Separator());AddDesktopAction(menu,"Torna alla finestra","restore",delegate{ExitDesktopMode(true);});
+   AddDesktopAction(menu,L.T("Search chat"),"search",delegate{SetSearchVisible(true);});
+   AddDesktopAction(menu,L.T("Settings"),"settings",ShowAppearance);
+   AddDesktopAction(menu,L.T("Chat options"),"more",delegate{OpenDesktopMenu(BuildChatMenu());});
+   menu.Items.Add(new Separator());AddDesktopAction(menu,L.T("Return to window"),"restore",delegate{ExitDesktopMode(true);});
    return menu;
   }
   ContextMenu BuildDesktopChats(){
    var menu=CreateMenu();foreach(var c in store.Data.Chats.Where(c=>!store.Data.Preferences.OnlyOnlineChats||!c.IsPerson||c.Online).OrderByDescending(c=>c.Pinned)){var target=c;AddDesktopAction(menu,(c==chat?"✓  ":"")+c.Name,c.Pinned?"pin":"chat",delegate{Switch(target);});((MenuItem)menu.Items[menu.Items.Count-1]).Header=NotificationHeader((c==chat?"✓  ":"")+c.Name,c.UnreadCount);}
-   menu.Items.Add(new Separator());AddDesktopAction(menu,"Nuova chat…","edit",NewChat);return menu;
+   menu.Items.Add(new Separator());AddDesktopAction(menu,L.T("New chat…"),"edit",NewChat);return menu;
   }
   void AddDesktopAction(ContextMenu menu,string label,string icon,Action action){var item=new MenuItem{Header=NotificationHeader(label,icon=="chat"?store.Data.Chats.Where(c=>c!=chat).Sum(c=>c.UnreadCount):0),ToolTip=label,Icon=MenuIcon(icon)};item.Click+=delegate{action();};menu.Items.Add(item);}
  }

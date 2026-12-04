@@ -33,24 +33,24 @@ namespace Nota {
    chat.DraftQuote=Quote.From(n);RenderReply();Save();composer.Focus();
   }
   void GoToEntry(string id) {
-   var target=chat.Entries.FirstOrDefault(n=>n.Id==id);if(target==null){Notice("Citazione","Il messaggio originale non è più presente. La citazione è stata conservata.");return;}
+   var target=chat.Entries.FirstOrDefault(n=>n.Id==id);if(target==null){Notice("Citazione",L.T("The original message is no longer available. Its quote has been kept."));return;}
    search.Clear();RenderEntries(false);RevealEntry(target);var item=entries.ItemContainerGenerator.ContainerFromItem(target) as ListBoxItem;if(item!=null)item.Focus();
   }
   void UpdatePinned() {
    if(root==null||chat==null)return;var count=chat.Entries.Count(n=>n.Pinned);var button=Find<Button>("PinnedMessages");button.Visibility=count==0?Visibility.Collapsed:Visibility.Visible;
-   button.Content=new TextBlock {Text="⌖  "+count+(count==1?" messaggio fissato":" messaggi fissati"),TextTrimming=TextTrimming.CharacterEllipsis,FontSize=12};
+   button.Content=new TextBlock {Text="⌖  "+count+(count==1?L.T(" pinned message"):L.T(" pinned messages")),TextTrimming=TextTrimming.CharacterEllipsis,FontSize=12};
   }
   void ShowPinned() {
-   var w=CreateDialog("Messaggi fissati",470,380,true);var list=new ListBox {Margin=new Thickness(18,8,18,18),ItemsSource=chat.Entries.Where(n=>n.Pinned).ToList(),DisplayMemberPath="Preview"};w.Body=list;
+   var w=CreateDialog(L.T("Pinned messages"),470,380,true);var list=new ListBox {Margin=new Thickness(18,8,18,18),ItemsSource=chat.Entries.Where(n=>n.Pinned).ToList(),DisplayMemberPath="Preview"};w.Body=list;
    list.MouseDoubleClick+=delegate{var n=list.SelectedItem as Entry;if(n!=null){w.Close();GoToEntry(n.Id);}};
    list.PreviewKeyDown+=delegate(object sender,KeyEventArgs e){if(e.Key==Key.Enter&&list.SelectedItem is Entry){e.Handled=true;var id=((Entry)list.SelectedItem).Id;w.Close();GoToEntry(id);}};
-   list.ToolTip="Doppio clic o Invio per andare al messaggio";OpenDialog(w);
+   list.ToolTip=L.T("Double-click or press Enter to go to the message");OpenDialog(w);
   }
   void KeepActionsOpen(ContextMenu menu,Entry n) {n.ActionsOpen=true;menu.Closed+=delegate{n.ActionsOpen=false;};}
   void ShowEntryMenu(ButtonBase button,Entry n) {
    var menu=BuildEntryMenu(n);KeepActionsOpen(menu,n);menu.PlacementTarget=button;menu.IsOpen=true;
   }
-  ContextMenu BuildEntryMenu(Entry n){var menu=CreateMenu();foreach(string key in store.Data.Preferences.ExtraActions){if((key=="codex"||key=="claude")&&!store.Data.Preferences.Connected(key))continue;if(key=="edit"&&chat.IsNetwork&&n.SenderId!=store.Data.Profile.Id)continue;if(key=="side"&&chat.IsNetwork)continue;string action=key;var item=new MenuItem{Header=ActionLabel(key,n),Icon=ActionIcon(key)};item.Click+=delegate{ActOnEntry(action,n);};menu.Items.Add(item);}if(n.HasReceipt&&n.Delivery=="pending"){var retry=new MenuItem{Header="Riprova invio",Icon=MenuIcon("share")};retry.Click+=delegate{ActOnEntry("retry",n);};menu.Items.Add(retry);}return menu;}
+  ContextMenu BuildEntryMenu(Entry n){var menu=CreateMenu();foreach(string key in store.Data.Preferences.ExtraActions){if((key=="codex"||key=="claude")&&!store.Data.Preferences.Connected(key))continue;if(key=="edit"&&chat.IsNetwork&&n.SenderId!=store.Data.Profile.Id)continue;if(key=="side"&&chat.IsNetwork)continue;string action=key;var item=new MenuItem{Header=ActionLabel(key,n),Icon=ActionIcon(key)};item.Click+=delegate{ActOnEntry(action,n);};menu.Items.Add(item);}if(n.HasReceipt&&n.Delivery=="pending"){var retry=new MenuItem{Header=L.T("Retry sending"),Icon=MenuIcon("share")};retry.Click+=delegate{ActOnEntry("retry",n);};menu.Items.Add(retry);}return menu;}
   UIElement MenuIcon(string action) {
    string data;
    switch(action) {
@@ -60,7 +60,7 @@ namespace Nota {
     case "search":data="M17,10 A7,7 0 1 1 3,10 A7,7 0 1 1 17,10 M15,15 L21,21";break;
     case "person":data="M12,3 A4,4 0 1 1 12,11 A4,4 0 1 1 12,3 M4,21 V19 A8,7 0 0 1 20,19 V21 Z";break;
     case "people":data="M9,3 A4,4 0 1 1 9,11 A4,4 0 1 1 9,3 M1,21 V19 A8,7 0 0 1 17,19 V21 Z M17,4 A4,4 0 0 1 17,11 M20,15 Q23,16 23,21";break;
-    case "settings":data="M9,3 H15 L16,6 L19,7 L22,6 L24,11 L21,13 L21,16 L24,18 L21,23 L18,22 L15,24 H10 L9,21 L6,20 L3,21 L1,16 L4,14 V11 L1,9 L4,4 L7,5 Z M16,13 A4,4 0 1 1 8,13 A4,4 0 1 1 16,13";break;
+    case "settings":data="M9,3 L9.5,1.5 H14.5 L15,3 L17,4.2 L18.6,3.8 L21.1,8.1 L20,9.3 V12.7 L21.1,13.9 L18.6,18.2 L17,17.8 L15,19 L14.5,20.5 H9.5 L9,19 L7,17.8 L5.4,18.2 L2.9,13.9 L4,12.7 V9.3 L2.9,8.1 L5.4,3.8 L7,4.2 Z M15.5,11 A3.5,3.5 0 1 1 8.5,11 A3.5,3.5 0 1 1 15.5,11";break;
     case "appearance":data="M12,3 A9,9 0 1 1 12,21 A9,9 0 1 1 12,3 Z M12,3 V21";break;
     case "integrations":data="M8,3 V8 M16,3 V8 M5,8 H19 V11 A7,7 0 0 1 5,11 Z M12,18 V22";break;
     case "folder":data="M3,7 V4 H10 L13,7 H21 V20 H3 Z M3,10 H21";break;
@@ -89,11 +89,11 @@ namespace Nota {
   }
   void EndSelection() {if(!selecting)return;selecting=false;foreach(var n in chat.Entries){n.IsSelecting=false;n.IsSelected=false;}Find<Border>("SelectionArea").Visibility=Visibility.Collapsed;Find<Border>("ComposerArea").Visibility=Visibility.Visible;composer.Focus();}
   List<Entry> Selected(){return chat.Entries.Where(n=>n.IsSelected).ToList();}
-  void UpdateSelection() {int count=Selected().Count;Find<TextBlock>("SelectedCount").Text=count+(count==1?" messaggio selezionato":" messaggi selezionati");foreach(string name in new[]{"SelectedDone","SelectedTodo","SelectedDelete","SelectedShare","SelectedCodex"})Find<Button>(name).IsEnabled=count>0;}
+  void UpdateSelection() {int count=Selected().Count;Find<TextBlock>("SelectedCount").Text=count+(count==1?L.T(" selected message"):L.T(" selected messages"));foreach(string name in new[]{"SelectedDone","SelectedTodo","SelectedDelete","SelectedShare","SelectedCodex"})Find<Button>(name).IsEnabled=count>0;}
   void SetSelectedDone(bool done) {foreach(var n in Selected())n.Done=done;if(Save()){EndSelection();Refresh(false);}}
   void DeleteSelected() {
    var selected=Selected();if(selected.Count==0)return;
-   if(!Confirm("Elimina messaggi","Eliminare "+selected.Count+" messaggi selezionati?\nPuoi annullare l'ultima eliminazione.","Elimina"))return;
+   if(!Confirm(L.T("Delete messages"),L.T("Delete ")+selected.Count+L.T(" selected messages?\nYou can undo the last deletion."),L.T("Delete")))return;
    DeleteEntries(selected);
   }
   void DeleteEntries(List<Entry> selected) {

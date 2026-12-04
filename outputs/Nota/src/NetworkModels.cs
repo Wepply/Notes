@@ -21,7 +21,7 @@ namespace Nota {
   [ScriptIgnore]public bool HasSender{get{return !string.IsNullOrEmpty(SenderName);}}
   [ScriptIgnore]public bool HasReceipt{get{return !string.IsNullOrEmpty(SenderId)&&Recipients!=null&&Recipients.Count>0;}}
   [ScriptIgnore]public string Delivery{get{return !HasReceipt?"":Recipients.All(p=>SeenBy!=null&&SeenBy.Contains(p))?"seen":Recipients.All(p=>DeliveredTo!=null&&DeliveredTo.Contains(p))?"sent":"pending";}}
-  [ScriptIgnore]public string DeliveryHint{get{return HasSendError?"Invio in attesa · "+SendError:Delivery=="seen"?"Visualizzato da tutti":Delivery=="sent"?"Inviato · in attesa di lettura":"In attesa di invio";}}
+  [ScriptIgnore]public string DeliveryHint{get{return HasSendError?L.T("Delivery pending · ")+SendError:Delivery=="seen"?L.T("Seen by everyone"):Delivery=="sent"?L.T("Sent · awaiting read receipt"):L.T("Waiting to send");}}
   string sendError;[ScriptIgnore]public string SendError{get{return sendError;}set{sendError=value;Changed("SendError");Changed("HasSendError");Changed("DeliveryHint");}}[ScriptIgnore]public bool HasSendError{get{return !string.IsNullOrEmpty(SendError);}}
   public void RefreshDelivery(){Changed("Delivery");Changed("DeliveryHint");Changed("HasReceipt");}
  }
@@ -31,8 +31,8 @@ namespace Nota {
  public sealed class MessageRecord {public string Author{get;set;}public string Hash{get;set;}public List<string> Delivered{get;set;}public List<string> Seen{get;set;}}
  public sealed class NetworkState {public List<PeerIdentity> Peers{get;set;}public List<OutgoingEvent> Outbox{get;set;}public List<string> Received{get;set;}public List<ChatIndex> Groups{get;set;}public Dictionary<string,MessageRecord> Records{get;set;}public NetworkState(){Peers=new List<PeerIdentity>();Outbox=new List<OutgoingEvent>();Received=new List<string>();Groups=new List<ChatIndex>();Records=new Dictionary<string,MessageRecord>();}}
  public sealed class WireFile {public string Name{get;set;}[ScriptIgnore]public byte[] Bytes{get;set;}public string Content{get{return Bytes==null?null:Convert.ToBase64String(Bytes);}set{Bytes=value==null?null:Convert.FromBase64String(value);}}}
- public sealed class WireEvent {public string Id{get;set;}public string Kind{get;set;}public PeerIdentity Sender{get;set;}public string ChatId{get;set;}public string GroupName{get;set;}public string Owner{get;set;}public List<PeerIdentity> Members{get;set;}public Entry Message{get;set;}public List<WireFile> Files{get;set;}public bool Flag{get;set;}public long Version{get;set;}public List<string> Seen{get;set;}}
- public sealed class WireReply {public bool Ok{get;set;}public string Error{get;set;}public PeerIdentity Profile{get;set;}}
+ public sealed class WireEvent {public int Protocol{get;set;}public string Id{get;set;}public string Kind{get;set;}public PeerIdentity Sender{get;set;}public string ChatId{get;set;}public string GroupName{get;set;}public string Owner{get;set;}public List<PeerIdentity> Members{get;set;}public Entry Message{get;set;}public List<WireFile> Files{get;set;}public bool Flag{get;set;}public long Version{get;set;}public List<string> Seen{get;set;}}
+ public sealed class WireReply {public int Protocol{get;set;}public string EventId{get;set;}public string ChatId{get;set;}public string EntryId{get;set;}public bool Ok{get;set;}public string Error{get;set;}public PeerIdentity Profile{get;set;}}
  public sealed class LocalIdentity:IDisposable {
   public X509Certificate2 Certificate{get;private set;}public string Fingerprint{get{return FingerprintOf(Certificate);}}
   public static string FingerprintOf(X509Certificate certificate){return certificate==null?null:FileArchive.Hash(certificate.GetRawCertData());}

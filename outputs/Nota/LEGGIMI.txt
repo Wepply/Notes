@@ -1,288 +1,188 @@
-﻿NOTA
+NOTA — USER GUIDE
 
-AGGIORNAMENTI AUTOMATICI
-A ogni avvio Nota controlla l'ultima release pubblica della repo GitHub Notes.
-Solo le release definitive da main attivano l'aggiornamento: i commit non bastano.
-Il numero è nel nome della release, per esempio 4.1.0 o Nota 4.1.0.
-La versione installata è in basso a sinistra nella sidebar: clic per controllare.
-Se trova un aggiornamento, Nota mostra il download, salva le bozze e si riavvia
-nella modalità corrente. Se hai le impostazioni aperte, aspetta che le chiudi.
-Se qualcosa non riesce, usa Aggiorna Nota in fondo alla sidebar; il tasto destro
-permette anche di aprire la pagina GitHub e scaricare l'installer manualmente.
-L'app resta utilizzabile senza rete. Nessun token è incluso nell'app.
-L'updater conserva i file precedenti e li ripristina se la nuova build non parte.
-Note, immagini, preferenze e percorso dei dati non vengono sostituiti.
-
-AGGIORNAMENTO 4.0.2
-In Impostazioni → Personalizza → Barra puoi attivare le anteprime anche quando
-la barra è chiusa nel logo. L'opzione è separata dalle anteprime a barra aperta
-e parte disattivata. Il clic sull'anteprima apre la chat corrispondente e dà focus
-alla scrittura, conservando la bozza precedente. Passandoci sopra puoi leggerla
-con calma; altrimenti scompare dopo pochi secondi. Il badge resta disponibile.
-Il logo chiuso non ha sfondo. Automatico lo adatta alle finestre sottostanti;
-puoi scegliere anche Bianco, Nero o Due colori, indipendenti dal logo dell'app.
-Il rilevamento automatico legge pochi pixel attorno al logo solo mentre è visibile,
-senza conservare immagini. Su sfondi complessi puoi usare un colore fisso.
-
-AGGIORNAMENTO 4.0.1
-Il cerchio segue l'allineamento della barra: sinistra, centro, destra o una
-posizione intermedia. Anche l'animazione usa lo stesso punto di ancoraggio.
-Nuovi messaggi mantiene il separatore senza un fondino dietro la scritta.
-Corretto il trascinamento delle azioni durante i salvataggi in background:
-premi Salva nelle impostazioni per conservarne l'ordine.
-I pulsanti momentanei non conservano l'hover dopo il clic; le selezioni reali sì.
-
-Avvia Nota-Setup.exe per installare, oppure Nota.exe per scegliere al primo avvio.
-Le cartelle predefinite, modificabili, sono:
+INSTALLATION AND LANGUAGE
+Run Nota-Setup.exe to install for your Windows user without administrator rights.
+Choose Italiano or English and the application/data folders during setup.
+Defaults:
   App:  %LOCALAPPDATA%\Programs\Nota
-  Dati: %LOCALAPPDATA%\Nota\Dati
-Il setup aggiunge Nota al menu Start e alle app disinstallabili di Windows.
-La disinstallazione conserva note e immagini. Con Nota.exe puoi scegliere
-anche la versione portatile, con Dati accanto all'eseguibile.
+  Data: %LOCALAPPDATA%\Nota\Dati
+The installer adds a Start menu shortcut and a Windows uninstall entry.
+Alternatively, extract Nota-portatile.zip and run Nota.exe. Choose Use portable
+version to keep Dati beside the executable. Keep Nota.exe.config with Nota.exe.
+Settings > Appearance lets you change language. Saving a language change restarts
+Nota while keeping drafts. Your chat names and note contents are never translated.
 
-CARTELLE E DATI
-Tasto destro sull'icona vicino all'orologio → Cartelle e dati.
-La stessa schermata è disponibile in Impostazioni → Dati e cartelle.
-Scegli separatamente la cartella dell'app e quella di dati e immagini,
-poi premi Applica e riavvia. Puoi anche scrivere un percorso nuovo.
-Nota copia e verifica l'archivio, conserva gli originali e riapre la copia
-nella nuova posizione. La cartella dati di destinazione deve essere vuota.
-La posizione scelta è salvata in Nota.settings.json accanto all'eseguibile:
-conserva questo file insieme a Nota.exe e Nota.exe.config.
-Dopo lo spostamento avvia Nota dalla nuova posizione; la vecchia copia resta
-disponibile. Per il backup copia l'intera cartella dati scelta.
+AUTOMATIC UPDATES
+Nota checks the latest public GitHub release at startup. Only stable releases
+from main trigger updates, not commits. The release title sets the version,
+for example 1.1.0. The installed version is at the bottom of the sidebar.
+Click it to check again; the info icon opens release notes for that version.
+Status and download progress appear above the version, outside the conversation.
+An available update downloads, saves drafts and restarts in the current mode.
+Open settings or an active share delay restart until they finish.
+If updating fails, use Update Nota in the sidebar. Right-click for the GitHub
+page and manual installer. The app remains usable offline. No token is bundled.
+The helper verifies the package and restores previous binaries if startup fails.
+It does not replace your archive, pictures, preferences or data path.
 
-CHAT
-Trascina una chat sopra o sotto un'altra per riordinarla.
-Durante il trascinamento compare la zona per fissare: rilascia per fissare in cima.
-Tasto destro sulla chat: fissa/rimuovi dalle fissate, rinomina ed elimina.
-Le righe della sidebar sono compatte, con anteprima su una riga.
-Ordine e fissaggio vengono salvati in locale.
-Durante la sessione ogni chat ricorda il punto di lettura e il cursore nella bozza.
-Cerca e poi chiudi la ricerca per tornare al punto da cui eri partito.
-La freccia in basso compare quando serve per tornare all’ultimo messaggio.
+SHORTCUTS AND WINDOW
+Double-tap right Ctrl within 550 ms: show/hide Nota, or focus the active desktop bar.
+Ctrl+Alt+Space: alternative shortcut. Ctrl+B: sidebar. Ctrl+N: new chat.
+Ctrl+F: search. Shift+Enter: new line. Ctrl+V: paste text or images.
+Esc or the close button hides the normal window in the tray. Minimize keeps Nota
+running in the taskbar. To quit, right-click the tray icon and choose Quit.
+Drag the empty top bar to move the window; double-click to maximize/restore.
+Drag the sidebar edge to resize it. The gear opens Settings.
+The pin button enables a separate compact, always-on-top view. While pinned,
+Esc, minimize and the shortcut do not hide it. Unpin to restore the normal view.
 
-SCRITTURA
-Invio: salva un messaggio a destra.
-Doppio Invio rapido: salva e sposta lo stesso messaggio a sinistra.
-Maiusc+Invio: vai a capo.
-Ctrl+V: incolla testo o immagini. Puoi anche trascinare immagini o usare +.
-La barra di scrittura parte da una riga e cresce dolcemente con il testo; + è a sinistra.
-Modifiche e spunte aggiornano la bubble senza ricostruire tutta la chat.
-Modificare una nota vecchia mantiene il punto di lettura.
-Le azioni hover restano disponibili mentre sposti il puntatore sulla toolbar.
-Anche i messaggi cortissimi hanno una bubble di almeno 60 × 36 px; i gruppi
-consecutivi sono raccordati dagli angoli, senza code. Gli orari sono fuori e non vengono ripetuti
-per messaggi sullo stesso lato inviati entro cinque minuti l'uno dall'altro.
-Passa sul messaggio per mostrare le azioni: citazione, condivisione,
-modifica, fatto/da fare e menu. La checkbox compare solo in selezione.
-Il menu ... permette di fissare, eliminare, selezionare, copiare e cambiare lato.
-Dopo aver collegato Codex in Impostazioni → Integrazioni, il blossom OpenAI nella barra hover invia subito quel messaggio a Codex.
-Il blossom nella selezione multipla invia subito tutti i messaggi selezionati.
-I messaggi fissati sono raggiungibili dalla barra sopra la conversazione.
-La citazione conserva il testo originale anche se il messaggio viene eliminato.
-Seleziona più messaggi per eliminarli, marcarli fatti/da fare o condividerli.
-Annulla eliminazione ripristina anche un gruppo senza perdere note successive.
+CHATS AND NOTES
+Drag chats to reorder them. Drop in the pin area to keep one at the top.
+Right-click a chat to pin, rename, inspect a contact or delete it. Pinned, Chat
+and Groups sections collapse independently. Ordering and aliases stay local.
+Enter saves a note on the right. A quick second Enter moves that note left;
+this applies only to personal notes. Shift+Enter adds a line.
+Each chat remembers its draft and reading position. In Appearance, choose the
+last reading position or latest message when opening a chat. Closing a search
+returns to the previous reading position; the down arrow returns to the bottom.
+Adjacent messages share time labels when appropriate. Dates divide days.
 
-CONDIVISIONE
-Clic sulla freccia: scegli l'app per condividere quel messaggio.
-Passando sulla freccia compare sopra il pulsante con due frecce: premilo
-per selezionare più messaggi, poi usa Condividi nella barra di selezione.
-Per Codex e Claude, prima collega le app in Impostazioni → Integrazioni.
-Nota cerca automaticamente Codex e Claude sul PC; se il rilevamento
-non riesce puoi indicare il percorso completo dell'eseguibile.
-Queste due integrazioni partono disattivate. Il selettore mostra quelle collegate,
-Teams e Altre app (pannello Windows). Codex e Claude inviano subito alla chat aperta.
-In Personalizza → Azioni puoi mostrare/nascondere e riordinare i pulsanti hover.
-I tre puntini restano sempre disponibili, con tutte le azioni riordinabili.
-Il blossom vettoriale ufficiale è bianco nel tema scuro e nero nel tema chiaro.
-Codex invia direttamente. Teams prepara una bozza nella chat aperta:
-apri prima la chat desiderata, condividi da Nota, controlla e premi Invio in Teams.
-La bozza contiene testo e citazione, anche quando barrati, e le immagini della
-nota e della citazione. I messaggi completati iniziano con FATTO |.
-Nota conserva le bozze già presenti in Teams: completale o svuotale prima.
-Se non riesce a verificare testo o allegati, avvisa e lascia la bozza da controllare.
-Per Teams usa il pulsante dedicato di Nota: evita che il pannello Windows
-gestisca solo le immagini del messaggio.
-Altre app apre Condividi di Windows per Outlook e le destinazioni installate;
-i formati accettati, inclusi gli allegati, dipendono dall'app di destinazione.
-Nota aggiunge Codex con l'icona OpenAI: usa la chat visibile, oppure ne apre una
-nuova se non c'è una chat. Prova l'invio immediato solo dopo aver verificato il
-contenuto del campo e l'eventuale caricamento delle immagini. Una bozza già
-presente viene conservata: completala o svuotala prima di condividere da Nota.
-Se Codex o Claude non espongono il pulsante di invio, Nota lascia la bozza da
-verificare. Dopo aver premuto Invio, un editor che scompare non genera un falso
-errore: compare un avviso discreto di invio richiesto, senza riprovare l'invio.
-L'avviso non è una conferma di consegna da parte dell'app esterna.
-Il selettore di Nota segue il tema dell'app. Solo Altre app apre il pannello di sistema.
+Hover over a message for quote, share, edit, done/to-do and more actions.
+More actions includes pin, keep in chat, copy, delete, selection and side changes.
+Quotes retain their original content if the source message is deleted.
+Pinned messages are available above the conversation. Bulk selection supports
+sharing, deletion and completion. Deleted > Undo appears above the composer for
+10 seconds and can restore several deleted notes without discarding later ones.
+Settings > Customize > Actions offers a draggable hover-toolbar preview and a
+reorderable vertical more-actions menu. Drag icons below the toolbar to hide them.
+More actions remains available. Alt+arrow keys provide keyboard reordering.
 
-ASPETTO E FINESTRA
-L’ingranaggio nella barra superiore apre Impostazioni. Il logo è nell’angolo
-sinistro, seguito dal pulsante per aprire o chiudere la sidebar.
-Scegli Sistema, Chiaro o Scuro. I temi pronti con anteprima sono iMessage Blu,
-Verde, Grafite, Rosa, Ambra, Abisso, Argilla, Gesso e Prisma. Scegli una scheda e premi Salva.
-Personalizza → Colori contiene 30 colori separati per chat, messaggi,
-sidebar, barra superiore, input e controlli. Ogni modalità chiara/scura ha
-la propria configurazione. Personalizza → Logo regola i due colori del marchio;
-il carattere e Riduci animazioni sono in Aspetto.
-I colori esistenti restano in uso finché non scegli un tema pronto.
-I colori chiari e scuri sono personalizzabili separatamente tramite codice
-esadecimale o selettore. L'anteprima è immediata; Salva conserva le modifiche,
-Annulla ripristina il tema precedente.
-Le animazioni sono brevi e seguono le preferenze di Windows. In Aspetto,
-Riduci animazioni le disattiva per Nota.
-Logo: originale, colore accento o personalizzato; trasparente o con sfondo.
-In Personalizzato scegli Colore 1 e Colore 2 separatamente. Entrambi si
-applicano al logo nell'app e nell'area di notifica, mantenendo lo sfondo.
-Il logo predefinito è trasparente anche nelle icone Windows. La versione con
-sfondo resta selezionabile in Personalizza → Logo.
-Trascina la parte libera della barra superiore per spostare la finestra.
-Doppio clic sulla barra: ingrandisci/ripristina. I bordi ridimensionano.
-Riduci a icona mantiene Nota aperta nella barra delle applicazioni.
-Doppio Ctrl destro ripristina anche la finestra minimizzata.
-Trascina il bordo destro della sidebar per allargarla fino a 320 px.
-Il titolo lungo e i messaggi che scorrono in alto sfumano sul bordo.
-La puntina attiva la vista compatta: sidebar nascosta, pochi comandi e
-finestra sempre in primo piano. Puoi trascinarla e ridimensionarla.
-Finché è bloccata, Esc, chiusura, riduzione e scorciatoia non la nascondono.
-Sblocca per ripristinare dimensioni, sidebar e comportamento normale.
-La modalità bloccata dura fino allo sblocco o all'uscita dall'app.
+IMAGES
+Use + for a folder browser with thumbnails and multiple selection via Ctrl/Shift.
+You can also drop files or paste browser PNG/bitmap/DIB images. Embedded HTML
+image data is supported; image URLs remain text and are not downloaded.
+Images appear above their caption in a grid of up to four cells. +N opens the
+full gallery. Supported files: PNG, JPG, GIF, BMP and TIFF, up to 25 MB per image.
+Local network messages have a separate 16 MB total-image limit.
 
-MODALITÀ DESKTOP
-Il pulsante con la mini finestra accanto alla puntina attiva una modalità separata:
-la chat si posiziona sopra la barra di Windows e senza sfondo.
-In Impostazioni → Personalizza → Barra scegli larghezza (320–720 px) e posizione
-orizzontale, anche sinistra o centro. Anteprima immediata; Salva mantiene la scelta
-per i prossimi avvii. Annulla ripristina dimensioni e posizione precedenti.
-Quando esci con il mouse e non stai scrivendo, i messaggi sfumano rapidamente.
-Il campo di testo rimane sempre visibile, semitrasparente. La zona nascosta dei
-messaggi lascia passare i clic alle finestre sottostanti.
-Passa sul campo oppure premi due volte Ctrl destro per mostrare la chat.
-La scorciatoia le dà focus per scrivere; ripeterla non nasconde la mini chat.
-Le note restano visibili durante la scrittura o mentre un menu è aperto.
-Puoi scorrere e usare citazioni, immagini, spunte, modifica e condivisione.
-I tre puntini, tra il pulsante di ritorno e il testo, permettono di cambiare chat, cercare, regolare
-l'aspetto o aprire le opzioni della chat; Ctrl+B apre il selettore delle chat.
-Il pulsante con le frecce a sinistra dell'input ripristina la finestra normale.
-Esc lascia la modalità attiva e riporta il campo allo stato semitrasparente,
-dopo aver chiuso eventuali ricerca, modifica o selezione.
-La modalità desktop dura per la sessione e non modifica i dati o la vista compatta.
+SHARING
+Click a message's share arrow to choose an app. Hover over the arrow to reveal
+the multiple-message action, then select messages and use Share.
+Connect Codex and Claude first in Settings > Integrations. Nota detects Store
+packages/common install locations, with a manual executable path as fallback.
+They start disconnected and request an immediate send to the open chat. Codex
+can open a new chat when no composer is available. The OpenAI blossom provides
+a direct action in the hover toolbar and multiple-selection bar.
+Teams is available by default: open the desired Teams chat, share from Nota,
+review the prepared draft and press Send in Teams yourself.
+Other apps opens the Windows share panel for Outlook and installed destinations;
+accepted formats and attachments depend on the receiving app.
 
-SCORCIATOIE
-Doppio Ctrl destro: apri/nascondi Nota; se bloccata, la porta in primo piano.
-Accetta due tocchi entro 550 ms e mantiene la finestra massimizzata.
-Ctrl+Alt+Spazio: scorciatoia alternativa.
-Ctrl+B: apri/chiudi la sidebar.
-Ctrl+N: nuova chat. Ctrl+F: cerca nella chat.
-Esc o X: nascondi nell'area vicino all'orologio (quando non è bloccata).
-Per uscire completamente: tasto destro sull'icona di Nota, poi Esci.
+Text, quotes and images are included even when a note is marked done. Completed
+content starts with a DONE/FATTO marker. Existing destination drafts are kept;
+finish or clear them before sharing. Sharing shows progress and Cancel while
+Nota stays responsive. A timeout stops further actions where possible; check the
+external draft before retrying. Send is invoked at most once. “Send requested”
+is not proof that the external app delivered the message. An editor disappearing
+after Send does not trigger a retry or a false verification popup.
 
-Note e immagini restano sul PC finché scegli di condividerle con un'altra app.
-L'uso locale non richiede account o connessione internet.
-Richiede Windows con .NET Framework 4.8. Supporta installazione o uso portatile.
-Avvio discreto nell'area di notifica: Nota.exe --background.
+APPEARANCE
+Choose system, light or dark mode and one of nine themes: Message Blue, Green,
+Graphite, Rose, Amber, Deep Blue, Clay, Chalk and Prism. Advanced customization
+contains 30 colors for messages, sidebar, header, input and controls, separately
+for light/dark mode. Existing custom colors remain until you choose a preset.
+Hex input and a color picker are available. Changes preview immediately; Save
+keeps them, Cancel restores previous preferences. Font and Reduce motion are
+in Appearance. Animations also respect the Windows animation preference.
+The default logo is transparent. Customize > Logo offers original, accent or two
+custom colors, with an optional background. Windows/tray icons follow the choice.
 
-ARCHIVIO SEPARATO
-archivio.json contiene l'indice delle chat; impostazioni.json contiene preferenze
-ed aspetto. Ogni chat ha un file .nota in chat/ e una bozza separata in bozze/.
-immagini/ conserva gli allegati cifrati .nimg. Vengono riscritti solo i file cambiati.
-Il vecchio note.json viene migrato automaticamente e conservato come copia.
-Per il backup copia tutta la cartella dati dopo aver chiuso Nota dall'area di notifica.
+DESKTOP BAR AND LOGO
+The small window icon next to the pin enables a transparent chat above the taskbar.
+Customize > Bar sets width (320–720 logical pixels), horizontal position and chat
+height, from 360 logical pixels to available monitor height. The chat fades at
+the top. The composer remains semitransparent while idle; hidden messages let
+clicks through to the windows underneath. Hover or double-tap right Ctrl reveals
+the messages and focuses typing. Scrolling and all message actions remain available.
+The ellipsis between return and input offers chat selection, search and settings.
+The return button restores the normal window. Esc rests the bar after dismissing
+search, edit or selection. The leftmost button collapses the bar to the Nota logo,
+anchored to its configured left/center/right position. Click it to reopen.
 
-CHAT CON PERSONE E GRUPPI
-In Impostazioni → Profilo scegli il tuo nome e la tua immagine.
-Attiva le chat locali in Impostazioni → Integrazioni, anche sull'altro PC.
-Nota crea una chat per ogni persona rilevata nella stessa sottorete privata.
-L'icona colorata accanto al nome distingue persone e gruppi dagli appunti personali.
-Puoi mostrare le persone sempre, oppure solo quando sono online. La presenza
-può impiegare fino a circa due minuti e mezzo per aggiornarsi dopo una chiusura.
+Unread badges appear on the logo, options, chat picker and corresponding chat.
+Optional semitransparent previews show incoming messages while the bar is idle.
+A separate option enables previews while collapsed. Clicking a preview opens its
+chat and focuses typing, preserving the previous draft. Hover keeps the preview
+visible longer. Previewing alone does not send a read receipt.
+The unread divider disappears after reading without forcing a scroll jump.
+The collapsed logo has no background: automatic contrast, white, black or two
+custom colors. Automatic contrast samples a few surrounding pixels only while
+visible and does not store screenshots. Fixed colors suit complex backgrounds.
 
-Se qualcuno è offline, il messaggio resta in coda locale e parte quando torna.
-I messaggi viaggiano cifrati direttamente tra i PC; non serve un server.
-Al primo contatto Nota ricorda l'identità. Nel menu della persona puoi confrontarne
-l'impronta con quella mostrata nel suo Profilo. Le chiavi sono legate all'utente
-Windows: copiare l'archivio su un altro PC non trasferisce il profilo di rete.
-Firewall o isolamento della rete possono impedire il collegamento.
+LOCAL PEOPLE AND GROUPS
+Choose a name/photo in Settings > Profile. Enable local chats in Integrations on
+both PCs. Nota discovers installations on the same private subnet and creates
+conversations. Colored person/group icons distinguish them from personal notes.
+Choose whether people stay visible or appear only online. Presence can take up
+to 150 seconds to expire. Profile changes propagate, preserving your local aliases.
+New chat > New group chooses 2–15 other people. Membership is fixed at creation.
+Each recipient has an offline queue; messages send when they return. Text, quotes
+and images travel together over encrypted peer-to-peer connections, without a server.
+Messages are limited to 100,000 characters and 16 MB of images per network message.
+Firewalls or network isolation can prevent discovery/delivery. Nota does not alter
+firewall rules. An occupied preferred TCP port is replaced by an advertised free
+port. Services recover after network changes/resume; incomplete sends remain queued.
+Different app versions can communicate while their message protocol is compatible.
 
-Nuova chat → Nuovo gruppo permette di scegliere da 2 a 15 altre persone.
-I partecipanti rimangono quelli scelti alla creazione. Ogni messaggio viene
-consegnato separatamente a ciascuno, anche quando qualcuno è offline.
-La rinomina di chat e gruppi cambia il nome solo per te.
-Fissate, Chat e Gruppi si comprimono cliccando sul titolo della sezione.
-Tasto destro sulla chat: fissa, rinomina, informazioni ed elimina.
+Your messages stay right, other people's messages left. Only your messages show:
+  Gray clock: waiting to send.
+  Gray paper plane: saved by all recipients, not yet read by all.
+  Accent eye: seen by all recipients.
+Read receipts require visible messages in the active window. Incoming messages
+cannot be edited. Editing/deleting previously shared outgoing messages stays
+local in this version. Pins/unpins are shared. Typing indicators contain no draft
+text and expire automatically.
+Identity fingerprints are remembered at first contact. Compare the contact's
+fingerprint with their Profile to verify it. Changed keys are never accepted
+silently. Private keys belong to the Windows user; copying files to another PC
+does not transfer the identity. First contact uses trust on first use.
 
-Nelle conversazioni con persone, i tuoi messaggi sono sempre a destra; gli altri
-sempre a sinistra. Il doppio Invio cambia lato solo negli appunti personali.
-Accanto all'orario dei TUOI messaggi trovi:
-- orologio grigio: in attesa di invio;
-- aereo di carta grigio: salvato dal destinatario, non ancora letto;
-- occhio nel colore accento: visualizzato.
-Nei gruppi gli stati inviato e visualizzato richiedono tutti i destinatari.
-Le ricevute si inviano soltanto per messaggi visibili nella finestra attiva.
-I messaggi ricevuti non mostrano queste icone. Modifiche e cancellazioni di
-messaggi già condivisi restano locali in questa versione.
+FOLDERS, BACKUP AND ENCRYPTION
+Settings > Data and folders or the tray menu opens folder management. App and
+data may be separate. Apply and restart copies/verifies the archive and keeps
+originals; use an empty destination folder. Nota.settings.json stores the data
+path beside the executable. Launch the new location after moving.
+Back up the entire data folder while Nota is closed.
+archivio.json indexes chats; impostazioni.json stores preferences. Each chat and
+draft has its own compressed, encrypted .nota file in chat/ and bozze/. Encrypted
+images use immagini/*.nimg. Only changed files are rewritten, with recovery journals.
+Public profile and delivery metadata use profilo.json and rete.json. identita.bin
+holds the protected certificate. The active archive remains loaded in memory.
 
-APERTURA DELLE CHAT
-Impostazioni → Aspetto → Quando apri una chat:
-Ultima posizione letta oppure Ultimo messaggio. La posizione letta resta salvata
-anche chiudendo Nota. La chat compare direttamente nel punto scelto.
+Encryption uses current-user Windows DPAPI, not a secret hidden in the executable.
+Another Windows user cannot read copied files merely by installing Nota; software
+with access to the original user's keys can decrypt them. A transferable export
+with a password/recovery key is not available. Keep access to the original user.
+Temporary decrypted images are cleaned at exit or on startup after a crash.
+The custom extension alone provides no security. Indexes and preferences remain
+JSON without message text. Legacy archives migrate with verified backups.
 
-DISINSTALLAZIONE COMPLETA
-Impostazioni → Dati e cartelle → Disinstalla e cancella i dati.
-Dopo la conferma elimina programma, note, allegati, profilo, chiavi e coda locale.
-Le copie di backup in altre cartelle non vengono cercate né eliminate.
-La disinstallazione normale dalle app di Windows conserva invece l'archivio.
+RETENTION AND REMOVAL
+Conversations expire 7 days after creation. Personal notes expire 14 days after
+being marked done; unfinished notes do not expire. Old completed notes start
+counting from migration. Data and folders offers 1/3/7/14/30/60/90-day presets,
+without disabling or changing the deletion rules.
+Keep in chat protects a local message until you choose Stop keeping in chat.
+Pinned messages do not expire; conversation pins are synchronized to everyone.
+A delayed pin can restore expired content after verifying its recorded identity.
+Removing protection does not reset age; overdue content disappears at the next
+cleanup (startup or within about a minute). Cleanup also removes orphan images
+and old internal backups while preserving attachments used by drafts and quotes.
+External backups are not searched for or modified.
 
-CONSERVAZIONE
-Le chat tra persone eliminano i messaggi dopo 7 giorni dalla creazione.
-Gli appunti personali vengono eliminati dopo 14 giorni dal completamento,
-solo se fatti: gli appunti da fare non scadono. Per vecchi appunti già fatti,
-il conto parte da questo aggiornamento, che introduce la data di completamento.
-In Dati e cartelle scegli 1, 3, 7, 14, 30, 60 o 90 giorni per le due categorie.
-La logica rimane la stessa e non si può disattivare.
+Windows uninstall keeps the archive. For complete removal, use Settings > Data
+and folders > Uninstall and delete data. After confirmation this removes Nota,
+its configured archive, profile, private keys, queue and associated caches.
+External backups remain untouched.
 
-Menu del messaggio → Salva in chat protegge quel messaggio sul tuo PC.
-Non salvare in chat rimuove la protezione. Anche i fissati non scadono.
-Nelle conversazioni con persone, fissare e non fissare si applicano a tutti;
-se qualcuno è offline l'operazione gli viene inviata alla riconnessione.
-Se togli la protezione a un messaggio già scaduto, verrà eliminato alla pulizia
-successiva (all'avvio o entro circa un minuto).
-
-FILE CIFRATI
-I messaggi e le bozze .nota sono compressi e cifrati. Anche le immagini .nimg
-sono cifrate. Serve la chiave protetta del tuo utente Windows: copiare i file
-su un altro PC e installare Nota non basta per leggerli. Conserva quindi anche
-l'accesso all'utente Windows originale. Un export trasferibile con password
-non è ancora presente. L'estensione da sola non è una misura di sicurezza.
-Le copie di backup esterne precedenti non vengono cancellate automaticamente.
-
-NOVITÀ 4.0 — BARRA E NOTIFICHE
-Il pulsante più a sinistra nella barra la comprime in un cerchio con il logo.
-Clicca il cerchio o premi due volte Ctrl destro per riaprire e scrivere subito.
-Un badge indica i messaggi non letti. Se arrivano in un’altra chat, segui il badge
-sui tre puntini, sul selettore chat e poi sul nome della conversazione.
-
-I nuovi messaggi della chat corrente possono comparire come anteprima discreta
-quando la barra è a riposo. Non vengono segnati come letti finché non li visualizzi
-nella chat attiva. In Impostazioni → Personalizza → Barra puoi disattivare queste
-anteprime e aumentare l’altezza della chat fino allo spazio disponibile sul monitor.
-La linea Nuovi messaggi separa la parte non letta; scompare dopo la lettura.
-
-IMMAGINI E CONVERSAZIONI
-Le immagini sono sopra il testo, in griglia. Oltre quattro, +N apre la galleria.
-Puoi incollare anche PNG e bitmap copiati dal browser. I collegamenti a immagini
-restano testo: Nota non scarica automaticamente contenuti da siti esterni.
-Nome e foto dei contatti si aggiornano; i nomi che hai personalizzato restano tuoi.
-Puoi modificare solo i tuoi messaggi. Tre puntini animati indicano chi sta scrivendo.
-L’indicatore scade automaticamente e non trasmette il testo della bozza.
-
-PERSONALIZZAZIONE
-Personalizza → Azioni: trascina le icone nella barra hover per riordinarle,
-o nell’area sotto per nasconderle. I tre puntini rimangono disponibili.
-Nella scheda Altre azioni puoi riordinare l’intero menu verticale, senza eliminarne
-le operazioni. Alternativa da tastiera: Alt + frecce sull’azione selezionata.
-I nuovi temi Ambra, Abisso, Argilla, Gesso e Prisma hanno varianti chiare e scure.
-La sezione Colori mostra un’anteprima viva di messaggi, immagini e toolbar.
-Teams è sempre disponibile in Condividi e prepara una bozza completa nella chat
-aperta. Codex e Claude richiedono ancora il collegamento in Integrazioni.
-Le conferme e Annulla eliminazione compaiono sopra l’input. Annulla resta per 10 secondi.
+Requires Windows with .NET Framework 4.8. For quiet startup: Nota.exe --background.

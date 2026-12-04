@@ -13,6 +13,7 @@ namespace Nota {
    window.SourceInitialized+=delegate {
     int rounded=2;try{DwmSetWindowAttribute(new WindowInteropHelper(window).Handle,33,ref rounded,4);}catch{}
     HwndSource.FromHwnd(new WindowInteropHelper(window).Handle).AddHook(delegate(IntPtr h,int msg,IntPtr w,IntPtr l,ref bool handled) {
+     if(msg==0x2e0||msg==0x7e||msg==0x1a)window.Dispatcher.BeginInvoke(new Action(delegate{window.InvalidateMeasure();window.InvalidateVisual();}),System.Windows.Threading.DispatcherPriority.Loaded);
      if(msg==0x24) {
       var monitor=MonitorFromWindow(h,2);var info=new MonitorInfo {Size=Marshal.SizeOf(typeof(MonitorInfo))};
       if(GetMonitorInfo(monitor,ref info)) {
@@ -50,7 +51,7 @@ namespace Nota {
   }
   static System.Windows.Rect WorkArea(Window reference,out double scale){
    var monitor=MonitorFromWindow(new WindowInteropHelper(reference).Handle,2);var info=new MonitorInfo{Size=Marshal.SizeOf(typeof(MonitorInfo))};
-   scale=1;uint x,y;try{if(GetDpiForMonitor(monitor,0,out x,out y)==0)scale=x/96.0;}catch(EntryPointNotFoundException){}catch(DllNotFoundException){}
+   scale=1;uint x,y;try{uint dpi=GetDpiForWindow(new WindowInteropHelper(reference).Handle);if(dpi>0)scale=dpi/96.0;else if(GetDpiForMonitor(monitor,0,out x,out y)==0)scale=x/96.0;}catch(EntryPointNotFoundException){try{if(GetDpiForMonitor(monitor,0,out x,out y)==0)scale=x/96.0;}catch{}}catch(DllNotFoundException){}
    if(GetMonitorInfo(monitor,ref info))return new System.Windows.Rect(info.Work.Left,info.Work.Top,info.Work.Right-info.Work.Left,info.Work.Bottom-info.Work.Top);
    return SystemParameters.WorkArea;
   }
@@ -77,6 +78,7 @@ namespace Nota {
   [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int width,int height,uint flags);
   [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h,out Rect rect);
   [DllImport("shcore.dll")] static extern int GetDpiForMonitor(IntPtr monitor,int type,out uint x,out uint y);
+  [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr window);
   [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h,int attribute,ref int value,int size);
  }
 }
