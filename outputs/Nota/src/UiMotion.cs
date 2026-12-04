@@ -60,7 +60,7 @@ namespace Nota {
    if(border!=null)border.ClearValue(Border.BackgroundProperty);
   }
   static void Hover(ButtonBase button,bool over){if(button==null)return;if(!button.IsVisible||!button.IsEnabled){if(!over)ResetHover(button);return;}var template=button.Template;if(template==null)return;var border=(template.FindName("B",button)??template.FindName("Round",button)??template.FindName("ButtonBody",button)) as Border;if(border==null)return;var background=button.Background as SolidColorBrush;Color baseColor=background==null?Colors.Transparent:background.Color;var current=border.Background as SolidColorBrush;Color from=current==null?baseColor:current.Color;
-   if(Equals(button.Tag,"image")||Equals(button.Tag,"goquote"))return;
+   if(Equals(button.Tag,"image")||Equals(button.Tag,"goquote")||Equals(button.Tag,"desktop-orb"))return;
    var hover=button.TryFindResource("Hover") as SolidColorBrush;Color to=over?(baseColor.A==0?(hover==null?baseColor:hover.Color):Blend(baseColor,(button.Foreground as SolidColorBrush??Brushes.White).Color,.045)):baseColor;
    if(!Allowed(button)){border.Background=new SolidColorBrush(to);if(!over)border.SetBinding(Border.BackgroundProperty,new Binding("Background"){Source=button});return;}
    var brush=new SolidColorBrush(from);border.Background=brush;var animation=ColorTransition(from,to,over?110:90);animation.Completed+=delegate{if(!over&&ReferenceEquals(border.Background,brush))border.SetBinding(Border.BackgroundProperty,new Binding("Background"){Source=button});};brush.BeginAnimation(SolidColorBrush.ColorProperty,animation);

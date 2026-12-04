@@ -4,6 +4,14 @@ App Windows leggera per appunti personali organizzati come chat: testo, immagini
 citazioni, attività completate e condivisione. Interfaccia nativa WPF, dati locali,
 nessun account richiesto per l'uso personale.
 
+La versione 4.0.2 aggiunge anteprime facoltative sopra il logo della barra chiusa:
+il clic apre la chat di origine e mette il focus sulla scrittura. Il marchio è
+senza fondino e dispone di contrasto automatico, bianco, nero o due colori propri.
+Il contrasto campiona otto pixel circostanti una volta al secondo, in background,
+solo mentre il logo automatico è visibile; non salva immagini.
+`tests/Verifica-LogoBarra.ps1` controlla il cambio di contrasto e l'apertura della
+chat con sfondi sintetici su un desktop isolato.
+
 La versione 4.0.1 corregge l'allineamento del cerchio nella barra, rimuove il
 fondino dei nuovi messaggi e rende stabile il riordino delle azioni anche durante
 i salvataggi in background. Gli hover temporanei vengono ripristinati al clic

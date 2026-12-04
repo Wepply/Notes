@@ -1,5 +1,16 @@
 ﻿NOTA
 
+AGGIORNAMENTO 4.0.2
+In Impostazioni → Personalizza → Barra puoi attivare le anteprime anche quando
+la barra è chiusa nel logo. L'opzione è separata dalle anteprime a barra aperta
+e parte disattivata. Il clic sull'anteprima apre la chat corrispondente e dà focus
+alla scrittura, conservando la bozza precedente. Passandoci sopra puoi leggerla
+con calma; altrimenti scompare dopo pochi secondi. Il badge resta disponibile.
+Il logo chiuso non ha sfondo. Automatico lo adatta alle finestre sottostanti;
+puoi scegliere anche Bianco, Nero o Due colori, indipendenti dal logo dell'app.
+Il rilevamento automatico legge pochi pixel attorno al logo solo mentre è visibile,
+senza conservare immagini. Su sfondi complessi puoi usare un colore fisso.
+
 AGGIORNAMENTO 4.0.1
 Il cerchio segue l'allineamento della barra: sinistra, centro, destra o una
 posizione intermedia. Anche l'animazione usa lo stesso punto di ancoraggio.

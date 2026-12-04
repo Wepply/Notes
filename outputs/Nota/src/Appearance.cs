@@ -49,7 +49,7 @@ namespace Nota {
    PaletteBrush("RightText",p.RightText,Readable(ParseColor(p.Right))); PaletteBrush("LeftText",p.LeftText,Readable(ParseColor(p.Left)));
    Background=(Brush)root.Resources["AppBg"]; Foreground=(Brush)root.Resources["Text"]; FontFamily=new FontFamily(store.Data.Appearance.Font);
    ApplyLogo(bg,accent);
-   ApplyDesktopAppearance();
+   ApplyDesktopAppearance();ApplyDesktopOrbAppearance();
    if (handle!=IntPtr.Zero) { int dark=IsLightMode()?0:1; try { DwmSetWindowAttribute(handle,20,ref dark,4); } catch { } }
   }
   System.Drawing.Icon customLogoIcon;

@@ -1,4 +1,4 @@
-﻿using System;using System.IO;using System.Text;using System.Reflection;using System.Runtime.InteropServices;using System.Windows;using System.Windows.Controls;using System.Windows.Input;using System.Windows.Interop;using System.Windows.Threading;using Nota;
+using System;using System.IO;using System.Text;using System.Reflection;using System.Runtime.InteropServices;using System.Windows;using System.Windows.Controls;using System.Windows.Input;using System.Windows.Interop;using System.Windows.Threading;using Nota;
 class NativeFocusCheck {
  [DllImport("kernel32.dll")]static extern uint GetCurrentThreadId();
  [DllImport("user32.dll")]static extern IntPtr GetThreadDesktop(uint id);
@@ -11,7 +11,7 @@ class NativeFocusCheck {
  [STAThread]static int Main(string[] args){var log=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"native-focus.log");try{
   var name=new StringBuilder(256);int needed;GetUserObjectInformation(GetThreadDesktop(GetCurrentThreadId()),2,name,512,out needed);if(!name.ToString().StartsWith("Nota-QA-"))throw new Exception("Test consentito solo nel desktop di prova isolato");
 
-  var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};var store=new Store(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"native-focus-"+Guid.NewGuid().ToString("N")));var w=new MainWindow(store);app.MainWindow=w;w.Show();Pump(100);var root=(Grid)w.Content;var composer=(TextBox)root.FindName("Composer");composer.Text="prova ";composer.CaretIndex=composer.Text.Length;
+  var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};var store=new Store(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"native-focus-"+Guid.NewGuid().ToString("N")));store.Data.Appearance.DesktopLogoMode="Black";var w=new MainWindow(store);app.MainWindow=w;w.Show();Pump(100);var root=(Grid)w.Content;var composer=(TextBox)root.FindName("Composer");composer.Text="prova ";composer.CaretIndex=composer.Text.Length;
   Call(w,"EnterDesktopMode",true);Pump(150);var host=(Window)typeof(MainWindow).GetField("desktopWindow",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(w);
   var other=new Window{Content=new TextBox(),Width=200,Height=100,ShowInTaskbar=false};other.Show();other.Activate();((TextBox)other.Content).Focus();Pump(100);
   File.WriteAllText(log,"Native keyboard focus check on isolated desktop (not the user's input desktop)."+Environment.NewLine);

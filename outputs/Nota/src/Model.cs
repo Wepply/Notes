@@ -206,10 +206,17 @@ namespace Nota {
         public bool LogoBackground { get; set; }
         public double DesktopHeight {get;set;}
         public bool DesktopPreview {get;set;}
+        public bool DesktopCollapsedPreview {get;set;}
+        public string DesktopLogoMode {get;set;}
+        public string DesktopLogoColor {get;set;}
+        public string DesktopLogoSecondaryColor {get;set;}
         public double DesktopWidth {get;set;}
         public double DesktopPosition {get;set;}
         public Appearance() { Mode="Dark"; Font="Segoe UI"; Dark=Palette.Dark(); Light=Palette.Light(); LogoMode="Original";LogoColor="#A8BBA4";DesktopWidth=400;DesktopPosition=1;DesktopHeight=360;DesktopPreview=true; }
         public void Normalize() {
+            if(!new[]{"Auto","White","Black","Custom"}.Contains(DesktopLogoMode))DesktopLogoMode="Auto";
+            if(!Palette.Valid(DesktopLogoColor))DesktopLogoColor=Palette.Valid(LogoColor)?LogoColor:"#A8BBA4";
+            if(!Palette.Valid(DesktopLogoSecondaryColor))DesktopLogoSecondaryColor=Palette.Valid(LogoSecondaryColor)?LogoSecondaryColor:"#B3B3B3";
             if(double.IsNaN(DesktopHeight)||double.IsInfinity(DesktopHeight))DesktopHeight=360;DesktopHeight=Math.Max(360,Math.Min(4320,DesktopHeight));
             if(double.IsNaN(DesktopWidth)||double.IsInfinity(DesktopWidth))DesktopWidth=400;
             if(double.IsNaN(DesktopPosition)||double.IsInfinity(DesktopPosition))DesktopPosition=1;
