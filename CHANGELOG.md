@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 — Unreleased
+## 1.1.0 — 2026-12-04
 
 - Per-monitor DPI awareness and layout invalidation after display or scale changes.
 - Release-note info button beside the version; update feedback stays in the sidebar.
