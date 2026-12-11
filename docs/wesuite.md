@@ -35,3 +35,5 @@ Verification:
 
 Tests use disposable data. No running installation is stopped, migrated or
 replaced. The compatible Nota release must be published separately from WeMaps.
+
+This candidate also uses the repository's canonical https://github.com/Wepply/Notes location for update asset validation after its transfer. Already installed older builds are unchanged.

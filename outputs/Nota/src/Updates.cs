@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
@@ -29,7 +29,7 @@ namespace Nota {
   public ReleaseAsset Package {get{return assets==null?null:assets.SingleOrDefault(a=>a.name=="Nota-update.zip");}}
  }
  public static class ReleasePolicy {
-  public const string Repository="sean-pegoraro-sorgetech/Notes";
+  public const string Repository="Wepply/Notes";
   public const string ReleasesUrl="https://github.com/"+Repository+"/releases";
   public const long MaxPackage=32*1024*1024;
   public static AppRelease Parse(string json,Version current) {

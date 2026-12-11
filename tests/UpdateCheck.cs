@@ -3,7 +3,7 @@ class UpdateCheck {
  static readonly JavaScriptSerializer Json=new JavaScriptSerializer();static string scratch;static int assertions;
  static void Check(bool value,string label){if(!value)throw new Exception(label);assertions++;Console.WriteLine("PASS "+label);}
  static void Reject(Action action,string label){bool rejected=false;try{action();}catch(Exception){rejected=true;}Check(rejected,label);}
- static AppRelease Release(){return new AppRelease{name="Nota 4.1.0",tag_name="v4.1.0",assets=new[]{new ReleaseAsset{name="Nota-update.zip",size=100,digest="sha256:"+new string('a',64),browser_download_url="https://github.com/"+ReleasePolicy.Repository+"/releases/download/v4.1.0/Nota-update.zip"}}};}
+ static AppRelease Release(){return new AppRelease{name="Nota 4.1.0",tag_name="v4.1.0",assets=new[]{new ReleaseAsset{name="Nota-update.zip",size=100,digest="sha256:"+new string('a',64),browser_download_url="https://github.com/Wepply/Notes/releases/download/v4.1.0/Nota-update.zip"}}};}
  static string Zip(string[] names){string path=Path.Combine(scratch,Guid.NewGuid()+".zip");using(var file=File.Create(path))using(var zip=new ZipArchive(file,ZipArchiveMode.Create))foreach(string name in names)using(var writer=new StreamWriter(zip.CreateEntry(name).Open()))writer.Write("payload");return path;}
  static void Extract(string[] names){UpdateFiles.Extract(Zip(names),Path.Combine(scratch,Guid.NewGuid().ToString()));}
  static void Layout(Grid grid){grid.Measure(new Size(650,520));grid.Arrange(new Rect(0,0,650,520));grid.UpdateLayout();}
