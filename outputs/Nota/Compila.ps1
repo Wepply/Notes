@@ -1,4 +1,4 @@
-param([string]$OutputPath = (Join-Path $PSScriptRoot 'Nota.exe'), [string]$ReleaseName = '1.1.0')
+param([string]$OutputPath = (Join-Path $PSScriptRoot 'Nota.exe'), [string]$ReleaseName = '1.2.0')
 $ErrorActionPreference = 'Stop'
 $base = $PSScriptRoot
 $framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
@@ -7,7 +7,7 @@ $refs = @('System.dll','System.Core.dll','System.Xml.dll','System.IO.Compression
 $sdk = Get-ChildItem -LiteralPath 'C:\Program Files (x86)\Windows Kits\10\UnionMetadata' -Filter Windows.winmd -Recurse | Where-Object {$_.Directory.Name -match '^10\.0\.\d+\.0$'} | Sort-Object { [version]$_.Directory.Name } -Descending | Select-Object -First 1
 if(-not $sdk){throw 'Windows SDK not found'}
 $refs += '/reference:' + $sdk.FullName
-if($ReleaseName -notmatch '^(?:Nota\s+)?v?(\d{1,5})\.(\d{1,5})(?:\.(\d{1,5}))?(?:\.(\d{1,5}))?$'){throw 'Invalid release name: use 1.1.0, v1.1.0 or Nota 1.1.0'}
+if($ReleaseName -notmatch '^(?:Nota\s+)?v?(\d{1,5})\.(\d{1,5})(?:\.(\d{1,5}))?(?:\.(\d{1,5}))?$'){throw 'Invalid release name: use 1.2.0, v1.2.0 or Nota 1.2.0'}
 $parts=1..4 | ForEach-Object { if($Matches.ContainsKey($_)){[int]$Matches[$_]}else{0} }
 if(@($parts | Where-Object {$_ -gt 65534}).Count){throw 'Version number out of range'}
 $version = $parts -join '.'

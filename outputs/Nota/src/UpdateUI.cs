@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -64,7 +64,7 @@ namespace Nota {
    try {
     draftTimer.Stop();if(editing!=null&&!CommitEdit())return;if(!SafeSaveDraft())return;RememberConversation();if(!Save())return;
     string mode=desktopMode?(desktopCollapsed?"orb":"bar"):(chatLocked?"locked":"normal");
-    updateJobPath=UpdateInstaller.Prepare(updateStage,Assembly.GetExecutingAssembly().Location,store.Root,pendingRelease.name,mode,!PresentationWindow.IsVisible||WindowState==WindowState.Minimized);
+    updateJobPath=UpdateInstaller.Prepare(updateStage,Assembly.GetExecutingAssembly().Location,store.Root,pendingRelease.name,mode,!PresentationWindow.IsVisible||WindowState==WindowState.Minimized,store.Suite==null?null:store.Suite.Workspace.Root);
     using(var helper=UpdateInstaller.Start(updateJobPath)){
      if(helper==null)throw new IOException(L.T("Could not start the update."));
      bool ready=await Task.Run(()=>{for(int i=0;i<100;i++){if(helper.HasExited)return false;string flag=Path.Combine(updateStage,"waiting");if(File.Exists(flag)&&File.ReadAllText(flag)==pendingRelease.name)return true;Thread.Sleep(50);}return false;});

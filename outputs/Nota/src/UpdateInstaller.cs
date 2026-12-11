@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -10,7 +10,7 @@ using System.Web.Script.Serialization;
 
 namespace Nota {
  public sealed class UpdateJob {
-  public string Target,Data,Name,PreviousHash,Mode;public int Parent;public long ParentStarted;public bool Background;
+  public string Target,Data,Name,PreviousHash,Mode,SuiteRoot;public int Parent;public long ParentStarted;public bool Background;
   public Dictionary<string,string> Files;
  }
  public sealed class UpdateResult {public string Name,Error;public bool Success;}
@@ -19,10 +19,11 @@ namespace Nota {
   public static string ResultPath(string target){string key;using(var sha=System.Security.Cryptography.SHA256.Create())key=BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(Path.GetFullPath(target).ToUpperInvariant()))).Replace("-","");return Path.Combine(UpdateFiles.Root,key+".json");}
   public static UpdateResult LastResult(string target){try{return Json.Deserialize<UpdateResult>(File.ReadAllText(ResultPath(target)));}catch{return null;}}
   public static void Result(string target,UpdateResult value){Directory.CreateDirectory(UpdateFiles.Root);string file=ResultPath(target),temp=file+".tmp";File.WriteAllText(temp,Json.Serialize(value));if(File.Exists(file))File.Replace(temp,file,null);else File.Move(temp,file);}
-  public static string Prepare(string stage,string target,string data,string name,string mode,bool background) {
+  public static string Prepare(string stage,string target,string data,string name,string mode,bool background,string suiteRoot=null) {
    UpdateFiles.ValidateStage(stage);UpdateFiles.VerifyVersion(Path.Combine(stage,"payload","Nota.exe"),name);
    UpdateFiles.RejectLinks(target);var parent=Process.GetCurrentProcess();
    var job=new UpdateJob{Target=Path.GetFullPath(target),Data=Path.GetFullPath(data),Name=name,Mode=mode,Background=background,Parent=parent.Id,ParentStarted=parent.StartTime.ToUniversalTime().Ticks,PreviousHash=UpdateFiles.Hash(target),Files=new Dictionary<string,string>()};
+   job.SuiteRoot=suiteRoot==null?null:Path.GetFullPath(suiteRoot);
    foreach(string file in Directory.GetFiles(Path.Combine(stage,"payload"))){string leaf=Path.GetFileName(file);if(!UpdateFiles.Names.Contains(leaf))throw new IOException(L.T("Unexpected file in update."));job.Files.Add(leaf,UpdateFiles.Hash(file));}
    foreach(string flag in new[]{"waiting","ready","cancel"}){string file=Path.Combine(stage,flag);if(File.Exists(file))File.Delete(file);}
    string path=Path.Combine(stage,"job.json");File.WriteAllText(path,Json.Serialize(job));ReadJob(path);
@@ -34,6 +35,7 @@ namespace Nota {
    if(Path.GetFileName(path)!="job.json"||new FileInfo(path).Length>32768)throw new IOException(L.T("Invalid update instructions."));
    var job=Json.Deserialize<UpdateJob>(File.ReadAllText(path));
    if(job==null||!Path.IsPathRooted(job.Target)||!Path.IsPathRooted(job.Data)||!Path.GetFileName(job.Target).Equals("Nota.exe",StringComparison.OrdinalIgnoreCase)||job.Files==null||job.Files.Count<2||job.Files.Count>3||!job.Files.ContainsKey("Nota.exe")||!job.Files.ContainsKey("Nota.exe.config")||job.Files.Keys.Any(k=>!UpdateFiles.Names.Contains(k)))throw new IOException(L.T("Invalid update destination."));
+   if(job.SuiteRoot!=null){if(!Path.IsPathRooted(job.SuiteRoot))throw new IOException(L.T("Invalid update destination."));UpdateFiles.RejectLinks(job.SuiteRoot);}
    AppVersion.Parse(job.Name);UpdateFiles.RejectLinks(job.Target);UpdateFiles.RejectLinks(Path.Combine(stage,"payload"));return job;
   }
   public static Process Start(string jobPath) {return Process.Start(new ProcessStartInfo(Path.Combine(Path.GetDirectoryName(jobPath),"UpdateHost.exe"),"--apply-update "+UpdateFiles.Quote(jobPath)){UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden});}
@@ -85,6 +87,7 @@ namespace Nota {
   }
   static Process Launch(UpdateJob job,string path,bool updated) {
    string arguments="--data "+UpdateFiles.Quote(job.Data)+" --skip-update-once --resume-mode "+UpdateFiles.Quote(job.Mode??"normal");
+   if(job.SuiteRoot!=null)arguments+=" --wesuite "+UpdateFiles.Quote(job.SuiteRoot);
    if(job.Background)arguments+=" --background";if(updated)arguments+=" --after-update "+UpdateFiles.Quote(path);
    return Process.Start(new ProcessStartInfo(job.Target,arguments){UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(job.Target),WindowStyle=job.Background?ProcessWindowStyle.Hidden:ProcessWindowStyle.Normal});
   }

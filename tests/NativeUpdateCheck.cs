@@ -7,7 +7,7 @@ class NativeUpdateCheck {
   string source=typeof(Store).Assembly.Location,root=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"native-update-"+Guid.NewGuid().ToString("N")),target=Path.Combine(root,"app","Nota.exe"),data=Path.Combine(root,"data with spaces & notes");Directory.CreateDirectory(Path.GetDirectoryName(target));File.Copy(source,target);File.WriteAllText(target+".config","<?xml version=\"1.0\"?><configuration><startup><supportedRuntime version=\"v4.0\" sku=\".NETFramework,Version=v4.8\"/></startup></configuration>");AppLocationSettings.Save(Path.GetDirectoryName(target),data);
   var store=new Store(data);store.Data.Chats[0].Draft="Bozza da conservare";store.Data.Appearance.DesktopLogoMode="Black";store.Save();string settings=File.ReadAllText(Path.Combine(Path.GetDirectoryName(target),AppLocationSettings.FileName));
   string stage=UpdateFiles.NewStage(),payload=Path.Combine(stage,"payload");Directory.CreateDirectory(payload);File.Copy(fail?Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"FailedUpdate.exe"):source,Path.Combine(payload,"Nota.exe"));File.Copy(target+".config",Path.Combine(payload,"Nota.exe.config"));
-  string jobPath=UpdateInstaller.Prepare(stage,target,data,AppVersion.Name,mode,true);
+  string suite=Path.Combine(root,"synthetic suite");string jobPath=UpdateInstaller.Prepare(stage,target,data,AppVersion.Name,mode,true,suite);
   using(var parent=Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location,"--parent"){UseShellExecute=false,CreateNoWindow=true})){
    var job=Json.Deserialize<UpdateJob>(File.ReadAllText(jobPath));job.Parent=parent.Id;job.ParentStarted=parent.StartTime.ToUniversalTime().Ticks;File.WriteAllText(jobPath,Json.Serialize(job));
    using(var helper=UpdateInstaller.Start(jobPath)){Check(helper.WaitForExit(12000),"Il processo di aggiornamento termina nel tempo previsto");Check(helper.ExitCode==(fail?1:0),fail?"Il candidato che non parte viene riconosciuto":"Il candidato avviato conferma la propria salute");}
@@ -18,6 +18,7 @@ class NativeUpdateCheck {
    Check(UpdateFiles.Hash(target)==UpdateFiles.Hash(source),fail?"Rollback reale ripristina il binario precedente":"Sostituzione reale conserva il binario atteso");
    Check(new Store(data).Data.Chats[0].Draft=="Bozza da conservare"&&File.ReadAllText(Path.Combine(Path.GetDirectoryName(target),AppLocationSettings.FileName))==settings,"Bozza e percorso dati preservati dopo il riavvio");
    Check(File.Exists(Path.Combine(stage,"ready"))==!fail,"Conferma di avvio solo dalla nuova app corretta · "+mode);
+   Check(File.Exists(Path.Combine(suite,"profile","identity.wedata")),"Shared workspace path survives update and rollback");
   }finally{foreach(var p in running){if(!p.HasExited){p.Kill();p.WaitForExit(3000);}p.Dispose();}UpdateFiles.DeleteStage(stage);File.Delete(UpdateInstaller.ResultPath(target));}
  }
  [STAThread]static int Main(string[] args){if(args.Contains("--parent")){Thread.Sleep(800);return 0;}log=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"native-update.log");try{

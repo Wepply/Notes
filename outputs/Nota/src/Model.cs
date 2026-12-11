@@ -85,7 +85,9 @@ namespace Nota {
     }
     public class Store {
         public readonly string Root;
-        public SuiteBridge Suite {get;private set;} public void EnableSuite(string root){Suite=new SuiteBridge(this,root);Save();}
+        public SuiteBridge Suite {get;private set;}
+        public string SuiteError {get;private set;}
+        public void EnableSuite(string root){Suite=new SuiteBridge(this,root);Save();}
         public string Warning;
         public Document Data;
         public string FilePath { get { return Path.Combine(Root, "archivio.json"); } }
@@ -133,7 +135,10 @@ namespace Nota {
             return d;
         }
         public void Save() {
-            if(Suite!=null)Suite.Sync();
+            if(Suite!=null)try{Suite.Sync();SuiteError=null;}catch(Exception e){
+                if(!(e is IOException)&&!(e is InvalidOperationException)&&!(e is UnauthorizedAccessException)&&!(e is System.Security.Cryptography.CryptographicException)&&!(e is NotSupportedException))throw;
+                SuiteError=e.Message;
+            }
             Data=Validate(Data);if(Data.Chats.Select(c=>c.Id).Distinct().Count()!=Data.Chats.Count)throw new IOException(L.T("Duplicate chats in the archive."));
             var files=new Dictionary<string,object>();files["profilo.json"]=Data.Profile;files["rete.json"]=Data.Network;
             files["impostazioni.json"]=new StoredSettings{Appearance=Data.Appearance,Preferences=Data.Preferences,SidebarCollapsed=Data.SidebarCollapsed,SidebarWidth=Data.SidebarWidth};

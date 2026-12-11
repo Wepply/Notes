@@ -13,7 +13,7 @@ using System.Web.Script.Serialization;
 
 namespace Nota {
  public static class AppVersion {
-  public static string Name { get { var a=(AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(typeof(AppVersion).Assembly,typeof(AssemblyInformationalVersionAttribute));return a==null?"1.1.0":a.InformationalVersion; } }
+  public static string Name { get { var a=(AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(typeof(AppVersion).Assembly,typeof(AssemblyInformationalVersionAttribute));return a==null?"1.2.0":a.InformationalVersion; } }
   public static Version Number {get {return Parse(Name);}}
   public static Version Parse(string name) {
    var m=Regex.Match(name??"",@"^(?:Nota\s+)?v?(\d{1,5})\.(\d{1,5})(?:\.(\d{1,5}))?(?:\.(\d{1,5}))?$",RegexOptions.IgnoreCase);

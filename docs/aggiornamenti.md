@@ -1,6 +1,6 @@
 # Releases and automatic updates
 
-Nota checks https://api.github.com/repos/sean-pegoraro-sorgetech/Notes/releases/latest
+Nota checks https://api.github.com/repos/Wepply/Notes/releases/latest
 at startup without credentials. Commits and tags without a release do not trigger
 updates. Releases must be public, stable, marked **Latest**, and tagged at a commit
 in **main** history. The client also checks tag ancestry against main.
@@ -8,8 +8,8 @@ in **main** history. The client also checks tag ancestry against main.
 ## Publishing
 
 1. Commit and push verified changes to main.
-2. Create a GitHub release with a tag such as v1.1.0 pointing to main. Use
-   **1.1.0**, **v1.1.0** or **Nota 1.1.0** as the release title. The title determines
+2. Create a GitHub release with a tag such as v1.2.0 pointing to main. Use
+   **1.2.0**, **v1.2.0** or **Nota 1.2.0** as the release title. The title determines
    the executable version; numbers must increase.
 3. Publish as a stable Latest release. **Nota packages** builds the tag, runs
    checks and attaches Nota-Setup.exe, Nota-portatile.zip, Nota-update.zip
@@ -22,6 +22,14 @@ Failed workflows can be rerun in Actions. To replace a bad release, publish a
 higher version; the client does not downgrade. Public numbering starts at 1.0.0.
 Earlier internal 4.x builds require a one-time migration/bootstrap to the public
 version sequence; they cannot numerically update down to 1.x.
+
+## Repository transfer
+
+The repository now lives at `Wepply/Notes`. Versions 1.0.0 and 1.1.0 validate
+package URLs against the previous owner. GitHub redirects the API, but the new
+asset URL fails their validation. Install 1.2.0 manually once, preserving the
+existing archive; subsequent updates use the canonical repository. No token or
+change to download verification is needed.
 
 ## On the PC
 
@@ -55,12 +63,12 @@ to extract; public releases avoid that requirement.
 ## Local checks
 
 ```powershell
-./outputs/Nota/Pacchetto.ps1 -ReleaseName '1.1.0'
+./outputs/Nota/Pacchetto.ps1 -ReleaseName '1.2.0'
 ./tests/Verifica-Aggiornamenti.ps1 -CandidatePath ./outputs/Nota/dist/Nota.exe
 ./tests/Verifica-RiavvioAggiornamento.ps1 -CandidatePath ./outputs/Nota/dist/Nota.exe
 ```
 
-The default development version is 1.1.0; commits do not automatically increment
+The default development version is 1.2.0; commits do not automatically increment
 it. Tests use synthetic metadata and folders. The restart check really launches
 the helper and candidate on a never-displayed Win32 desktop, covering successful
 startup and rollback. It does not publish releases or alter the active installation.

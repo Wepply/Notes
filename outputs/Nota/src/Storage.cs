@@ -10,6 +10,7 @@ namespace Nota {
  public class IntegrationOption {public bool Enabled {get;set;}public string LaunchTarget {get;set;}}
  public class AppPreferences {
   public List<string> WeSuiteKnownIds{get;set;}
+  public Dictionary<string,long> WeSuiteRemoved{get;set;}
   public string Language {get;set;}
   public Dictionary<string,IntegrationOption> Integrations {get;set;}
   public List<string> HoverActions {get;set;}

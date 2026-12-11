@@ -34,6 +34,7 @@ namespace Nota {
   public static NotaDialog BuildWizard(string exe){
    var resources=Resources();var w=new NotaDialog(L.T("Install Nota"),resources,new FontFamily("Segoe UI"),(ImageSource)resources["BrandLogo"]){Width=620,Height=540,WindowStartupLocation=WindowStartupLocation.CenterScreen};
    string installed=Registered,appFolder=installed??DefaultApp,dataFolder=installed==null?DefaultData:AppLocationSettings.DataPath(installed),oldData=null;
+   if(installed!=null&&!AppLocationSettings.SuiteInitialized(installed)&&LocationTransfer.Same(dataFolder,Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Nota","Dati")))dataFolder=DefaultData;
    try{string previous=AppLocationSettings.DataPath(installed??Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Nota"));if(HasArchive(previous))oldData=previous;}catch{}
    Action render=null;render=delegate{
     w.Title=L.T("Install Nota");var body=new StackPanel{Margin=new Thickness(26,12,26,24)};w.Body=body;

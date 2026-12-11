@@ -37,6 +37,14 @@ jobs:
         shell: pwsh
         run: |
           ./tests/Verifica-Aggiornamenti.ps1 -CandidatePath ./outputs/Nota/dist/Nota.exe
+      - name: Verify WeSuite compatibility
+        shell: pwsh
+        run: |
+          ./tests/Verifica-WeSuite.ps1 -CandidatePath ./outputs/Nota/dist/Nota.exe
+      - name: Verify native update and rollback
+        shell: pwsh
+        run: |
+          ./tests/Verifica-RiavvioAggiornamento.ps1 -CandidatePath ./outputs/Nota/dist/Nota.exe
       - name: Upload release assets
         shell: pwsh
         env:

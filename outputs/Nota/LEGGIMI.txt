@@ -5,23 +5,38 @@ Run Nota-Setup.exe to install for your Windows user without administrator rights
 Choose Italiano or English and the application/data folders during setup.
 Defaults:
   App:  %LOCALAPPDATA%\Programs\Nota
-  Data: %LOCALAPPDATA%\Nota\Dati
+  Data: %LOCALAPPDATA%\WeSuite\notes\conversations
 The installer adds a Start menu shortcut and a Windows uninstall entry.
 Alternatively, extract Nota-portatile.zip and run Nota.exe. Choose Use portable
 version to keep Dati beside the executable. Keep Nota.exe.config with Nota.exe.
 Settings > Appearance lets you change language. Saving a language change restarts
 Nota while keeping drafts. Your chat names and note contents are never translated.
 
+WESUITE AND WEMAPS
+Your local profile and personal notes are shared with WeMaps 0.2.0 or later.
+Open a note's More actions menu and choose Add to WeMaps. WeMaps can also send
+nodes to Nota. Changes to text, pictures, quotes and completion appear in both
+apps, including after either app has been closed. Network chats are not shared.
+The common workspace is %LOCALAPPDATA%\WeSuite, separated into profile, notes,
+maps, shared and apps. Existing archives are copied and verified on migration;
+the original is retained. Portable and custom data folders remain supported.
+Notes linked to maps are protected from cleanup. Concurrent edits preserve both
+versions. Shared records remain available when either app is uninstalled.
+
 AUTOMATIC UPDATES
 Nota checks the latest public GitHub release at startup. Only stable releases
 from main trigger updates, not commits. The release title sets the version,
-for example 1.1.0. The installed version is at the bottom of the sidebar.
+for example 1.2.0. The installed version is at the bottom of the sidebar.
 Click it to check again; the info icon opens release notes for that version.
 Status and download progress appear above the version, outside the conversation.
 An available update downloads, saves drafts and restarts in the current mode.
 Open settings or an active share delay restart until they finish.
 If updating fails, use Update Nota in the sidebar. Right-click for the GitHub
 page and manual installer. The app remains usable offline. No token is bundled.
+Upgrading from 1.0.0 or 1.1.0 after the repository moved to Wepply requires a
+one-time manual installer update: those versions reject the new asset address.
+Download Nota-Setup.exe from https://github.com/Wepply/Notes/releases/latest,
+quit Nota from its tray menu, then run setup. Future updates use the new address.
 The helper verifies the package and restores previous binaries if startup fails.
 It does not replace your archive, pictures, preferences or data path.
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Web.Script.Serialization;
@@ -6,6 +6,8 @@ using System.Web.Script.Serialization;
 namespace Nota {
  public class AppLocationSettings {
   public string DataDirectory {get;set;}
+  public bool WeSuiteInitialized {get;set;}
+  public static bool SuiteInitialized(string appFolder){string path=Path.Combine(appFolder,FileName);if(!File.Exists(path))return false;var settings=new JavaScriptSerializer().Deserialize<AppLocationSettings>(File.ReadAllText(path));return settings!=null&&settings.WeSuiteInitialized;}
   public static string FileName="Nota.settings.json";
   public static string DataPath(string appFolder) {
    string path=Path.Combine(appFolder,FileName);
@@ -16,7 +18,7 @@ namespace Nota {
   }
   public static void Save(string appFolder,string dataFolder) {
    string file=Path.Combine(appFolder,FileName),temp=file+".tmp";
-   File.WriteAllText(temp,new JavaScriptSerializer().Serialize(new AppLocationSettings {DataDirectory=Path.GetFullPath(dataFolder)}));
+   File.WriteAllText(temp,new JavaScriptSerializer().Serialize(new AppLocationSettings {DataDirectory=Path.GetFullPath(dataFolder),WeSuiteInitialized=true}));
    if(File.Exists(file))File.Replace(temp,file,null);else File.Move(temp,file);
   }
  }

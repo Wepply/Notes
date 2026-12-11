@@ -4,7 +4,7 @@ A small native Windows app for thoughts, images and tasks, organized as personal
 chats. Built with WPF and .NET Framework 4.8, with local storage and no embedded
 browser. Personal notes require neither an account nor an internet connection.
 
-[Download the latest release](https://github.com/sean-pegoraro-sorgetech/Notes/releases/latest)
+[Download the latest release](https://github.com/Wepply/Notes/releases/latest)
 · [Release notes](CHANGELOG.md) · [User guide](outputs/Nota/LEGGIMI.txt)
 
 ## Everyday use
@@ -38,7 +38,7 @@ The setup offers language and folder choices. Defaults:
 | Item | Location |
 | --- | --- |
 | App | `%LOCALAPPDATA%\Programs\Nota` |
-| Data | `%LOCALAPPDATA%\Nota\Dati` |
+| Data | `%LOCALAPPDATA%\WeSuite\notes\conversations` |
 | Source checkout | `Documents/repos/nota` |
 
 The portable ZIP contains `Nota.exe`, `Nota.exe.config` and `LEGGIMI.txt`. Run the
@@ -50,6 +50,24 @@ Normal Windows uninstallation keeps data. **Settings → Data and folders →
 Uninstall and delete data** also removes Nota's configured archive, profile,
 private keys and associated caches after confirmation. External backups are
 never searched for or deleted.
+
+## WeSuite and WeMaps
+
+Nota 1.2.0 shares a local profile and personal notes with WeMaps 0.2.0. Use
+**More actions > Add to WeMaps** on a note, or add a map node to Nota from WeMaps.
+Text, images, quotations and completion state stay linked in both apps. Neither
+app needs the other to be installed or running; edits arrive when it next opens.
+Network conversations stay private to Nota.
+
+The shared workspace defaults to `%LOCALAPPDATA%\WeSuite`, with separate
+`profile`, `notes`, `maps`, `shared` and `apps` folders. The first compatible launch
+copies a closed legacy archive to `notes/conversations`, verifies the copy and
+keeps the original. Portable and explicitly selected data locations remain in use.
+Conflicting edits preserve both versions. Notes referenced by maps are protected
+from automatic cleanup. See [the WeSuite guide](docs/wesuite.md).
+
+Uninstalling Nota does not erase the shared profile, note records or map
+attachments used by other WeSuite apps.
 
 ## Updates
 
@@ -134,9 +152,10 @@ preferences and public profile/delivery metadata remain JSON without message tex
 Requires Windows, .NET Framework 4.8 and Windows SDK 10 metadata.
 
 ```powershell
-./outputs/Nota/Compila.ps1 -ReleaseName '1.1.0'
-./outputs/Nota/Pacchetto.ps1 -ReleaseName '1.1.0'
+./outputs/Nota/Compila.ps1 -ReleaseName '1.2.0'
+./outputs/Nota/Pacchetto.ps1 -ReleaseName '1.2.0'
 ./tests/Verifica-UI.ps1
+./tests/Verifica-WeSuite.ps1
 ./tests/Verifica-Release110.ps1
 ./tests/Verifica-Rete.ps1
 ./tests/Verifica-Aggiornamenti.ps1

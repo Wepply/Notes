@@ -1,4 +1,4 @@
-﻿param([string]$Destination = (Join-Path $PSScriptRoot 'dist'), [string]$ReleaseName = '1.1.0', [string]$CandidatePath)
+param([string]$Destination = (Join-Path $PSScriptRoot 'dist'), [string]$ReleaseName = '1.2.0', [string]$CandidatePath)
 $ErrorActionPreference='Stop'
 New-Item -ItemType Directory -Force -Path $Destination | Out-Null
 $exe=Join-Path $Destination 'Nota.exe'

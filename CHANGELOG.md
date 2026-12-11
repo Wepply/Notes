@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.2.0 — 2026-12-11
+
+- Local WeSuite profile and bidirectional personal-note integration with WeMaps 0.2.0.
+- Add to WeMaps action; map nodes can appear in Nota even when Nota was not running.
+- Shared text, images, quotations and completion state, preserving existing chat
+  identities, private network conversations and trust keys.
+- Verified legacy archive migration into WeSuite, retaining the original archive
+  and honoring portable or explicitly configured data locations.
+- Conflict copies, map-reference retention protection, undo-safe deletion and
+  re-sharing of previously removed notes.
+- Change-aware refresh that preserves the active composer and caret, defers during
+  note editing and saves locally when shared storage is temporarily unavailable.
+- Canonical Wepply/Notes update source and preservation of the shared workspace
+  through update and rollback.
+
+**Upgrade note:** 1.0.0/1.1.0 require a one-time manual installation after the
+repository transfer. Their older URL validation rejects the new owner's assets.
+Later updates use the corrected repository automatically.
+
 ## 1.1.0 — 2026-12-04
 
 - Per-monitor DPI awareness and layout invalidation after display or scale changes.
