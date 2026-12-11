@@ -12,7 +12,7 @@ namespace Nota {
    if(store.Suite==null)return;
    try{store.Suite.Workspace.Register("nota",System.Reflection.Assembly.GetExecutingAssembly().Location,store.Root);}catch(Exception e){ShowShareStatus(L.T("WeSuite · ")+e.Message);}
    suiteTimer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(2)};
-   suiteTimer.Tick+=delegate{RefreshWeSuite();};suiteTimer.Start();Closed+=delegate{suiteTimer.Stop();};
+   suiteTimer.Tick+=delegate{RefreshWeSuite();};suiteTimer.Start();Closed+=delegate{suiteTimer.Stop();store.Suite.Dispose();};
   }
   void RefreshWeSuite(){
    if(store.Suite==null||editing!=null||selecting||sharing||Application.Current!=null&&Application.Current.Windows.Cast<Window>().Any(w=>w!=this&&w.IsVisible))return;
