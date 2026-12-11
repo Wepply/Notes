@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -20,6 +20,7 @@ namespace Nota {
         string text;bool done,isLeft,pinned,showDay,showTime,startsGroup;Quote quote;List<string> images;
         public string Text { get{return text;} set{if(text==value)return;text=value;Changed("Text");Changed("Preview");} }
         [ScriptIgnore] public bool HasImages{get{return Images!=null&&Images.Count>0;}}
+        public long SuiteRevision{get;set;}public string SuiteHash{get;set;}public string SuiteContentHash{get;set;}public bool SuiteProtected{get;set;}
         public DateTime? CompletedAt{get;set;}public bool SavedInChat{get;set;}
         public bool Done { get{return done;} set{if(done==value)return;done=value;if(!value)CompletedAt=null;else if(!CompletedAt.HasValue)CompletedAt=DateTime.UtcNow;Changed("Done");} }
         public bool IsLeft { get{return isLeft;} set{if(isLeft==value)return;isLeft=value;Changed("IsLeft");} }
@@ -84,6 +85,7 @@ namespace Nota {
     }
     public class Store {
         public readonly string Root;
+        public SuiteBridge Suite {get;private set;} public void EnableSuite(string root){Suite=new SuiteBridge(this,root);Save();}
         public string Warning;
         public Document Data;
         public string FilePath { get { return Path.Combine(Root, "archivio.json"); } }
@@ -131,6 +133,7 @@ namespace Nota {
             return d;
         }
         public void Save() {
+            if(Suite!=null)Suite.Sync();
             Data=Validate(Data);if(Data.Chats.Select(c=>c.Id).Distinct().Count()!=Data.Chats.Count)throw new IOException(L.T("Duplicate chats in the archive."));
             var files=new Dictionary<string,object>();files["profilo.json"]=Data.Profile;files["rete.json"]=Data.Network;
             files["impostazioni.json"]=new StoredSettings{Appearance=Data.Appearance,Preferences=Data.Preferences,SidebarCollapsed=Data.SidebarCollapsed,SidebarWidth=Data.SidebarWidth};

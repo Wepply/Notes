@@ -1,4 +1,4 @@
-﻿using System;using System.IO;using System.IO.Compression;using System.Linq;using System.Security.Cryptography;using System.Text;
+using System;using System.IO;using System.IO.Compression;using System.Linq;using System.Security.Cryptography;using System.Text;
 namespace Nota {
  public static class ArchiveCodec {
   public static void Write(string file,byte[] bytes){using(var stream=new FileStream(file,FileMode.Create,FileAccess.Write,FileShare.None)){stream.Write(bytes,0,bytes.Length);stream.Flush(true);}}
@@ -8,7 +8,7 @@ namespace Nota {
  }
  public static class Retention {
   public static readonly int[] Days={1,3,7,14,30,60,90};
-  public static bool Expired(Chat chat,Entry entry,AppPreferences preferences,DateTime utc){if(entry.Pinned||entry.SavedInChat)return false;if(chat.IsNetwork)return utc-entry.Created.ToUniversalTime()>=TimeSpan.FromDays(preferences.ChatRetentionDays);return entry.Done&&entry.CompletedAt.HasValue&&utc-entry.CompletedAt.Value.ToUniversalTime()>=TimeSpan.FromDays(preferences.NoteRetentionDays);}
+  public static bool Expired(Chat chat,Entry entry,AppPreferences preferences,DateTime utc){if(entry.Pinned||entry.SavedInChat||entry.SuiteProtected)return false;if(chat.IsNetwork)return utc-entry.Created.ToUniversalTime()>=TimeSpan.FromDays(preferences.ChatRetentionDays);return entry.Done&&entry.CompletedAt.HasValue&&utc-entry.CompletedAt.Value.ToUniversalTime()>=TimeSpan.FromDays(preferences.NoteRetentionDays);}
   public static int Clean(Store store,DateTime now){int total=0;foreach(var chat in store.Data.Chats){var expired=chat.Entries.Where(e=>Expired(chat,e,store.Data.Preferences,now)).ToList();foreach(var entry in expired){MessageRecord record;if(store.Data.Network.Records.TryGetValue(entry.Id,out record)){record.Delivered=entry.DeliveredTo;record.Seen=entry.SeenBy;}chat.Entries.Remove(entry);store.Data.Network.Outbox.RemoveAll(q=>q.ChatId==chat.Id&&q.EntryId==entry.Id&&q.Kind!="pin");}total+=expired.Count;}if(total>0){store.Save();store.PruneUnusedFiles();}return total;}
  }
 }

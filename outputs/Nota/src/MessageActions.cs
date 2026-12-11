@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
@@ -50,7 +50,7 @@ namespace Nota {
   void ShowEntryMenu(ButtonBase button,Entry n) {
    var menu=BuildEntryMenu(n);KeepActionsOpen(menu,n);menu.PlacementTarget=button;menu.IsOpen=true;
   }
-  ContextMenu BuildEntryMenu(Entry n){var menu=CreateMenu();foreach(string key in store.Data.Preferences.ExtraActions){if((key=="codex"||key=="claude")&&!store.Data.Preferences.Connected(key))continue;if(key=="edit"&&chat.IsNetwork&&n.SenderId!=store.Data.Profile.Id)continue;if(key=="side"&&chat.IsNetwork)continue;string action=key;var item=new MenuItem{Header=ActionLabel(key,n),Icon=ActionIcon(key)};item.Click+=delegate{ActOnEntry(action,n);};menu.Items.Add(item);}if(n.HasReceipt&&n.Delivery=="pending"){var retry=new MenuItem{Header=L.T("Retry sending"),Icon=MenuIcon("share")};retry.Click+=delegate{ActOnEntry("retry",n);};menu.Items.Add(retry);}return menu;}
+  ContextMenu BuildEntryMenu(Entry n){var menu=CreateMenu();if(store.Suite!=null&&!chat.IsNetwork){var maps=new MenuItem{Header=L.T("Add to WeMaps"),Icon=MenuIcon("share")};maps.Click+=delegate{AddToWeMaps(n);};menu.Items.Add(maps);}foreach(string key in store.Data.Preferences.ExtraActions){if((key=="codex"||key=="claude")&&!store.Data.Preferences.Connected(key))continue;if(key=="edit"&&chat.IsNetwork&&n.SenderId!=store.Data.Profile.Id)continue;if(key=="side"&&chat.IsNetwork)continue;string action=key;var item=new MenuItem{Header=ActionLabel(key,n),Icon=ActionIcon(key)};item.Click+=delegate{ActOnEntry(action,n);};menu.Items.Add(item);}if(n.HasReceipt&&n.Delivery=="pending"){var retry=new MenuItem{Header=L.T("Retry sending"),Icon=MenuIcon("share")};retry.Click+=delegate{ActOnEntry("retry",n);};menu.Items.Add(retry);}return menu;}
   UIElement MenuIcon(string action) {
    string data;
    switch(action) {

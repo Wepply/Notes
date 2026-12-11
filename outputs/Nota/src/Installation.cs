@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -14,7 +14,7 @@ namespace Nota {
  public static class Installation {
   public const string RegistryPath=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\Nota";
   public static string DefaultApp {get{return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","Nota");}}
-  public static string DefaultData {get{return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Nota","Dati");}}
+  public static string DefaultData {get{return Path.Combine(SuiteLocation.Root,"notes","conversations");}}
   public static string Registered {get{try{using(var key=Registry.CurrentUser.OpenSubKey(RegistryPath))return key==null?null:key.GetValue("InstallLocation") as string;}catch(System.Security.SecurityException){return null;}catch(UnauthorizedAccessException){return null;}}}
   public static bool HasArchive(string folder){return File.Exists(Path.Combine(folder,"note.json"))||File.Exists(Path.Combine(folder,"archivio.json"));}
   static string Arg(string[] args,string name,string fallback){int at=Array.IndexOf(args,name);return at>=0&&at+1<args.Length?args[at+1]:fallback;}

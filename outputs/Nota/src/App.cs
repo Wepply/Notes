@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -112,7 +112,7 @@ namespace Nota {
    InitializeLayout();
    InitializeMotion();
    InitializeConversationFlow();
-   InitializeDesktopMode();InitializeIntegrations();InitializeExperience();InitializeRetention();InitializeUpdates();
+   InitializeDesktopMode();InitializeIntegrations();InitializeExperience();InitializeRetention();InitializeUpdates();InitializeWeSuite();
    Microsoft.Win32.SystemEvents.UserPreferenceChanged += SystemThemeChanged;
   }
   T Find<T>(string name) where T : FrameworkElement { return (T)root.FindName(name); }
@@ -435,6 +435,8 @@ namespace Nota {
      try {using(var process=Process.GetProcessById(previous))if(!process.WaitForExit(10000))throw new IOException(L.T("The previous Nota instance is still running."));}catch(ArgumentException){}
     }
     string root = AppLocationSettings.DataPath(AppDomain.CurrentDomain.BaseDirectory);
+    int suiteAt=Array.IndexOf(args,"--wesuite"); string suiteRoot=suiteAt>=0&&suiteAt+1<args.Length?args[suiteAt+1]:SuiteLocation.Root;
+    if(!args.Contains("--data"))root=SuiteLocation.Prepare(root,suiteRoot,AppDomain.CurrentDomain.BaseDirectory);
     int at = Array.IndexOf(args,"--data"); if (at >= 0 && at + 1 < args.Length) root = Path.GetFullPath(args[at+1]);
     string hash; using(var sha = System.Security.Cryptography.SHA256.Create()) hash = BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(LocationTransfer.Full(root).ToUpperInvariant()))).Replace("-","").Substring(0,24);
     ShowMessage=RegisterWindowMessage("Nota.Show.2026."+hash);
@@ -443,7 +445,7 @@ namespace Nota {
     if (!created) { AllowSetForegroundWindow(-1);PostMessage(new IntPtr(0xffff),ShowMessage,IntPtr.Zero,IntPtr.Zero);instance.Dispose();return; }
     RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
     var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-    var store = new Store(root); var window = new MainWindow(store); app.MainWindow = window;
+    var store = new Store(root); store.EnableSuite(suiteRoot); var window = new MainWindow(store); app.MainWindow = window;
     app.SessionEnding += delegate { store.Save(); };
     app.Exit += delegate { instance.ReleaseMutex(); instance.Dispose(); };
     int resume=Array.IndexOf(args,"--resume-mode");bool desktopResume=resume>=0&&resume+1<args.Length&&(args[resume+1]=="bar"||args[resume+1]=="orb");

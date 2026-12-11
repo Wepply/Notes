@@ -564,5 +564,9 @@
   "Cancel sharing": "Annulla condivisione",
   "Ready · finish sharing or close settings to update": "Pronto · termina la condivisione o chiudi le impostazioni",
   "DONE | ": "FATTO | ",
-  "DONE |": "FATTO |"
+  "DONE |": "FATTO |",
+  "Add to WeMaps": "Aggiungi a WeMaps",
+  "A note changed in both apps. Both versions have been kept.": "Una nota è cambiata in entrambe le app. Entrambe le versioni sono state conservate.",
+  "The note is in WeSuite. Install or open WeMaps with this workspace, then choose Link a Nota note.": "La nota è in WeSuite. Installa o apri WeMaps con questo spazio dati, poi scegli Collega una nota.",
+  "Your name and picture are shared locally with WeMaps.": "Nome e immagine sono condivisi localmente con WeMaps."
 }
